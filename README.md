@@ -41,21 +41,6 @@ amorticalc/
 ├── turbo.json
 ├── pnpm-workspace.yaml
 └── README.md
-----------------------------
-Carpeta principal: amorticalc/
-
-apps/
-  web/: frontend en Next.js (páginas, módulos de captura, revisión y resultado, componentes y servicios).
-  api/: backend en Hono (rutas, controladores, servicios, conexión con la IA e intermedios).
-packages/
-  motor-amortizacion/: matemática pura (tasas, sistemas, gracia, incógnitas, saldos, tabla y pasos).
-  contratos/: formato de los datos (esquemas zod de ejercicio, resultado y errores).
-  configuracion/: tsconfig, eslint y prettier compartidos.
-docs/: documentación.
-turbo.json: configuración de Turborepo.
-pnpm-workspace.yaml: define los espacios de trabajo de pnpm.
-README.md: cómo instalar y correr el proyecto.
-----------------------------
 
 Reglas de la estructura:
 
