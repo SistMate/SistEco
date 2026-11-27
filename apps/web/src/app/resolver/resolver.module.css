@@ -29,6 +29,14 @@
 .resolver:disabled { opacity: .65; }
 .ayuda { text-align: center; color: #A8958E; font-size: 10px; }
 .error { color: #A22635; background: #FFF0F1; border: 1px solid #F3C9CE; border-radius: 8px; padding: 10px; font-size: 12px; }
+.opcionales { margin-top: 10px; }
+.opcionales summary { color: var(--texto-secundario); font-size: 11px; font-weight: 700; cursor: pointer; }
+.datosOpcionales { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+.datosOpcionales label { margin: 0; }
+.datosOpcionales input { height: 42px; }
+.capturaTexto, .capturaFoto { grid-column: 1 / -1; margin-bottom: 2px; padding: 14px; border: 1px solid #F1E6DE; border-radius: 12px; background: #fff; }
+.capturaTexto label { display: block; margin-bottom: 7px; color: var(--texto-secundario); font-size: 11px; font-weight: 800; }.capturaTexto textarea { width: 100%; resize: vertical; border: 1px solid #DCCBC4; border-radius: 9px; padding: 10px 12px; color: var(--texto); }.capturaTexto button { margin-top: 8px; height: 36px; border: 0; border-radius: 8px; background: var(--crema); color: var(--texto); }
+.capturaFoto img { width: 100%; max-height: 220px; object-fit: contain; border-radius: 8px; background: #F8F8F8; }.capturaFoto p { margin: 8px 0 0; color: var(--texto-secundario); font-size: 11px; }
 @media (min-width: 900px) {
   .pagina { padding: 40px 24px; }
   .formulario {
@@ -47,4 +55,4 @@
   .resolver { margin-top: 2px; }
   .ayuda { margin: -8px 0 0; }
 }
-@media (max-width: 520px) { .pagina { padding: 0; } .formulario { width: 100%; padding-inline: 18px; } }
+@media (max-width: 520px) { .pagina { padding: 0; } .formulario { width: 100%; padding-inline: 18px; } .datosOpcionales { grid-template-columns: 1fr; } }

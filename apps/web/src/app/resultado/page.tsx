@@ -9,6 +9,28 @@ import {
 } from "@amortizacion/contratos";
 import styles from "./resultado.module.css";
 
+function exportarCsv(resultado: ResultadoSistema) {
+  const filas = [
+    ["Periodo", "Saldo inicial", "Interes", "Amortizacion", "Cuota", "Saldo final"],
+    ...resultado.tabla.map((fila) => [
+      fila.periodo,
+      fila.saldoInicial,
+      fila.interes,
+      fila.amortizacion,
+      fila.cuota,
+      fila.saldoFinal,
+    ]),
+  ];
+  const csv = filas.map((fila) => fila.map((celda) => `"${String(celda).replace(/"/g, '""')}"`).join(",")).join("\n");
+  const blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const enlace = document.createElement("a");
+  enlace.href = url;
+  enlace.download = `tabla-amortizacion-${resultado.sistema.toLowerCase()}.csv`;
+  enlace.click();
+  URL.revokeObjectURL(url);
+}
+
 export default function ResultadoPage() {
   const router = useRouter();
   const [resultado, setResultado] = useState<Resultado | null>(null);
@@ -116,8 +138,27 @@ export default function ResultadoPage() {
           </div>
         </section>
 
+        <section className={styles.graficoSeccion}>
+          <h2>Composición de pagos por período</h2>
+          <div className={styles.grafico}>
+            {resultadoActual.grafico.map((punto) => {
+              const total = punto.interes + punto.capital;
+              const interesAltura = total > 0 ? (punto.interes / total) * 100 : 0;
+              const capitalAltura = total > 0 ? (punto.capital / total) * 100 : 0;
+              return (
+                <div className={styles.graficoColumna} key={punto.periodo} title={`Período ${punto.periodo}: interés ${punto.interes.toFixed(2)}, capital ${punto.capital.toFixed(2)}`}>
+                  <div className={styles.barraInteres} style={{ height: `${interesAltura}%` }} />
+                  <div className={styles.barraCapital} style={{ height: `${capitalAltura}%` }} />
+                  <span>{punto.periodo}</span>
+                </div>
+              );
+            })}
+          </div>
+          <div className={styles.leyenda}><span><i className={styles.puntoInteres} />Interés</span><span><i className={styles.puntoCapital} />Capital</span></div>
+        </section>
+
         <footer className={styles.acciones}>
-          <button onClick={() => window.print()}>Excel</button>
+          <button onClick={() => exportarCsv(resultadoActual)}>Excel (CSV)</button>
           <button onClick={() => {
             sessionStorage.setItem("editar-ejercicio", "true");
             router.push("/resolver");

@@ -51,6 +51,12 @@
 .tablaWrap th:first-child, .tablaWrap td:first-child { text-align: center; }
 .tablaWrap tbody tr:nth-child(even) { background: #FFFCFA; }
 
+.graficoSeccion { margin-top: 24px; }.graficoSeccion h2 { margin: 0 0 12px; font-size: 17px; }
+.grafico { height: 220px; display: flex; align-items: stretch; gap: 6px; padding: 12px 10px 24px; border: 1px solid #EEE4DE; border-radius: 9px; overflow-x: auto; }
+.graficoColumna { position: relative; min-width: 30px; flex: 1 0 30px; display: flex; flex-direction: column-reverse; justify-content: flex-start; }
+.graficoColumna span { position: absolute; bottom: -20px; width: 100%; text-align: center; font-size: 9px; color: var(--texto-secundario); }
+.barraInteres { background: #A98A84; width: 100%; min-height: 2px; }.barraCapital { background: var(--texto); width: 100%; min-height: 2px; }
+.leyenda { display: flex; justify-content: flex-end; gap: 14px; margin-top: 8px; color: var(--texto-secundario); font-size: 10px; }.leyenda span { display: flex; align-items: center; gap: 5px; }.leyenda i { width: 9px; height: 9px; border-radius: 2px; }.puntoInteres { background: #A98A84; }.puntoCapital { background: var(--texto); }
 .acciones { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
 .acciones button { min-width: 120px; height: 44px; border: 0; border-radius: 8px; background: #F5ECE6; }
 .acciones button:last-child { background: var(--texto); }

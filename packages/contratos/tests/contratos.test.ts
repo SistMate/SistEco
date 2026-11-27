@@ -63,6 +63,7 @@ describe("contratos compartidos", () => {
         tasaPeriodica: "1",
         interesTotal: "$ 20.00",
         totalPagado: "$ 120.00",
+        composicionPrimeraCuota: { interes: "$ 1.00", capital: "$ 9.00" },
       },
       pasos: [{
         id: "cuota",

@@ -4,6 +4,7 @@ export {
   SistemaAmortizacionSchema,
   TasaSchema,
   TipoTasaSchema,
+  IncognitaSchema,
 } from "./ejercicio.esquema";
 export type {
   Ejercicio,
@@ -11,6 +12,7 @@ export type {
   SistemaAmortizacion,
   Tasa,
   TipoTasa,
+  Incognita,
 } from "./ejercicio.esquema";
 
 export {

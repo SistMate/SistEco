@@ -8,6 +8,7 @@ import {
   Frecuencia,
   SistemaAmortizacion,
   TipoTasa,
+  Incognita,
 } from "@amortizacion/contratos";
 import { resolverEjercicio } from "../../servicios/clienteApi";
 import styles from "./resolver.module.css";
@@ -31,11 +32,51 @@ export default function ResolverPage() {
   const [frecuenciaPago, setFrecuenciaPago] = useState<Frecuencia>("Mensual");
   const [sistema, setSistema] = useState<SistemaAmortizacion>("PRICE");
   const [gracia, setGracia] = useState(0);
+  const [precio, setPrecio] = useState(0);
+  const [cuotaInicial, setCuotaInicial] = useState(0);
+  const [bono, setBono] = useState(0);
+  const [incognita, setIncognita] = useState<Incognita | undefined>(undefined);
   const [ejercicioBase, setEjercicioBase] = useState<Ejercicio | null>(null);
+  const [supuestos, setSupuestos] = useState<string[]>([]);
+  const [textoEjercicio, setTextoEjercicio] = useState("");
+  const [fotoEjercicio, setFotoEjercicio] = useState("");
+  const [modoCaptura, setModoCaptura] = useState<"texto" | "foto" | null>(null);
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
+    const modo = sessionStorage.getItem("modo-captura") as "texto" | "foto" | null;
+    if (modo) {
+      setModoCaptura(modo);
+      sessionStorage.removeItem("modo-captura");
+    }
+
+    const foto = sessionStorage.getItem("captura-ejercicio");
+    if (foto) {
+      setFotoEjercicio(foto);
+      sessionStorage.removeItem("captura-ejercicio");
+    }
+
+    const inicial = sessionStorage.getItem("ejercicio-inicial");
+    if (inicial) {
+      try {
+        const ejercicio = EjercicioSchema.parse(JSON.parse(inicial));
+        sessionStorage.removeItem("ejercicio-inicial");
+        setEjercicioBase(ejercicio);
+        setMonto(ejercicio.monto);
+        setValorTasa(ejercicio.tasa.valor);
+        setTipoTasa(ejercicio.tasa.tipo);
+        setPeriodoTasa(ejercicio.tasa.periodo);
+        setCuotas(ejercicio.pagos.cuotas);
+        setFrecuenciaPago(ejercicio.pagos.frecuencia);
+        setSistema(ejercicio.sistema);
+        setGracia(ejercicio.gracia);
+        setSupuestos(ejercicio.supuestos);
+      } catch {
+        // El ejemplo inválido se ignora y se conserva el formulario vacío.
+      }
+    }
+
     if (sessionStorage.getItem("editar-ejercicio") !== "true") return;
     sessionStorage.removeItem("editar-ejercicio");
 
@@ -52,6 +93,11 @@ export default function ResolverPage() {
       setFrecuenciaPago(ejercicio.pagos.frecuencia);
       setSistema(ejercicio.sistema);
       setGracia(ejercicio.gracia);
+      setSupuestos(ejercicio.supuestos);
+      setPrecio(ejercicio.precio ?? 0);
+      setCuotaInicial(ejercicio.cuotaInicial ?? 0);
+      setBono(ejercicio.bono ?? 0);
+      setIncognita(ejercicio.incognita);
     } catch (excepcion) {
       setError(excepcion instanceof Error ? `No se pudieron cargar los datos editables: ${excepcion.message}` : "No se pudieron cargar los datos editables.");
     }
@@ -62,16 +108,18 @@ export default function ResolverPage() {
     setError("");
     setCargando(true);
     try {
+      const montoFinanciado = precio > 0
+        ? Math.max(0, precio - cuotaInicial - bono)
+        : monto;
       const ejercicio = EjercicioSchema.parse({
-        monto,
+        monto: montoFinanciado,
         tasa: { valor: valorTasa, tipo: tipoTasa, periodo: periodoTasa },
         pagos: { cuotas, frecuencia: frecuenciaPago },
         sistema,
         gracia,
-        supuestos: ejercicioBase?.supuestos ?? [],
-        ...(ejercicioBase?.precio !== undefined ? { precio: ejercicioBase.precio } : {}),
-        ...(ejercicioBase?.cuotaInicial !== undefined ? { cuotaInicial: ejercicioBase.cuotaInicial } : {}),
-        ...(ejercicioBase?.bono !== undefined ? { bono: ejercicioBase.bono } : {}),
+        supuestos,
+        ...(precio > 0 ? { precio, cuotaInicial, bono } : {}),
+        ...(incognita ? { incognita } : {}),
       });
       const resultado = await resolverEjercicio(ejercicio);
       sessionStorage.setItem("ejercicio-amortizacion", JSON.stringify(ejercicio));
@@ -88,12 +136,33 @@ export default function ResolverPage() {
     <main className={styles.pagina}>
       <form className={styles.formulario} onSubmit={resolver}>
         <header className={styles.encabezado}>
-          <button type="button" className={styles.volver} aria-label="Volver">←</button>
+          <button type="button" className={styles.volver} aria-label="Volver al inicio" onClick={() => router.push("/")}>←</button>
           <div>
             <h1>Formulario</h1>
             <p>Ingresa los datos del ejercicio</p>
           </div>
         </header>
+
+        {modoCaptura === "texto" && (
+          <section className={styles.capturaTexto}>
+            <label htmlFor="textoEjercicio">Escribe o pega el enunciado</label>
+            <textarea
+              id="textoEjercicio"
+              value={textoEjercicio}
+              onChange={(evento) => setTextoEjercicio(evento.target.value)}
+              placeholder="Ejemplo: Una deuda de $15 000 se paga en 10 cuotas semestrales..."
+              rows={5}
+            />
+            {textoEjercicio.trim() && <button type="button" onClick={() => setTextoEjercicio(textoEjercicio.trim())}>Texto listo</button>}
+          </section>
+        )}
+
+        {modoCaptura === "foto" && fotoEjercicio && (
+          <section className={styles.capturaFoto}>
+            <img src={fotoEjercicio} alt="Vista previa del ejercicio" />
+            <p>Foto cargada. Completa los datos visibles antes de resolver.</p>
+          </section>
+        )}
 
         <section className={styles.seccion}>
           <h2>Préstamo</h2>
@@ -102,6 +171,14 @@ export default function ResolverPage() {
             <span>$</span>
             <input id="monto" type="number" min="0" step="0.01" value={monto} onChange={(e) => setMonto(Number(e.target.value))} />
           </div>
+          <details className={styles.opcionales}>
+            <summary>Agregar precio, cuota inicial o bono</summary>
+            <div className={styles.datosOpcionales}>
+              <label>Precio<input type="number" min="0" step="0.01" value={precio} onChange={(e) => setPrecio(Number(e.target.value))} /></label>
+              <label>Cuota inicial<input type="number" min="0" step="0.01" value={cuotaInicial} onChange={(e) => setCuotaInicial(Number(e.target.value))} /></label>
+              <label>Bono<input type="number" min="0" step="0.01" value={bono} onChange={(e) => setBono(Number(e.target.value))} /></label>
+            </div>
+          </details>
         </section>
 
         <section className={styles.seccion}>
@@ -144,6 +221,16 @@ export default function ResolverPage() {
               <button type="button" key={opcion} className={sistema === opcion ? styles.activo : ""} onClick={() => setSistema(opcion)}>{opcion}</button>
             ))}
           </div>
+          <label htmlFor="incognita">Incógnita distinta de la cuota regular</label>
+          <select id="incognita" value={incognita ?? ""} onChange={(e) => setIncognita(e.target.value ? e.target.value as Incognita : undefined)}>
+            <option value="">Ninguna</option>
+            <option value="interesesTotales">Interés total</option>
+            <option value="primerComposicion">Composición de la primera cuota</option>
+            <option value="totalPagado">Total pagado</option>
+            <option value="n">Número de cuotas</option>
+            <option value="tasa">Tasa periódica</option>
+            <option value="monto">Monto financiado</option>
+          </select>
           <div className={styles.gracia}>
             <div>
               <h3>Períodos de gracia</h3>

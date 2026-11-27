@@ -65,6 +65,22 @@ Las respuestas de error usan ErrorResponseSchema, con código, mensaje y detalle
 por campo cuando corresponde. La web vuelve a validar tanto las solicitudes como
 las respuestas de la API antes de utilizarlas.
 
+El motor calcula PRICE, SAC y Ambos con decimal.js. La gracia paga intereses sin
+amortizar capital. El ejercicio puede incluir precio, cuota inicial y bono para
+calcular el monto efectivo financiado. También puede solicitar una incógnita
+distinta de la cuota regular: interés total, composición de la primera cuota,
+total pagado, número de cuotas, tasa o monto.
+
+La página /teoria presenta las fórmulas de PRICE, SAC y gracia. El resultado
+incluye los pasos numéricos, la tabla completa y un gráfico de interés/capital.
+La tabla puede exportarse como archivo CSV compatible con Excel.
+
+La pantalla principal permite acceder al escaneo de una foto, escribir texto,
+abrir el formulario o cargar casos precargados. /ejemplos reúne ejercicios de
+PRICE, SAC, gracia y comparación Ambos. Los ejemplos escriben el ejercicio inicial
+en sessionStorage y el formulario mantiene los datos entre pantallas. Volver al
+inicio o cambiar de sección limpia la navegación sin recargar datos obsoletos.
+
 6. Deploy: un solo proyecto en Vercel
 
 Se despliega un solo proyecto de Vercel, con Root Directory apps/web.

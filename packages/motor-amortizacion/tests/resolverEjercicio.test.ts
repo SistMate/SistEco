@@ -39,6 +39,41 @@ describe("resolverEjercicio", () => {
     }
   });
 
+  it("aplica períodos de gracia sin amortizar capital durante ellos", () => {
+    const resultado = resolverEjercicio({ ...ejercicioBase, gracia: 2, sistema: "SAC" });
+
+    if (resultado.sistema === "SAC") {
+      expect(resultado.tabla[0].amortizacion).toBe("$ 0.00");
+      expect(resultado.tabla[0].cuota).not.toBe("$ 0.00");
+      expect(resultado.tabla[1].amortizacion).toBe("$ 0.00");
+      expect(resultado.tabla[2].amortizacion).not.toBe("$ 0.00");
+      expect(resultado.tabla[9].saldoFinal).toBe("$ 0.00");
+    }
+  });
+
+  it("calcula el monto efectivo desde precio, cuota inicial y bono", () => {
+    const resultado = resolverEjercicio({
+      ...ejercicioBase,
+      monto: 15000,
+      precio: 18000,
+      cuotaInicial: 2000,
+      bono: 500,
+    });
+
+    expect(resultado.sistema).not.toBe("Ambos");
+    if (resultado.sistema !== "Ambos") {
+      expect(resultado.metricas.monto).toBe("$ 15500.00");
+    }
+  });
+
+  it("incluye el desarrollo de una incógnita solicitada", () => {
+    const resultado = resolverEjercicio({ ...ejercicioBase, incognita: "interesesTotales" });
+
+    if (resultado.sistema !== "Ambos") {
+      expect(resultado.pasos.some((paso) => paso.id === "incognita-interesesTotales")).toBe(true);
+    }
+  });
+
   it("conserva los datos opcionales y los supuestos en la respuesta", () => {
     const resultado = resolverEjercicio({
       ...ejercicioBase,

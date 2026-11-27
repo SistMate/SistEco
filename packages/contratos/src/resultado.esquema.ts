@@ -7,6 +7,10 @@ export const MetricasResultadoSchema = z.object({
   tasaPeriodica: z.string().min(1),
   interesTotal: z.string().min(1),
   totalPagado: z.string().min(1),
+  composicionPrimeraCuota: z.object({
+    interes: z.string().min(1),
+    capital: z.string().min(1),
+  }).strict(),
 }).strict();
 
 export const PasoResultadoSchema = z.object({
