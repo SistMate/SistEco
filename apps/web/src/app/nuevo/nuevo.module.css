@@ -1,0 +1,42 @@
+.pantalla {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 20px 16px 32px;
+  min-height: 100vh;
+  background: var(--fondo);
+  color: var(--texto);
+}
+
+.encabezado { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.volver {
+  display: grid; place-items: center;
+  width: 40px; height: 40px;
+  background: var(--tarjeta);
+  border: 1px solid var(--arena);
+  border-radius: 12px;
+  color: var(--texto);
+  text-decoration: none;
+}
+.titulo { margin: 0; font-size: 29px; line-height: 1.1; font-weight: 800; }
+.subtitulo { margin: 2px 0 0; font-size: 11px; color: var(--texto-secundario); }
+
+.pestanas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 16px;
+  background: var(--crema);
+  border-radius: 14px;
+}
+.pestana, .activa {
+  padding: 10px;
+  font: inherit;
+  font-weight: 700;
+  color: var(--texto);
+  background: transparent;
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.activa { background: var(--tarjeta); }

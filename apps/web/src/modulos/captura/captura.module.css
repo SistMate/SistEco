@@ -1,0 +1,99 @@
+.panel { display: flex; flex-direction: column; gap: 12px; }
+
+.etiqueta { font-size: 11px; font-weight: 700; color: var(--texto); }
+
+.areaTexto {
+  width: 100%;
+  resize: vertical;
+  min-height: 190px;
+  padding: 14px;
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--texto);
+  background: var(--tarjeta);
+  border: 1px solid var(--salmon);
+  border-radius: 14px;
+}
+.areaTexto:focus { outline: 2px solid var(--primario); outline-offset: 1px; }
+
+.pie {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--texto-secundario);
+}
+.contador { font-variant-numeric: tabular-nums; }
+
+.consejo {
+  padding: 12px 14px;
+  background: var(--crema);
+  border-radius: 14px;
+  font-size: 13px;
+  color: var(--texto);
+}
+.consejo p { margin: 4px 0 0; color: var(--texto-secundario); }
+
+.botonPrimario, .botonSecundario {
+  width: 100%;
+  padding: 14px;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--texto);
+  border-radius: 14px;
+  cursor: pointer;
+}
+.botonPrimario { background: var(--primario); border: 0; }
+.botonSecundario { background: var(--tarjeta); border: 1px solid var(--arena); }
+.botonPrimario:disabled, .botonSecundario:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Visor de cámara */
+.visor {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  max-height: 420px;
+  background: var(--texto);
+  border-radius: 20px;
+  overflow: hidden;
+}
+.avisoVisor {
+  position: absolute;
+  top: 14px; left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 12px;
+  font-size: 12px;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.45);
+  border-radius: 999px;
+  z-index: 1;
+}
+.fotoPrevia { width: 100%; height: 100%; object-fit: contain; }
+.esquina { position: absolute; width: 28px; height: 28px; border: 3px solid #fff; z-index: 1; }
+.arribaIzq { top: 16px; left: 16px; border-right: 0; border-bottom: 0; border-radius: 6px 0 0 0; }
+.arribaDer { top: 16px; right: 16px; border-left: 0; border-bottom: 0; border-radius: 0 6px 0 0; }
+.abajoIzq { bottom: 16px; left: 16px; border-right: 0; border-top: 0; border-radius: 0 0 0 6px; }
+.abajoDer { bottom: 16px; right: 16px; border-left: 0; border-top: 0; border-radius: 0 0 6px 0; }
+
+.controles { display: flex; align-items: center; justify-content: space-around; }
+.botonIcono {
+  width: 48px; height: 48px;
+  font-size: 20px;
+  background: var(--tarjeta);
+  border: 1px solid var(--arena);
+  border-radius: 14px;
+  cursor: pointer;
+}
+.botonIcono:disabled { opacity: 0.5; cursor: not-allowed; }
+.botonCaptura {
+  width: 72px; height: 72px;
+  background: var(--primario);
+  border: 4px solid var(--tarjeta);
+  outline: 3px solid var(--texto);
+  border-radius: 50%;
+  cursor: pointer;
+}
+.botonCaptura:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.nota { margin: 0; font-size: 12px; text-align: center; color: var(--texto-secundario); }
+.errorLocal { margin: 0; font-size: 13px; text-align: center; color: #9b2c2c; }
