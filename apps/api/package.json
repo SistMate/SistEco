@@ -1,0 +1,18 @@
+{
+  "name": "api",
+  "private": true,
+  "scripts": {
+    "build": "tsc --noEmit",
+    "test": "vitest run tests",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@amortizacion/contratos": "workspace:*",
+    "@amortizacion/motor-amortizacion": "workspace:*",
+    "hono": "^4.9.8"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.2",
+    "vitest": "^3.2.4"
+  }
+}

@@ -1,0 +1,58 @@
+.pagina { min-height: 100vh; display: grid; place-items: start center; padding: 0 12px; }
+.formulario { width: min(440px, 100%); min-height: 100vh; background: #fff; box-shadow: 0 8px 40px rgba(84,28,37,.04); padding: 30px 28px 24px; }
+.encabezado { display: grid; grid-template-columns: 44px 1fr; align-items: center; margin-bottom: 28px; }
+.encabezado h1 { margin: 0; font-size: 29px; line-height: 1; }
+.encabezado p { margin: 7px 0 0; color: var(--texto-secundario); font-size: 12px; }
+.volver { width: 38px; height: 38px; border: 0; border-radius: 50%; background: #F4F2F1; color: var(--texto); font-size: 20px; }
+.seccion { border: 1px solid #F1E6DE; border-radius: 12px; padding: 17px 14px; margin-bottom: 13px; }
+.seccion h2 { margin: 0 0 13px; font-size: 12px; }
+.seccion label, .grupoTasa label { display: block; color: var(--texto-secundario); font-size: 11px; font-weight: 700; margin-bottom: 6px; }
+.seccion input, .seccion select { width: 100%; height: 48px; border: 1px solid #DCCBC4; border-radius: 9px; background: #fff; color: var(--texto); padding: 0 12px; outline: none; }
+.seccion input:focus, .seccion select:focus { border-color: var(--primario); box-shadow: 0 0 0 3px rgba(253,172,151,.18); }
+.prefijo, .sufijo { position: relative; }
+.prefijo span { position: absolute; left: 13px; top: 13px; z-index: 1; font-weight: 800; }
+.prefijo input { padding-left: 31px; }
+.sufijo span { position: absolute; right: 12px; top: 13px; color: var(--texto-secundario); }
+.sufijo input { padding-right: 36px; }
+.grupoTasa { display: grid; grid-template-columns: 1fr 1.15fr 1fr; gap: 7px; }
+.grupoTasa label { grid-row: 1; }
+.dosColumnas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.segmentado { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid #DCCBC4; border-radius: 9px; overflow: hidden; }
+.segmentado button { height: 44px; border: 0; border-right: 1px solid #DCCBC4; background: #fff; color: var(--texto-secundario); font-size: 13px; }
+.segmentado button:last-child { border-right: 0; }
+.segmentado .activo { background: var(--crema); color: var(--texto); font-weight: 800; }
+.gracia { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; }
+.gracia h3 { margin: 0; font-size: 12px; }
+.gracia p { margin: 4px 0 0; color: var(--texto-secundario); font-size: 10px; }
+.gracia input { width: 75px !important; text-align: center; }
+.resolver { width: 100%; height: 52px; border: 0; border-radius: 9px; background: var(--primario); color: var(--texto); font-size: 16px; font-weight: 800; box-shadow: 0 6px 16px rgba(253,172,151,.25); }
+.resolver:disabled { opacity: .65; }
+.ayuda { text-align: center; color: #A8958E; font-size: 10px; }
+.error { color: #A22635; background: #FFF0F1; border: 1px solid #F3C9CE; border-radius: 8px; padding: 10px; font-size: 12px; }
+.opcionales { margin-top: 10px; }
+.opcionales summary { color: var(--texto-secundario); font-size: 11px; font-weight: 700; cursor: pointer; }
+.datosOpcionales { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+.datosOpcionales label { margin: 0; }
+.datosOpcionales input { height: 42px; }
+.capturaTexto, .capturaFoto { grid-column: 1 / -1; margin-bottom: 2px; padding: 14px; border: 1px solid #F1E6DE; border-radius: 12px; background: #fff; }
+.capturaTexto label { display: block; margin-bottom: 7px; color: var(--texto-secundario); font-size: 11px; font-weight: 800; }.capturaTexto textarea { width: 100%; resize: vertical; border: 1px solid #DCCBC4; border-radius: 9px; padding: 10px 12px; color: var(--texto); }.capturaTexto button { margin-top: 8px; height: 36px; border: 0; border-radius: 8px; background: var(--crema); color: var(--texto); }
+.capturaFoto img { width: 100%; max-height: 220px; object-fit: contain; border-radius: 8px; background: #F8F8F8; }.capturaFoto p { margin: 8px 0 0; color: var(--texto-secundario); font-size: 11px; }
+@media (min-width: 900px) {
+  .pagina { padding: 40px 24px; }
+  .formulario {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    width: min(1000px, 100%);
+    min-height: 0;
+    padding: 38px;
+    border-radius: 16px;
+  }
+  .encabezado { grid-column: 1 / -1; margin-bottom: 4px; }
+  .seccion { margin-bottom: 0; }
+  .seccion:nth-of-type(3) { grid-column: 1 / -1; }
+  .error, .resolver, .ayuda { grid-column: 1 / -1; }
+  .resolver { margin-top: 2px; }
+  .ayuda { margin: -8px 0 0; }
+}
+@media (max-width: 520px) { .pagina { padding: 0; } .formulario { width: 100%; padding-inline: 18px; } .datosOpcionales { grid-template-columns: 1fr; } }

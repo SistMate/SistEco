@@ -1,0 +1,24 @@
+{
+  "name": "@amortizacion/contratos",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./ejercicio": "./src/ejercicio.esquema.ts",
+    "./resultado": "./src/resultado.esquema.ts",
+    "./errores": "./src/errores.esquema.ts"
+  },
+  "scripts": {
+    "build": "tsc --noEmit",
+    "test": "vitest run tests",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.2",
+    "vitest": "^3.2.4"
+  }
+}
