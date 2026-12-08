@@ -40,3 +40,13 @@
   cursor: pointer;
 }
 .activa { background: var(--tarjeta); }
+
+.error {
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  font-size: 13px;
+  color: var(--error, #A1332A);
+  background: var(--rosa-claro);
+  border: 1px solid var(--salmon);
+  border-radius: 14px;
+}

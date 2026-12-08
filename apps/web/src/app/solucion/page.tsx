@@ -1,14 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import type { Resultado, ResultadoSistema } from "@amortizacion/contratos";
+import { useEffect, useState } from "react";
+import type { ResultadoSistema } from "@amortizacion/contratos";
 import { BotonesExportar } from "../../modulos/resultado/BotonesExportar";
 import { GraficoSaldo } from "../../modulos/resultado/GraficoSaldo";
 import { PasoAPaso } from "../../modulos/resultado/PasoAPaso";
 import { TablaAmortizacion } from "../../modulos/resultado/TablaAmortizacion";
 import { TarjetaResumen } from "../../modulos/resultado/TarjetaResumen";
-import { enunciadoEjemplo, resultadoEjemplo } from "../../modulos/resultado/datosEjemplo";
+import { Resolucion, leerResolucion, limpiarEjercicio, marcarEdicion } from "../../estado/ejercicioActual";
 import { formatoDinero } from "../../utilidades/formatoNumeros";
 import styles from "../../modulos/resultado/resultado.module.css";
 
@@ -25,18 +25,41 @@ const FRECUENCIA: Record<string, string> = {
 
 /**
  * Paso 3 de 3 · Solución.
- * POR AHORA usa datos de ejemplo. Para conectarla al motor, cambiar SOLO la línea
- * `const resultado = resultadoEjemplo;` por el resultado real que devuelva /api/v1/resolver.
+ * Lee el resultado que guardó "Esto entendí" (o el formulario) desde estado/ejercicioActual.
+ * La web no calcula: solo muestra lo que devolvió el motor.
  */
 export default function SolucionPage() {
-  const resultado: Resultado = resultadoEjemplo;
-  const enunciado: string | null = enunciadoEjemplo;
-
-  const sistemas: ResultadoSistema[] =
-    resultado.sistema === "Ambos" ? [...resultado.resultados] : [resultado];
+  const [resolucion, setResolucion] = useState<Resolucion | null>(null);
+  const [cargado, setCargado] = useState(false);
   const [indice, setIndice] = useState(0);
   const [pestana, setPestana] = useState<Pestana>("pasos");
-  const actual = sistemas[indice];
+
+  useEffect(() => {
+    setResolucion(leerResolucion());
+    setCargado(true);
+  }, []);
+
+  if (!cargado) return <main className={styles.pantalla} />;
+
+  if (!resolucion) {
+    return (
+      <main className={styles.pantalla}>
+        <header className={styles.encabezado}>
+          <Link href="/" className={styles.volver} aria-label="Volver al inicio">←</Link>
+          <div><h1 className={styles.titulo}>Solución</h1></div>
+        </header>
+        <section className={styles.tarjeta}>
+          <p>Todavía no hay un ejercicio resuelto.</p>
+          <p><Link href="/nuevo">Ingresar un ejercicio</Link> · <Link href="/resolver">Usar el formulario</Link></p>
+        </section>
+      </main>
+    );
+  }
+
+  const { resultado, enunciado } = resolucion;
+  const sistemas: ResultadoSistema[] =
+    resultado.sistema === "Ambos" ? [...resultado.resultados] : [resultado];
+  const actual = sistemas[Math.min(indice, sistemas.length - 1)];
   const { ejercicio } = resultado;
 
   return (
@@ -117,7 +140,7 @@ export default function SolucionPage() {
         </section>
       </div>
 
-      <BotonesExportar filas={actual.tabla} rutaEditar="/resolver" rutaNuevo="/nuevo" />
+      <BotonesExportar filas={actual.tabla} rutaEditar="/resolver" rutaNuevo="/nuevo" alEditar={marcarEdicion} alNuevo={limpiarEjercicio} />
     </main>
   );
 }
