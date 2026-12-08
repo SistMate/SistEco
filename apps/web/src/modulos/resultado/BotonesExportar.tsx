@@ -27,9 +27,13 @@ type Props = {
   filas: FilaAmortizacion[];
   rutaEditar: string;
   rutaNuevo: string;
+  /** Se ejecuta antes de ir a editar (p. ej. marcar que se conservan los datos). */
+  alEditar?: () => void;
+  /** Se ejecuta antes de empezar uno nuevo (p. ej. limpiar el ejercicio actual). */
+  alNuevo?: () => void;
 };
 
-export function BotonesExportar({ filas, rutaEditar, rutaNuevo }: Props) {
+export function BotonesExportar({ filas, rutaEditar, rutaNuevo, alEditar, alNuevo }: Props) {
   return (
     <div className={styles.acciones}>
       <button type="button" className={styles.botonClaro} onClick={() => descargarTabla(filas)}>
@@ -38,10 +42,10 @@ export function BotonesExportar({ filas, rutaEditar, rutaNuevo }: Props) {
       <button type="button" className={styles.botonClaro} onClick={() => window.print()}>
         Imprimir
       </button>
-      <Link href={rutaEditar} className={styles.botonClaro}>
+      <Link href={rutaEditar} className={styles.botonClaro} onClick={alEditar}>
         Editar datos
       </Link>
-      <Link href={rutaNuevo} className={styles.botonOscuro}>
+      <Link href={rutaNuevo} className={styles.botonOscuro} onClick={alNuevo}>
         Nuevo
       </Link>
     </div>

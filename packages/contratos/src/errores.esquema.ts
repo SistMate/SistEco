@@ -5,6 +5,9 @@ export const ErrorCodigoSchema = z.enum([
   "EJERCICIO_INVALIDO",
   "CALCULO_FALLIDO",
   "ERROR_INTERNO",
+  "FOTO_ILEGIBLE",
+  "IA_NO_DISPONIBLE",
+  "NO_ES_AMORTIZACION",
 ]);
 
 export const DetalleErrorSchema = z.object({
