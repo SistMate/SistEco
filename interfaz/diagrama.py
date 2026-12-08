@@ -106,7 +106,7 @@ def diagrama_flujo(serie: SerieGradiente, sentido: str = "egreso",
     if descomponer:
         fig.add_shape(type="line", x0=serie.inicio - 0.4, x1=final + 0.4,
                       y0=nivel_base, y1=nivel_base,
-                      line={"color": COLOR_BASE, "width": 1, "dash": "dash"}, opacity=0.6)
+                      line={"color": COLOR_BASE, "width": GROSOR, "dash": "solid"}, opacity=0.6)
 
     # Una flecha por cuota
     hay_negativas = False
