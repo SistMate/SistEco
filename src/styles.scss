@@ -1,32 +1,270 @@
+/*
+ * Paleta tonal (de la guía de estilo):
+ *   Primary   #7C3F58  -> morado oscuro / ciruela
+ *   Secondary #EB6B6F  -> rojo coral
+ *   Tertiary  #F9A875  -> durazno
+ *   Neutral   #FFF6D3  -> crema
+ * Los tonos oscuros/claros se usan para texto y fondos con contraste AA.
+ */
 :root {
-  /* Colores de marca */
-  --morado-oscuro: #2d0f4a;
-  --morado: #5b2a86;
-  --lavanda: #efe9f7;
-  --fondo: #f7f4fb;
-  --rojo: #e11d48;
-  --blanco: #ffffff;
+  /* Primario (morado oscuro) */
+  --primario: #7c3f58;
+  --primario-oscuro: #5e1b3c;
+  --primario-profundo: #2f0618;
+  --primario-claro: #ffd9e3;
+  --primario-suave: #f3d6df;
 
-  /* Texto */
-  --texto: #1f0a33;
-  --texto-suave: #6b5b7e;
+  /* Secundario (rojo coral) */
+  --coral: #eb6b6f;
+  --coral-medio: #d04c50;
+  --coral-oscuro: #ad3439;
+  --coral-profundo: #410007;
+  --coral-claro: #ffdad8;
+
+  /* Terciario (durazno) */
+  --durazno: #f9a875;
+  --durazno-oscuro: #8e4e00;
+  --durazno-profundo: #4d2600;
+  --durazno-claro: #ffdcc5;
+
+  /* Neutro (crema) */
+  --crema: #fff6d3;
+  --fondo: #ebe6c0;
+  --superficie: #f8f3d2;
+  --superficie-alta: #fffbe6;
+  --contorno: #7d7a62;
+  --contorno-suave: #d6d0ab;
+  --invertido: #33331a;
+
+  /* Texto (sobre tarjetas claras) */
+  --texto: #1f1d0a;
+  --texto-suave: #50414a;
+
+  /* Fondo de la app: morado oscuro, y el texto que va directamente encima */
+  --fondo-app: #2f0618;
+  --fondo-app-2: #4a1230;
+  --sobre-fondo: #fff6d3;
+  --sobre-fondo-suave: #e9c9d4;
+  --coral-brillante: #ff8f8f;
 
   /* Forma */
-  --radio: 14px;
-  --sombra: 0 4px 20px rgba(45, 15, 74, 0.08);
+  --radio: 20px;
+  --radio-chico: 12px;
+  --sombra: 0 6px 24px rgba(47, 6, 24, 0.08);
 
   /* Tipografía */
-  --fuente: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --fuente-titulo: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --fuente: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Movimiento */
+  --curva: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 * {
   box-sizing: border-box;
 }
 
+html,
 body {
+  height: 100%;
   margin: 0;
+  overflow: hidden; /* la app no se desplaza: cambia de escena */
+}
+
+body {
   font-family: var(--fuente);
   color: var(--texto);
-  background: var(--fondo);
+  background: var(--fondo-app);
   line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--fuente-titulo);
+  line-height: 1.15;
+  margin: 0;
+  letter-spacing: -0.02em;
+}
+
+p {
+  margin: 0;
+}
+
+/* Encabezados que reciben el foco al cambiar de escena */
+[tabindex='-1']:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: 3px solid var(--coral-medio);
+  outline-offset: 3px;
+}
+
+.icono {
+  font-family: 'Material Symbols Rounded';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 1.4em;
+  line-height: 1;
+  display: inline-block;
+  white-space: nowrap;
+  direction: ltr;
+  font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+.solo-lector {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- Estructura común de una escena ---------- */
+.escena-contenido {
+  height: 100%;
+  width: min(1180px, 100%);
+  margin-inline: auto;
+  padding: clamp(0.75rem, 2vw, 1.5rem) clamp(1rem, 3vw, 2.5rem) clamp(1.8rem, 4vh, 2.4rem);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.75rem, 2vh, 1.25rem);
+  overflow-y: auto; /* solo como respaldo en pantallas muy pequeñas o zoom */
+}
+
+.antetitulo {
+  font-family: var(--fuente-titulo);
+  font-weight: 700;
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--coral-brillante);
+}
+
+.titulo-escena {
+  font-size: clamp(1.6rem, 3.4vw, 2.6rem);
+  font-weight: 800;
+  color: var(--sobre-fondo);
+}
+
+/* Párrafos que van directamente sobre el fondo oscuro */
+.texto-fondo {
+  color: var(--sobre-fondo-suave);
+
+  strong {
+    color: var(--coral-brillante);
+  }
+}
+
+.texto-suave {
+  color: var(--texto-suave);
+}
+
+.tarjeta {
+  background: var(--superficie);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+  padding: clamp(0.9rem, 2vw, 1.4rem);
+}
+
+.acciones {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: auto;
+}
+
+.acciones--fin {
+  justify-content: flex-end;
+}
+
+/* ---------- Botones (como en la guía: Primary, Secondary, Inverted, Outlined) ---------- */
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0.7rem 1.4rem;
+  border: 1.5px solid transparent;
+  border-radius: var(--radio-chico);
+  font: 600 1rem var(--fuente-titulo);
+  cursor: pointer;
+  transition:
+    transform 160ms var(--curva),
+    background-color 160ms ease,
+    box-shadow 160ms ease;
+
+  &:hover {
+    transform: translateY(-2px);
+  }
+
+  &:active {
+    transform: translateY(0) scale(0.98);
+  }
+
+  .icono {
+    font-size: 1.25em;
+  }
+}
+
+.boton--primario {
+  background: var(--primario-oscuro);
+  color: var(--crema);
+
+  &:hover {
+    box-shadow: 0 8px 20px rgba(94, 27, 60, 0.3);
+  }
+}
+
+.boton--coral {
+  background: var(--coral);
+  color: var(--coral-profundo);
+
+  &:hover {
+    box-shadow: 0 8px 24px rgba(235, 107, 111, 0.45);
+  }
+}
+
+.boton--secundario {
+  background: var(--superficie);
+  color: var(--texto-suave);
+}
+
+.boton--invertido {
+  background: var(--invertido);
+  color: var(--crema);
+}
+
+.boton--contorno {
+  background: transparent;
+  color: var(--texto);
+  border-color: var(--contorno);
+}
+
+/* Contorno claro para usar sobre el fondo oscuro */
+.boton--fantasma {
+  background: rgba(255, 246, 211, 0.06);
+  color: var(--sobre-fondo);
+  border-color: rgba(255, 246, 211, 0.45);
+
+  &:hover {
+    background: rgba(255, 246, 211, 0.14);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 1ms !important;
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+  }
 }
