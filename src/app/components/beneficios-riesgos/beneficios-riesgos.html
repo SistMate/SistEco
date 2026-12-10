@@ -1,1 +1,60 @@
-<p>beneficios-riesgos works!</p>
+<section class="escena-contenido">
+  <header class="cabecera">
+    <div>
+      <p class="antetitulo">Antes de calcular</p>
+      <h2 class="titulo-escena" appEnfocar>Beneficios y riesgos</h2>
+    </div>
+    <app-selector-opciones etiqueta="Mostrar" [opciones]="grupos" [(valor)]="grupo" />
+  </header>
+
+  <div class="estado texto-fondo">
+    <span>Toca cada tarjeta para descubrir por qué.</span>
+    <span class="contador" aria-live="polite">
+      <span class="icono" aria-hidden="true">{{ descubiertas() === 3 ? 'verified' : 'style' }}</span>
+      {{ descubiertas() }} de 3 descubiertas
+    </span>
+  </div>
+
+  <ul class="cartas" [class.riesgos]="grupo() === 'riesgos'">
+    @for (carta of cartas(); track carta.titulo; let i = $index) {
+      <li>
+        <button
+          type="button"
+          class="carta"
+          [class.volteada]="volteadas().has(i)"
+          [attr.aria-pressed]="volteadas().has(i)"
+          (click)="voltear(i)"
+          animate.enter="repartir"
+          [style.animation-delay.ms]="i * 110"
+        >
+          <span class="cara frente" [attr.aria-hidden]="volteadas().has(i)">
+            <span class="fondo-icono icono" aria-hidden="true">{{ carta.icono }}</span>
+            <span class="brillo" aria-hidden="true"></span>
+            <span class="arriba">
+              <span class="insignia icono" aria-hidden="true">{{ carta.icono }}</span>
+              <span class="numero" aria-hidden="true">0{{ i + 1 }}</span>
+            </span>
+            <span class="titulo">{{ carta.titulo }}</span>
+            <span class="gancho">{{ carta.gancho }}</span>
+            <span class="voltear" aria-hidden="true"><span class="icono">touch_app</span> Voltear</span>
+          </span>
+          <span class="cara reverso" [attr.aria-hidden]="!volteadas().has(i)">
+            <span class="titulo">{{ carta.titulo }}</span>
+            <span class="detalle">{{ carta.detalle }}</span>
+            <span class="dato">
+              <span class="icono" aria-hidden="true">insights</span>
+              {{ carta.dato }}
+            </span>
+          </span>
+        </button>
+      </li>
+    }
+  </ul>
+
+  <div class="acciones acciones--fin">
+    <button type="button" class="boton boton--coral" (click)="nav.siguiente()">
+      Ir a la calculadora
+      <span class="icono" aria-hidden="true">arrow_forward</span>
+    </button>
+  </div>
+</section>

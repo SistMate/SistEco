@@ -1,1 +1,52 @@
-<p>grafico-trayectoria works!</p>
+<figure class="grafico">
+  <div class="lienzo" #lienzo (pointermove)="alMoverPuntero($event)" (pointerdown)="alMoverPuntero($event)">
+    <svg
+      [attr.viewBox]="'0 0 ' + ancho() + ' ' + alto()"
+      [attr.width]="ancho()"
+      [attr.height]="alto()"
+      role="img"
+      [attr.aria-label]="resumen()"
+    >
+      @for (linea of rejilla(); track $index) {
+        <line class="rejilla" [attr.x1]="margen.izquierda" [attr.x2]="ancho() - margen.derecha" [attr.y1]="linea.y" [attr.y2]="linea.y" />
+        <text class="eje" [attr.x]="margen.izquierda + 2" [attr.y]="linea.y - 5">{{ linea.texto }}</text>
+      }
+      @for (a of marcasAnio(); track a) {
+        <text class="eje" text-anchor="middle" [attr.x]="x(a)" [attr.y]="alto() - 6">{{ a }}</text>
+      }
+
+      <path class="area" [attr.d]="areaPrincipal()" />
+      <path class="linea referencia" [attr.d]="rutaReferencia()" />
+      <path class="linea principal" pathLength="1" [attr.d]="rutaPrincipal()" />
+
+      <line class="guia" [attr.x1]="x(punto().anio)" [attr.x2]="x(punto().anio)" [attr.y1]="margen.arriba" [attr.y2]="alto() - margen.abajo" />
+      <circle class="marca referencia" r="6" [attr.cx]="x(punto().anio)" [attr.cy]="y(punto().referencia)" />
+      <circle class="marca principal" r="7" [attr.cx]="x(punto().anio)" [attr.cy]="y(punto().principal)" />
+    </svg>
+
+    <div class="lectura" [style.left.%]="posicionLectura()" [style.transform]="'translateX(-' + posicionLectura() + '%)'" aria-hidden="true">
+      <span class="anio">Año {{ punto().anio }}</span>
+      <span><i class="punto principal"></i>{{ dinero(punto().principal) }}</span>
+      <span><i class="punto referencia"></i>{{ dinero(punto().referencia) }}</span>
+    </div>
+
+    <input
+      type="range"
+      class="control"
+      [attr.aria-label]="etiqueta()"
+      [attr.aria-valuetext]="textoValor()"
+      min="0"
+      [max]="puntos().length - 1"
+      step="1"
+      [value]="seleccion()"
+      [style.left.px]="margen.izquierda"
+      [style.right.px]="margen.derecha"
+      (input)="alDeslizar($event)"
+    />
+  </div>
+
+  <figcaption class="leyenda">
+    <span><i class="punto principal"></i>{{ nombrePrincipal() }}</span>
+    <span><i class="trazo"></i>{{ nombreReferencia() }}</span>
+  </figcaption>
+</figure>

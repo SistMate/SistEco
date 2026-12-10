@@ -1,0 +1,71 @@
+<section class="escena-contenido">
+  <div class="rejilla">
+    <div class="explicacion">
+      <p class="antetitulo">El concepto</p>
+      <h2 class="titulo-escena" appEnfocar>¿Qué es el interés compuesto?</h2>
+      <p class="texto-fondo">
+        Es ganar <strong>intereses sobre tus intereses</strong>. Al final de cada periodo lo ganado se suma al capital, y
+        el siguiente interés se calcula sobre ese total, que es más grande.
+      </p>
+
+      <div class="paso" aria-live="polite">
+        @for (e of [explicacion()]; track e.titulo) {
+          <div class="paso-contenido" animate.enter="paso-entra">
+            <span class="paso-titulo">{{ e.titulo }}</span>
+            <p>{{ e.texto }}</p>
+            @if (e.extra) {
+              <p class="extra">{{ e.extra }}</p>
+            }
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="tarjeta laboratorio">
+      <div class="cabecera">
+        <div>
+          <p class="contexto">$1,000 al 10 % anual</p>
+          <p class="total"><span class="solo-lector">Saldo: </span>{{ total() }}</p>
+        </div>
+        <button type="button" class="boton boton--coral avanzar" (click)="avanzar()">
+          <span class="icono" aria-hidden="true">{{ anio() === maximo ? 'replay' : 'add_circle' }}</span>
+          {{ anio() === maximo ? 'Reiniciar' : 'Avanzar un año' }}
+        </button>
+      </div>
+
+      <div class="barras" role="group" aria-label="Saldo por año">
+        @for (b of barras(); track b.k) {
+          <button
+            type="button"
+            class="barra"
+            [class.activa]="b.activa"
+            [class.actual]="b.actual"
+            [attr.aria-label]="b.etiqueta"
+            [attr.aria-pressed]="b.actual"
+            (click)="elegir(b.k)"
+          >
+            <span class="pila">
+              <span class="capa capital" [style.height.%]="b.capital"></span>
+              <span class="capa sobre-capital" [style.height.%]="b.sobreCapital"></span>
+              <span class="capa sobre-intereses" [style.height.%]="b.sobreIntereses"></span>
+            </span>
+            <span class="numero" aria-hidden="true">{{ b.k }}</span>
+          </button>
+        }
+      </div>
+
+      <ul class="leyenda">
+        <li><i class="capital"></i>Capital</li>
+        <li><i class="sobre-capital"></i>Interés sobre el capital</li>
+        <li><i class="sobre-intereses"></i>Interés sobre intereses</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="acciones acciones--fin">
+    <button type="button" class="boton boton--coral" (click)="nav.siguiente()">
+      Simple vs compuesto
+      <span class="icono" aria-hidden="true">arrow_forward</span>
+    </button>
+  </div>
+</section>

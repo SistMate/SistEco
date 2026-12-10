@@ -1,1 +1,93 @@
-<p>formula works!</p>
+<section class="escena-contenido">
+  <div class="rejilla">
+    <div class="izquierda">
+      <p class="antetitulo">La fórmula</p>
+      <h2 class="titulo-escena" appEnfocar>Fórmula del interés compuesto</h2>
+      <p class="texto-fondo">Toca cada símbolo para saber qué significa y cuánto vale con tus datos de la calculadora.</p>
+
+      <div class="tarjeta pizarra">
+        <p class="solo-lector">F es igual a P por, entre paréntesis, uno más i sobre m, todo elevado a m por n.</p>
+        <div class="formula">
+          <ng-template #sim let-s>
+            <button
+              type="button"
+              class="simbolo"
+              [class.activo]="resaltados().includes(s)"
+              [attr.aria-pressed]="seleccionado() === s"
+              [attr.aria-label]="s + ': ver significado'"
+              (click)="elegir(s)"
+            >
+              {{ s }}
+            </button>
+          </ng-template>
+
+          <ng-container *ngTemplateOutlet="sim; context: { $implicit: 'F' }" />
+          <span class="op" aria-hidden="true">=</span>
+          <ng-container *ngTemplateOutlet="sim; context: { $implicit: 'P' }" />
+          <span class="op" aria-hidden="true">·</span>
+          <span class="parentesis" aria-hidden="true">(</span>
+          <span class="op" aria-hidden="true">1 +</span>
+          <span class="fraccion">
+            <ng-container *ngTemplateOutlet="sim; context: { $implicit: 'i' }" />
+            <span class="linea" aria-hidden="true"></span>
+            <ng-container *ngTemplateOutlet="sim; context: { $implicit: 'm' }" />
+          </span>
+          <span class="parentesis" aria-hidden="true">)</span>
+          <span class="exponente">
+            <ng-container *ngTemplateOutlet="sim; context: { $implicit: 'm' }" />
+            <span class="op" aria-hidden="true">·</span>
+            <ng-container *ngTemplateOutlet="sim; context: { $implicit: 'n' }" />
+          </span>
+        </div>
+
+        @for (d of [detalle()]; track d.simbolo) {
+          <div class="significado" aria-live="polite" animate.enter="aparece">
+            <span class="letra" aria-hidden="true">{{ d.simbolo }}</span>
+            <div>
+              <p class="nombre">{{ d.simbolo }} · {{ d.nombre }}</p>
+              <p class="texto-suave">{{ d.descripcion }}</p>
+              <p class="valor">Con tus datos: <strong>{{ d.valor }}</strong></p>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="tarjeta resolucion">
+      <div class="cabecera">
+        <h3>Resolver con tus datos</h3>
+        <span class="contador">{{ revelados() }} / {{ pasos().length }}</span>
+      </div>
+
+      <ol class="pasos" aria-live="polite" aria-label="Pasos de la resolución" tabindex="0">
+        @for (p of visibles(); track p.titulo; let k = $index) {
+          <li animate.enter="aparece">
+            <span class="num" aria-hidden="true">{{ k + 1 }}</span>
+            <div>
+              <p class="titulo">{{ p.titulo }}</p>
+              <p class="expresion">{{ p.expresion }}</p>
+            </div>
+            <strong class="resultado">= {{ p.resultado }}</strong>
+          </li>
+        } @empty {
+          <li class="vacio">
+            <span class="icono" aria-hidden="true">calculate</span>
+            Pulsa «Siguiente paso» para ver cómo se calcula tu resultado.
+          </li>
+        }
+      </ol>
+
+      <button type="button" class="boton boton--primario" (click)="siguientePaso()">
+        <span class="icono" aria-hidden="true">{{ terminado() ? 'replay' : 'skip_next' }}</span>
+        {{ terminado() ? 'Empezar de nuevo' : 'Siguiente paso' }}
+      </button>
+    </div>
+  </div>
+
+  <div class="acciones acciones--fin">
+    <button type="button" class="boton boton--coral" (click)="nav.irAEscena('calculadora')">
+      <span class="icono" aria-hidden="true">calculate</span>
+      Ir a la calculadora
+    </button>
+  </div>
+</section>

@@ -12,6 +12,7 @@ describe('GraficoTrayectoria', () => {
 
     fixture = TestBed.createComponent(GraficoTrayectoria);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('puntos', [{ anio: 0, principal: 100, referencia: 100 }, { anio: 1, principal: 110, referencia: 100 }]);
     await fixture.whenStable();
   });
 

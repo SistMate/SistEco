@@ -1,0 +1,175 @@
+:host {
+  display: block;
+  min-height: 0;
+}
+
+.grafico {
+  margin: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.lienzo {
+  position: relative;
+  flex: 1;
+  min-height: 110px;
+  border-radius: var(--radio-chico);
+  touch-action: pan-y;
+
+  &:has(.control:focus-visible) {
+    outline: 3px solid var(--coral-oscuro);
+    outline-offset: 4px;
+  }
+}
+
+svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+
+.rejilla {
+  stroke: var(--contorno-suave);
+  stroke-dasharray: 3 5;
+}
+
+.eje {
+  font: 500 11px var(--fuente);
+  fill: var(--texto-suave);
+}
+
+.area {
+  fill: var(--coral);
+  opacity: 0.16;
+  transition: d 400ms var(--curva);
+}
+
+.linea {
+  fill: none;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  animation: dibujar 1.1s var(--curva) both;
+  transition: d 400ms var(--curva);
+}
+
+.linea.principal {
+  stroke: var(--coral-medio);
+}
+
+.linea.referencia {
+  stroke: var(--primario);
+  stroke-width: 2.5;
+  stroke-dasharray: 7 6;
+  animation: aparecer 900ms ease both;
+}
+
+@keyframes dibujar {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+  }
+}
+
+.guia {
+  stroke: var(--primario-profundo);
+  stroke-width: 1;
+  opacity: 0.35;
+}
+
+.marca {
+  stroke: var(--superficie-alta);
+  stroke-width: 3;
+  transition:
+    cx 120ms ease,
+    cy 120ms ease;
+
+  &.principal {
+    fill: var(--coral-medio);
+  }
+
+  &.referencia {
+    fill: var(--primario);
+  }
+}
+
+.lectura {
+  position: absolute;
+  top: 0;
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  padding: 0.3rem 0.7rem;
+  border-radius: 99px;
+  background: var(--primario-profundo);
+  color: var(--crema);
+  font: 600 0.8rem var(--fuente-titulo);
+  white-space: nowrap;
+  pointer-events: none;
+  transition: left 120ms ease;
+
+  .anio {
+    color: var(--durazno);
+  }
+}
+
+/* Slider transparente encima del área de dibujo: teclado y arrastre */
+.control {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: auto;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+}
+
+.leyenda {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  font: 500 0.85rem var(--fuente);
+  color: var(--texto-suave);
+
+  span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+}
+
+.punto {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 0.3rem;
+
+  &.principal {
+    background: var(--coral-medio);
+  }
+
+  &.referencia {
+    background: var(--primario);
+  }
+}
+
+.leyenda .punto {
+  margin-right: 0;
+}
+
+.trazo {
+  width: 18px;
+  border-top: 3px dashed var(--primario);
+}

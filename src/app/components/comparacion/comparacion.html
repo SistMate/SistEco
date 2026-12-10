@@ -1,0 +1,44 @@
+<section class="escena-contenido">
+  <div class="rejilla">
+    <div class="explicacion">
+      <p class="antetitulo">Compara</p>
+      <h2 class="titulo-escena" appEnfocar>Simple vs compuesto</h2>
+      <p class="texto-fondo">
+        Con el <strong>simple</strong> ganas siempre lo mismo cada año. Con el <strong>compuesto</strong> cada año ganas
+        un poco más, porque los intereses también generan intereses.
+      </p>
+
+      <ul class="formulas">
+        <li class="formula simple">
+          <span>Interés simple</span>
+          <code>F = P (1 + i·n)</code>
+          <small>Siempre sobre el capital inicial: crece en línea recta.</small>
+        </li>
+        <li class="formula compuesto">
+          <span>Interés compuesto</span>
+          <code>F = P (1 + i)<sup>n</sup></code>
+          <small>Sobre capital + intereses: crece como bola de nieve.</small>
+        </li>
+      </ul>
+    </div>
+
+    <div class="tarjeta laboratorio">
+      <div class="controles">
+        <p class="contexto">$1,000 al</p>
+        <app-selector-opciones etiqueta="Tasa anual" [opciones]="tasas" [(valor)]="tasaTexto" />
+      </div>
+      <app-campo-slider etiqueta="Años" sufijo="años" [min]="1" [max]="40" [(valor)]="anios" />
+      <app-grafico-trayectoria class="grafico" [puntos]="serie()" />
+      <p class="conclusion" aria-live="polite">
+        En {{ anios() }} {{ anios() === 1 ? 'año' : 'años' }} el compuesto te da <strong>{{ diferencia() }} más</strong> que el simple.
+      </p>
+    </div>
+  </div>
+
+  <div class="acciones acciones--fin">
+    <button type="button" class="boton boton--coral" (click)="nav.siguiente()">
+      Beneficios y riesgos
+      <span class="icono" aria-hidden="true">arrow_forward</span>
+    </button>
+  </div>
+</section>

@@ -1,0 +1,275 @@
+:host {
+  display: block;
+}
+
+.cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.estado {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: -0.4rem;
+}
+
+.contador {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font: 700 0.85rem var(--fuente-titulo);
+  color: var(--durazno);
+}
+
+.cartas {
+  --frente-1: #7c3f58;
+  --frente-2: #3b0a22;
+  --frente-texto: var(--crema);
+  --acento: var(--coral-brillante);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: minmax(0, 420px);
+  align-content: center;
+  gap: clamp(0.75rem, 2vw, 1.5rem);
+  perspective: 1200px;
+
+  &.riesgos {
+    --frente-1: #f7a0a2;
+    --frente-2: #e0676b;
+    --frente-texto: var(--coral-profundo);
+    --acento: var(--coral-profundo);
+  }
+
+  li {
+    min-height: 0;
+  }
+}
+
+.carta {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 140px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 24px;
+  transform-style: preserve-3d;
+  transition: transform 700ms var(--curva);
+
+  &:hover:not(.volteada) {
+    transform: translateY(-6px) rotateX(4deg) rotateY(-10deg);
+  }
+
+  &.volteada {
+    transform: rotateY(180deg);
+  }
+}
+
+.repartir {
+  animation: repartir 650ms var(--curva) both;
+}
+
+@keyframes repartir {
+  from {
+    opacity: 0;
+    transform: translateY(40px) rotateY(-70deg) scale(0.9);
+  }
+}
+
+.cara {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: clamp(1rem, 2.2vw, 1.6rem);
+  border-radius: 24px;
+  overflow: hidden;
+  backface-visibility: hidden;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.3);
+}
+
+.frente {
+  background: linear-gradient(150deg, var(--frente-1), var(--frente-2));
+  color: var(--frente-texto);
+  border: 1px solid rgba(255, 246, 211, 0.18);
+
+  .titulo {
+    margin-top: auto;
+    font: 800 clamp(1.15rem, 2.2vw, 1.65rem) var(--fuente-titulo);
+    line-height: 1.15;
+  }
+}
+
+.fondo-icono {
+  position: absolute;
+  right: -1.5rem;
+  bottom: -1.5rem;
+  font-size: clamp(8rem, 16vw, 12rem);
+  opacity: 0.12;
+  transform: rotate(-12deg);
+  transition: transform 700ms var(--curva);
+
+  .carta:hover & {
+    transform: rotate(0deg) scale(1.08);
+  }
+}
+
+/* Destello que cruza la tarjeta al pasar el puntero */
+.brillo {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.25) 50%, transparent 65%);
+  transform: translateX(-120%);
+  transition: transform 900ms ease;
+
+  .carta:hover & {
+    transform: translateX(120%);
+  }
+}
+
+.arriba {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.insignia {
+  display: grid;
+  place-items: center;
+  width: 3.2rem;
+  height: 3.2rem;
+  border-radius: 16px;
+  font-size: 1.9rem;
+  color: var(--acento);
+  background: rgba(255, 246, 211, 0.14);
+  animation: flotar 3.5s ease-in-out infinite;
+}
+
+@keyframes flotar {
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+.numero {
+  font: 800 1.1rem var(--fuente-titulo);
+  opacity: 0.75;
+}
+
+.gancho {
+  font-size: 0.95rem;
+  opacity: 0.9;
+}
+
+.voltear {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.25rem 0.7rem;
+  border-radius: 99px;
+  background: rgba(255, 246, 211, 0.16);
+  font: 600 0.8rem var(--fuente-titulo);
+}
+
+.reverso {
+  background: var(--superficie-alta);
+  color: var(--texto);
+  transform: rotateY(180deg);
+  justify-content: center;
+  border: 2px solid var(--coral);
+
+  .titulo {
+    font: 800 1.05rem var(--fuente-titulo);
+    color: var(--coral-oscuro);
+  }
+
+  .detalle {
+    font-size: clamp(0.88rem, 1.3vw, 1rem);
+    color: var(--texto-suave);
+  }
+}
+
+.dato {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+  margin-top: 0.3rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: 14px;
+  background: var(--durazno-claro);
+  color: var(--durazno-profundo);
+  font: 700 0.88rem var(--fuente-titulo);
+}
+
+@media (max-width: 760px) {
+  .cartas {
+    grid-template-columns: 1fr;
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+  }
+
+  .carta {
+    min-height: 96px;
+  }
+
+  .frente {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-content: center;
+    column-gap: 0.9rem;
+    row-gap: 0.1rem;
+
+    .arriba {
+      grid-row: span 2;
+    }
+
+    .titulo {
+      margin: 0;
+      font-size: 1.1rem;
+    }
+  }
+
+  .numero,
+  .voltear,
+  .fondo-icono {
+    display: none;
+  }
+
+  .gancho {
+    font-size: 0.85rem;
+  }
+
+  .reverso {
+    gap: 0.2rem;
+    padding: 0.6rem 0.9rem;
+
+    .titulo {
+      display: none;
+    }
+
+    .detalle {
+      font-size: 0.82rem;
+    }
+  }
+
+  .dato {
+    padding: 0.35rem 0.6rem;
+    font-size: 0.78rem;
+    margin-top: 0;
+  }
+}

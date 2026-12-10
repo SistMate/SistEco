@@ -1,1 +1,43 @@
-<p>hero works!</p>
+<section class="portada">
+  <button
+    type="button"
+    class="sonido"
+    [attr.aria-pressed]="sonido.activo()"
+    aria-label="Efectos de sonido"
+    (click)="sonido.alternar()"
+  >
+    <span class="icono" aria-hidden="true">{{ sonido.activo() ? 'volume_up' : 'volume_off' }}</span>
+  </button>
+  <div class="brillo" aria-hidden="true"></div>
+
+  <div class="contenido">
+    <div class="marca">
+      <app-logo [tamano]="56" />
+      <span>{{ marca.nombre }}</span>
+    </div>
+
+    <h1 appEnfocar>Haz que tu dinero <em>trabaje por ti</em></h1>
+    <p class="bajada">Aprende y calcula el interés compuesto paso a paso, sin fórmulas que asusten.</p>
+
+    <button type="button" class="boton boton--coral iniciar" (click)="iniciar()">
+      Iniciar
+      <span class="icono" aria-hidden="true">arrow_forward</span>
+    </button>
+  </div>
+
+  <div class="demo">
+    <div class="barras" aria-hidden="true">
+      @for (b of barras(); track b.k) {
+        <span class="barra" [class.activa]="b.activa" [style.height.%]="b.alto"></span>
+      }
+    </div>
+    <button type="button" class="moneda" (click)="crecer()" [attr.aria-label]="'Sumar un año. $100 al 10 % ya son ' + monto()">
+      <span class="icono" aria-hidden="true">{{ anios() === maximo ? 'replay' : 'add' }}</span>
+    </button>
+    <p class="leyenda" aria-live="polite">
+      <strong>{{ monto() }}</strong>
+      <span>$100 al 10 % · {{ anios() }} {{ anios() === 1 ? 'año' : 'años' }}</span>
+    </p>
+    <p class="pista">Toca la moneda para sumar un año</p>
+  </div>
+</section>
