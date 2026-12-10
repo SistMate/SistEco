@@ -1,1 +1,51 @@
-<p>navbar works!</p>
+<header class="barra">
+  <button type="button" class="marca" (click)="ir(0)" [attr.aria-label]="marca.nombre + ', ir al inicio'">
+    <app-logo [tamano]="36" />
+    <span aria-hidden="true">{{ marca.nombre }}</span>
+  </button>
+
+  <nav id="menu-principal" class="menu" [class.abierto]="abierto()" aria-label="Secciones">
+    <ul>
+      @for (e of nav.escenas; track e.id; let i = $index) {
+        <li [style.--i]="i">
+          <button
+            type="button"
+            [class.activo]="i === nav.indice()"
+            [attr.aria-current]="i === nav.indice() ? 'page' : null"
+            (click)="ir(i)"
+          >
+            <span class="icono" aria-hidden="true">{{ e.icono }}</span>
+            {{ e.titulo }}
+          </button>
+        </li>
+      }
+    </ul>
+  </nav>
+
+  <div class="herramientas">
+    <button
+      type="button"
+      class="redondo"
+      [attr.aria-pressed]="sonido.activo()"
+      aria-label="Efectos de sonido"
+      [attr.title]="sonido.activo() ? 'Silenciar' : 'Activar sonido'"
+      (click)="sonido.alternar()"
+    >
+      <span class="icono" aria-hidden="true">{{ sonido.activo() ? 'volume_up' : 'volume_off' }}</span>
+    </button>
+    <button
+      type="button"
+      class="redondo hamburguesa"
+      [attr.aria-expanded]="abierto()"
+      aria-controls="menu-principal"
+      aria-label="Menú"
+      (click)="alternarMenu()"
+    >
+      <span class="icono" aria-hidden="true">{{ abierto() ? 'close' : 'menu' }}</span>
+    </button>
+  </div>
+</header>
+
+@if (abierto()) {
+  <div class="velo" (click)="cerrar()" animate.enter="velo-entra" animate.leave="velo-sale"></div>
+}

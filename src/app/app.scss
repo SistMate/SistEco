@@ -1,0 +1,122 @@
+.app {
+  position: relative;
+  height: 100vh;
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  overflow: hidden;
+  background: linear-gradient(160deg, var(--fondo-app-2), var(--fondo-app) 65%);
+
+  &.en-portada {
+    grid-template-rows: 0 1fr;
+  }
+}
+
+/* Luces de color que flotan lentamente detrás del contenido */
+.luces span {
+  position: absolute;
+  width: 55vmax;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  pointer-events: none;
+  animation: flotar 18s ease-in-out infinite alternate;
+
+  &:first-child {
+    top: -25vmax;
+    right: -20vmax;
+    background: radial-gradient(circle, rgba(235, 107, 111, 0.22), transparent 65%);
+  }
+
+  &:last-child {
+    bottom: -30vmax;
+    left: -20vmax;
+    background: radial-gradient(circle, rgba(249, 168, 117, 0.14), transparent 65%);
+    animation-duration: 22s;
+  }
+}
+
+@keyframes flotar {
+  to {
+    transform: translate(-6vmax, 5vmax) scale(1.1);
+  }
+}
+
+.cabecera {
+  display: block;
+  grid-row: 1;
+}
+
+.escenario {
+  --dir: 1;
+  position: relative;
+  grid-row: 2;
+  overflow: hidden;
+
+  &.hacia-atras {
+    --dir: -1;
+  }
+}
+
+/* Cada escena ocupa toda la pantalla; al cambiar, una sale y otra entra encima. */
+.escena {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+.entrar {
+  animation: entrar 600ms var(--curva) both;
+}
+
+.salir {
+  animation: salir 420ms cubic-bezier(0.4, 0, 1, 1) both;
+  pointer-events: none;
+}
+
+@keyframes entrar {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--dir) * 14%)) scale(0.98);
+  }
+}
+
+@keyframes salir {
+  to {
+    opacity: 0;
+    transform: translateX(calc(var(--dir) * -14%)) scale(0.98);
+  }
+}
+
+.bajar {
+  animation: bajar 550ms var(--curva) both;
+}
+
+.subir {
+  animation: bajar 250ms ease reverse both;
+}
+
+@keyframes bajar {
+  from {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+}
+
+/* Marca de agua fija, centrada abajo */
+.marca-agua {
+  position: fixed;
+  left: 50%;
+  bottom: 0.45rem;
+  z-index: 10;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 0.15rem 0.8rem;
+  border-radius: 99px;
+  font: 600 0.72rem var(--fuente-titulo);
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  color: #c79aab;
+  background: rgba(47, 6, 24, 0.55);
+  pointer-events: none;
+  user-select: none;
+}

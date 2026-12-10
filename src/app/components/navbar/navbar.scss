@@ -1,0 +1,205 @@
+:host {
+  position: relative;
+  z-index: 20;
+}
+
+.barra {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: min(1280px, 100%);
+  margin-inline: auto;
+  padding: 0.7rem clamp(0.75rem, 3vw, 2.5rem);
+}
+
+.marca {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.25rem;
+  border: 0;
+  border-radius: var(--radio-chico);
+  background: none;
+  cursor: pointer;
+  font: 800 1.3rem var(--fuente-titulo);
+  letter-spacing: -0.02em;
+  color: var(--sobre-fondo);
+  transition: transform 200ms var(--curva);
+
+  &:hover {
+    transform: scale(1.04);
+  }
+}
+
+.menu {
+  margin-left: auto;
+
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0.3rem;
+    display: flex;
+    gap: 0.2rem;
+    border-radius: 16px;
+    background: rgba(255, 246, 211, 0.07);
+    border: 1px solid rgba(255, 246, 211, 0.12);
+  }
+
+  li {
+    animation: item-entra 500ms var(--curva) both;
+    animation-delay: calc(120ms + var(--i) * 60ms);
+  }
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 40px;
+    padding: 0.45rem 0.85rem;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    font: 600 0.9rem var(--fuente-titulo);
+    color: var(--sobre-fondo-suave);
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color 250ms ease,
+      color 250ms ease;
+
+    .icono {
+      font-size: 1.15rem;
+    }
+
+    &:hover {
+      background: rgba(255, 246, 211, 0.1);
+      color: var(--sobre-fondo);
+    }
+
+    &.activo {
+      background: var(--coral);
+      color: var(--coral-profundo);
+      box-shadow: 0 6px 18px rgba(235, 107, 111, 0.35);
+    }
+  }
+}
+
+@keyframes item-entra {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+}
+
+.herramientas {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.redondo {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255, 246, 211, 0.2);
+  border-radius: 50%;
+  background: rgba(255, 246, 211, 0.07);
+  color: var(--sobre-fondo);
+  cursor: pointer;
+
+  &:hover {
+    background: rgba(255, 246, 211, 0.16);
+  }
+}
+
+.hamburguesa,
+.velo {
+  display: none;
+}
+
+@media (max-width: 1279px) {
+  .menu .icono {
+    display: none;
+  }
+}
+
+/* Celular y tablet: menú de hamburguesa desplegable */
+@media (max-width: 1080px) {
+  .hamburguesa {
+    display: grid;
+  }
+
+  .herramientas {
+    margin-left: auto;
+  }
+
+  .menu {
+    position: absolute;
+    top: calc(100% - 0.25rem);
+    right: clamp(0.75rem, 3vw, 2.5rem);
+    left: clamp(0.75rem, 3vw, 2.5rem);
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-10px) scale(0.98);
+    transform-origin: top right;
+    transition:
+      opacity 250ms ease,
+      transform 300ms var(--curva),
+      visibility 0s 300ms;
+
+    &.abierto {
+      visibility: visible;
+      opacity: 1;
+      transform: none;
+      transition:
+        opacity 250ms ease,
+        transform 300ms var(--curva);
+    }
+
+    ul {
+      flex-direction: column;
+      padding: 0.5rem;
+      background: var(--primario-profundo);
+      border-color: rgba(255, 246, 211, 0.2);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    li {
+      animation: none;
+    }
+
+    button {
+      width: 100%;
+      min-height: 48px;
+      font-size: 1rem;
+
+      .icono {
+        display: inline-block;
+      }
+    }
+  }
+
+  .velo {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    background: rgba(20, 3, 11, 0.55);
+  }
+}
+
+.velo-entra {
+  animation: velo 250ms ease both;
+}
+
+.velo-sale {
+  animation: velo 200ms ease reverse both;
+}
+
+@keyframes velo {
+  from {
+    opacity: 0;
+  }
+}

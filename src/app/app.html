@@ -1,1 +1,32 @@
-<app-calculadora />
+<div class="app" [class.en-portada]="nav.actual() === 'portada'">
+  <div class="luces" aria-hidden="true"><span></span><span></span></div>
+
+  @if (nav.actual() !== 'portada') {
+    <app-navbar class="cabecera" animate.enter="bajar" animate.leave="subir" />
+  }
+
+  <main class="escenario" [class.hacia-atras]="nav.direccion() < 0">
+    @switch (nav.actual()) {
+      @case ('portada') {
+        <app-hero class="escena" animate.enter="entrar" animate.leave="salir" />
+      }
+      @case ('que-es') {
+        <app-que-es class="escena" animate.enter="entrar" animate.leave="salir" />
+      }
+      @case ('comparacion') {
+        <app-comparacion class="escena" animate.enter="entrar" animate.leave="salir" />
+      }
+      @case ('beneficios') {
+        <app-beneficios-riesgos class="escena" animate.enter="entrar" animate.leave="salir" />
+      }
+      @case ('calculadora') {
+        <app-calculadora class="escena" animate.enter="entrar" animate.leave="salir" />
+      }
+      @case ('formula') {
+        <app-formula class="escena" animate.enter="entrar" animate.leave="salir" />
+      }
+    }
+  </main>
+
+  <footer class="marca-agua">{{ marca.creditos }}</footer>
+</div>
