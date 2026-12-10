@@ -1,0 +1,94 @@
+<section class="escena-contenido">
+  <div class="rejilla">
+    <div class="resumen">
+      <p class="antetitulo">Tu resultado</p>
+      <h2 class="solo-lector" appEnfocar>Resultado: tendrás {{ cifraFinal() }} {{ descripcion() }}</h2>
+
+      <div class="cifra" aria-hidden="true">
+        <span class="monto">{{ cifra() }}</span>
+        <span class="texto-fondo">{{ descripcion() }}</span>
+      </div>
+
+      <div class="composicion" aria-hidden="true">
+        <div class="barra">
+          <span class="capital" [style.width.%]="pctCapital()"></span>
+          <span class="interes" [style.width.%]="pctInteres()"></span>
+        </div>
+        <div class="leyenda">
+          <span><i class="capital"></i>Capital {{ pctCapital() }} %</span>
+          <span><i class="interes"></i>Intereses {{ pctInteres() }} %</span>
+        </div>
+      </div>
+
+      <div class="tarjetas">
+        <app-tarjeta titulo="Capital" [texto]="dinero(r().capital)" />
+        <app-tarjeta titulo="Intereses" [texto]="dinero(r().interes)" />
+        <app-tarjeta titulo="Se multiplica" [texto]="'×' + multiplicador()" />
+        <app-tarjeta titulo="Se duplica en" [texto]="duplica()" />
+      </div>
+
+      <div class="ysi">
+        <p class="ysi-titulo">¿Y si…? <span>Toca para probar</span></p>
+        <div class="ysi-opciones">
+          @for (e of escenarios(); track e.id) {
+            <button type="button" [disabled]="!e.posible" (click)="aplicar(e.cambios)">
+              <span class="icono" aria-hidden="true">{{ e.icono }}</span>
+              <span>{{ e.texto }}</span>
+              <b>{{ e.extra }}</b>
+            </button>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="tarjeta panel-grafico">
+      <div class="panel-cabecera">
+        <h3>Así crece año por año</h3>
+        <button type="button" class="boton boton--secundario tabla" (click)="abrirTabla()">
+          <span class="icono" aria-hidden="true">table_view</span>
+          Ver tabla
+        </button>
+      </div>
+      <app-grafico-trayectoria
+        class="grafico"
+        [puntos]="sim.serie()"
+        nombrePrincipal="Saldo con interés compuesto"
+        nombreReferencia="Capital inicial"
+      />
+    </div>
+  </div>
+
+  <div class="acciones">
+    <button type="button" class="boton boton--coral" (click)="otraVez.emit()">
+      <span class="icono" aria-hidden="true">replay</span>
+      Calcular otra vez
+    </button>
+    <button type="button" class="boton boton--fantasma formula" (click)="nav.irAEscena('formula')">
+      <span class="icono" aria-hidden="true">function</span>
+      Ver la fórmula
+    </button>
+  </div>
+
+  <app-modal titulo="Evolución año por año" [abierto]="verTabla()" (cerrar)="verTabla.set(false)">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Año</th>
+          <th scope="col">Saldo inicial</th>
+          <th scope="col">Interés del año</th>
+          <th scope="col">Saldo final</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (f of sim.tabla(); track f.anio) {
+          <tr>
+            <th scope="row">{{ f.anio }}</th>
+            <td>{{ dinero(f.inicio, true) }}</td>
+            <td class="interes">+{{ dinero(f.interes, true) }}</td>
+            <td>{{ dinero(f.fin, true) }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </app-modal>
+</section>

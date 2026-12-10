@@ -1,0 +1,14 @@
+<aside class="previa" aria-label="Vista previa">
+  <div class="monedas" aria-hidden="true">
+    @for (m of monedas(); track m) {
+      <span class="moneda" animate.enter="caer" [style.--n]="m"></span>
+    }
+  </div>
+  <span class="etiqueta">Vista previa</span>
+  <strong aria-live="polite">{{ final() }}</strong>
+  <span class="detalle">{{ resumen() }}</span>
+  <svg class="curva" viewBox="0 0 200 60" preserveAspectRatio="none" aria-hidden="true">
+    <path [attr.d]="curva()" />
+  </svg>
+  <span class="multiplica">Tu dinero se multiplica <b>×{{ multiplicador() }}</b></span>
+</aside>

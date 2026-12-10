@@ -1,0 +1,116 @@
+<section class="escena-contenido">
+  <header class="cabecera">
+    <div class="titulos">
+      <p class="antetitulo">Calculadora de interés compuesto · Paso {{ indice() + 1 }} de {{ pasos.length }}</p>
+      <div
+        class="progreso"
+        role="progressbar"
+        aria-label="Avance del ingreso de datos"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        [attr.aria-valuenow]="avance()"
+        [attr.aria-valuetext]="'Paso ' + (indice() + 1) + ' de ' + pasos.length"
+      >
+        <span [style.width.%]="avance()"></span>
+      </div>
+    </div>
+    <ol class="migas">
+      @for (p of pasos; track p.id; let i = $index) {
+        <li>
+          <button
+            type="button"
+            [class.hecho]="i < indice()"
+            [class.actual]="i === indice()"
+            [attr.aria-current]="i === indice() ? 'step' : null"
+            (click)="irA(i)"
+          >
+            <span class="icono" aria-hidden="true">{{ i < indice() ? 'check_circle' : p.icono }}</span>
+            {{ p.nombre }}
+          </button>
+        </li>
+      }
+    </ol>
+  </header>
+
+  <div class="cuerpo">
+    <div class="tarjeta pregunta" [class.hacia-atras]="direccion() < 0">
+      @for (p of [paso()]; track p.id) {
+        <div class="paso" animate.enter="entrar-paso" animate.leave="salir-paso">
+          <h2 appEnfocar>{{ p.pregunta }}</h2>
+          <p class="texto-suave">{{ p.ayuda }}</p>
+          @switch (p.id) {
+            @case ('capital') {
+              <app-campo-interactivo
+                etiqueta="Capital inicial"
+                prefijo="$"
+                [min]="100"
+                [max]="1000000"
+                [paso]="100"
+                [incremento]="500"
+                [atajos]="[1000, 5000, 10000, 50000]"
+                [(valor)]="sim.capital"
+              />
+            }
+            @case ('tasa') {
+              <app-campo-interactivo
+                etiqueta="Tasa anual"
+                sufijo="%"
+                [min]="0.5"
+                [max]="30"
+                [paso]="0.5"
+                [incremento]="0.5"
+                [atajos]="[3, 5, 8, 12]"
+                [(valor)]="sim.tasa"
+              />
+            }
+            @case ('tiempo') {
+              <app-campo-interactivo
+                etiqueta="Plazo en años"
+                sufijo="años"
+                [min]="1"
+                [max]="40"
+                [incremento]="1"
+                [atajos]="[5, 10, 20, 30]"
+                [(valor)]="sim.anios"
+              />
+            }
+            @case ('capitalizacion') {
+              <div class="frecuencias" role="radiogroup" aria-label="Capitalización">
+                @for (c of opcionesCapitalizacion(); track c.veces) {
+                  <label class="frecuencia" [class.elegida]="sim.capitalizaciones() === c.veces">
+                    <input
+                      type="radio"
+                      name="capitalizacion"
+                      class="solo-lector"
+                      [checked]="sim.capitalizaciones() === c.veces"
+                      (change)="elegirCapitalizacion(c.veces)"
+                    />
+                    <span class="nombre">{{ c.etiqueta }}</span>
+                    <span class="veces">{{ c.detalle }}</span>
+                    <span class="monto">{{ c.final }}</span>
+                    @if (c.extra) {
+                      <span class="extra">{{ c.extra }}</span>
+                    }
+                  </label>
+                }
+              </div>
+            }
+          }
+        </div>
+      }
+    </div>
+
+    <app-vista-previa />
+  </div>
+
+  <div class="acciones">
+    <button type="button" class="boton boton--fantasma" (click)="atras()">
+      <span class="icono" aria-hidden="true">arrow_back</span>
+      Atrás
+    </button>
+    <button type="button" class="boton boton--coral siguiente" [class.calcular]="esUltimo()" (click)="adelante()">
+      {{ esUltimo() ? 'Calcular' : 'Siguiente' }}
+      <span class="icono" aria-hidden="true">{{ esUltimo() ? 'auto_awesome' : 'arrow_forward' }}</span>
+    </button>
+  </div>
+</section>
