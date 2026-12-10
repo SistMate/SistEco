@@ -1,3 +1,32 @@
-.grupo { display: inline-flex; flex-wrap: wrap; gap: 0.25rem; background: var(--blanco); border: 1px solid var(--lavanda); border-radius: var(--radio); padding: 0.25rem; }
-button { border: 0; background: transparent; font: inherit; font-size: 0.9rem; padding: 0.45rem 0.9rem; border-radius: 10px; cursor: pointer; color: var(--texto-suave); }
-button.activo { background: var(--rojo); color: var(--blanco); font-weight: 700; }
+.grupo {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  background: var(--superficie);
+  border: 1.5px solid var(--contorno-suave);
+  border-radius: var(--radio-chico);
+  padding: 0.25rem;
+}
+
+button {
+  min-height: 40px;
+  border: 0;
+  background: transparent;
+  font: 600 0.95rem var(--fuente-titulo);
+  padding: 0.45rem 1rem;
+  border-radius: 9px;
+  cursor: pointer;
+  color: var(--texto-suave);
+  transition:
+    background-color 200ms ease,
+    color 200ms ease;
+
+  &:hover {
+    background: var(--primario-suave);
+  }
+}
+
+button.activo {
+  background: var(--primario-oscuro);
+  color: var(--crema);
+}

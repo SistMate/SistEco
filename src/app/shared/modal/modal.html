@@ -1,12 +1,15 @@
-<p>modal works!</p>
 @if (abierto()) {
-  <div class="fondo" (click)="cerrar.emit()">
-    <div class="ventana" (click)="$event.stopPropagation()">
+  <div class="fondo" (click)="cerrar.emit()" animate.enter="aparecer" animate.leave="desaparecer">
+    <div class="ventana" role="dialog" aria-modal="true" [attr.aria-labelledby]="idTitulo" (click)="$event.stopPropagation()">
       <header>
-        <h2>{{ titulo() }}</h2>
-        <button type="button" (click)="cerrar.emit()" aria-label="Cerrar">✕</button>
+        <h2 [id]="idTitulo">{{ titulo() }}</h2>
+        <button #botonCerrar type="button" (click)="cerrar.emit()" aria-label="Cerrar">
+          <span class="icono" aria-hidden="true">close</span>
+        </button>
       </header>
-      <ng-content />
+      <div class="contenido" tabindex="0" role="region" [attr.aria-labelledby]="idTitulo">
+        <ng-content />
+      </div>
     </div>
   </div>
 }

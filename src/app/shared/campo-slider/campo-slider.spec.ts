@@ -12,6 +12,8 @@ describe('CampoSlider', () => {
 
     fixture = TestBed.createComponent(CampoSlider);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('etiqueta', 'Capital');
+    fixture.componentRef.setInput('valor', 10);
     await fixture.whenStable();
   });
 

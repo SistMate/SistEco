@@ -12,6 +12,9 @@ describe('SelectorOpciones', () => {
 
     fixture = TestBed.createComponent(SelectorOpciones);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('etiqueta', 'Grupo');
+    fixture.componentRef.setInput('opciones', [{ valor: 'a', etiqueta: 'A' }]);
+    fixture.componentRef.setInput('valor', 'a');
     await fixture.whenStable();
   });
 

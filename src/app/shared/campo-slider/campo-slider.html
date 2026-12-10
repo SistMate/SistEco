@@ -1,17 +1,37 @@
-<p>campo-slider works!</p>
-<div class="campo">
-  <label>{{ etiqueta() }}</label>
-
-  <div class="entrada">
-    @if (prefijo()) { <span>{{ prefijo() }}</span> }
-    <input type="number" [min]="min()" [step]="paso()" [value]="valor()" (input)="alCambiar($event)" />
-    @if (sufijo()) { <span>{{ sufijo() }}</span> }
+<div class="campo" [class.grande]="grande()">
+  <div class="cabecera">
+    <label [for]="id">{{ etiqueta() }}</label>
+    <div class="entrada">
+      @if (prefijo()) {
+        <span aria-hidden="true">{{ prefijo() }}</span>
+      }
+      <input
+        type="number"
+        inputmode="decimal"
+        [id]="id"
+        [min]="min()"
+        [max]="max()"
+        [step]="paso()"
+        [value]="valor()"
+        (input)="alEscribir($event)"
+        (change)="alConfirmar($event)"
+      />
+      @if (sufijo()) {
+        <span aria-hidden="true">{{ sufijo() }}</span>
+      }
+    </div>
   </div>
 
-  <input type="range" [min]="min()" [max]="max()" [step]="paso()" [value]="valor()" (input)="alCambiar($event)" />
-
-  <div class="extremos">
-    <span>{{ min() }}</span>
-    <span>{{ max() }}</span>
-  </div>
+  <input
+    type="range"
+    class="deslizador"
+    [attr.aria-label]="etiqueta()"
+    [attr.aria-valuetext]="textoValor()"
+    [min]="min()"
+    [max]="max()"
+    [step]="paso()"
+    [value]="valor()"
+    [style.--avance.%]="avance()"
+    (input)="alDeslizar($event)"
+  />
 </div>

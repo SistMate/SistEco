@@ -12,6 +12,7 @@ describe('Tarjeta', () => {
 
     fixture = TestBed.createComponent(Tarjeta);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('titulo', 'Título');
     await fixture.whenStable();
   });
 

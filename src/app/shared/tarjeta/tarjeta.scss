@@ -1,3 +1,20 @@
-.tarjeta { background: var(--blanco); border-radius: var(--radio); box-shadow: var(--sombra); padding: 1.1rem 1.25rem; }
-h3 { margin: 0 0 0.4rem; font-size: 1rem; }
-p { margin: 0; color: var(--texto-suave); font-size: 0.95rem; }
+.tarjeta {
+  height: 100%;
+  background: var(--superficie);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+  padding: 0.9rem 1.1rem;
+}
+
+h3 {
+  margin: 0 0 0.25rem;
+  font: 600 0.85rem var(--fuente-titulo);
+  color: var(--texto-suave);
+  letter-spacing: 0;
+}
+
+p {
+  margin: 0;
+  font: 800 clamp(1.05rem, 2vw, 1.35rem) var(--fuente-titulo);
+  color: var(--primario-profundo);
+}

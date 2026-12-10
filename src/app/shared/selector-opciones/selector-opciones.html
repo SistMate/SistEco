@@ -1,7 +1,11 @@
-<p>selector-opciones works!</p>
-<div class="grupo">
+<div class="grupo" role="group" [attr.aria-label]="etiqueta()">
   @for (o of opciones(); track o.valor) {
-    <button type="button" [class.activo]="o.valor === valor()" (click)="valor.set(o.valor)">
+    <button
+      type="button"
+      [class.activo]="o.valor === valor()"
+      [attr.aria-pressed]="o.valor === valor()"
+      (click)="elegir(o.valor)"
+    >
       {{ o.etiqueta }}
     </button>
   }
