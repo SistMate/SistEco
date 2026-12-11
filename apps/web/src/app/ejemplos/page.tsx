@@ -50,7 +50,7 @@ export default function EjemplosPage() {
           <div><h1>Ejemplos</h1><p>Resuelve casos o genera práctica</p></div>
         </header>
         <section className={styles.generador} aria-labelledby="titulo-practica">
-          <h2 id="titulo-practica">Practica con Gemini</h2>
+          <h2 id="titulo-practica">Practica con AmortiCore</h2>
           <p>Genera 3 ejercicios nuevos de PRICE y SAC, sin mostrarte la solución.</p>
           <button type="button" disabled={generando} onClick={generarPractica}>
             {generando ? "Creando ejercicios..." : generados.length ? "Crear otros ejercicios" : "Generar ejercicios"}

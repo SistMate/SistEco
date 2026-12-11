@@ -1,10 +1,11 @@
 {
   "$schema": "https://turbo.build/schema.json",
   "tasks": {
-    "build": {
-      "dependsOn": ["^build"],
-      "outputs": ["dist/**", ".next/**", "!.next/cache/**"]
-    },
+    "build": { "dependsOn": ["^build"] },
+    "@amortizacion/contratos#build": { "outputs": ["dist/**"] },
+    "@amortizacion/motor-amortizacion#build": { "outputs": ["dist/**"] },
+    "web#build": { "outputs": [".next/**", "!.next/cache/**"] },
+    "api#build": { "outputs": [] },
     "dev": { "cache": false, "persistent": true }
     
   }

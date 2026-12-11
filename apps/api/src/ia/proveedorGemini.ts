@@ -27,7 +27,7 @@ async function solicitarJsonGemini(partes: ParteSolicitudGemini[], uso: UsoGemin
   if (!apiKey) {
     throw new ErrorProveedorIA(
       "IA_NO_DISPONIBLE",
-      "La interpretación con Gemini no está configurada. Puedes completar el formulario manualmente.",
+      "Nuestro asistente virtual AmortiCore no está configurado. Puedes completar el formulario manualmente.",
       503,
     );
   }
@@ -53,19 +53,19 @@ async function solicitarJsonGemini(partes: ParteSolicitudGemini[], uso: UsoGemin
       signal: AbortSignal.timeout(tiempoMaximoMs),
     });
   } catch (error) {
-    console.error("No se pudo contactar el servicio de Gemini.", error);
+    console.error("No se pudo contactar el proveedor de IA de AmortiCore.", error);
     throw new ErrorProveedorIA(
       "IA_NO_DISPONIBLE",
-      "No se pudo conectar con Gemini. Inténtalo de nuevo o completa el formulario manualmente.",
+      "No se pudo conectar con AmortiCore. Inténtalo de nuevo o completa el formulario manualmente.",
       503,
     );
   }
 
   if (!respuesta.ok) {
-    console.error(`Gemini respondió con estado HTTP ${respuesta.status}.`);
+    console.error(`El proveedor de IA de AmortiCore respondió con estado HTTP ${respuesta.status}.`);
     throw new ErrorProveedorIA(
       "IA_NO_DISPONIBLE",
-      "Gemini no está disponible en este momento. Inténtalo de nuevo o completa el formulario manualmente.",
+      "AmortiCore no está disponible en este momento. Inténtalo de nuevo o completa el formulario manualmente.",
       503,
     );
   }
@@ -74,10 +74,10 @@ async function solicitarJsonGemini(partes: ParteSolicitudGemini[], uso: UsoGemin
   try {
     cuerpo = await respuesta.json();
   } catch (error) {
-    console.error("Gemini devolvió una respuesta que no es JSON válido.", error);
+    console.error("AmortiCore devolvió una respuesta que no es JSON válido.", error);
     throw new ErrorProveedorIA(
       codigoErrorFormato(uso),
-      "Gemini devolvió una respuesta que no se pudo interpretar.",
+      "AmortiCore devolvió una respuesta que no se pudo interpretar.",
       502,
     );
   }
@@ -90,8 +90,8 @@ async function solicitarJsonGemini(partes: ParteSolicitudGemini[], uso: UsoGemin
     throw new ErrorProveedorIA(
       codigoErrorFormato(uso),
       uso === "practica"
-        ? "Gemini no devolvió los ejercicios en un formato válido."
-        : "Gemini no devolvió los datos del ejercicio en un formato válido.",
+        ? "AmortiCore no devolvió los ejercicios en un formato válido."
+        : "AmortiCore no devolvió los datos del ejercicio en un formato válido.",
       502,
     );
   }
@@ -128,7 +128,7 @@ function extraerTexto(respuesta: unknown, uso: UsoGemini): string {
   if (!esObjeto(respuesta) || !Array.isArray(respuesta.candidates)) {
     throw new ErrorProveedorIA(
       codigoErrorFormato(uso),
-      uso === "practica" ? "Gemini no devolvió ejercicios." : "Gemini no devolvió una interpretación del ejercicio.",
+      uso === "practica" ? "AmortiCore no devolvió ejercicios." : "AmortiCore no devolvió una interpretación del ejercicio.",
       502,
     );
   }
@@ -137,7 +137,7 @@ function extraerTexto(respuesta: unknown, uso: UsoGemini): string {
   if (!esObjeto(candidato) || !esObjeto(candidato.content) || !Array.isArray(candidato.content.parts)) {
     throw new ErrorProveedorIA(
       codigoErrorFormato(uso),
-      uso === "practica" ? "Gemini no devolvió ejercicios." : "Gemini no devolvió una interpretación del ejercicio.",
+      uso === "practica" ? "AmortiCore no devolvió ejercicios." : "AmortiCore no devolvió una interpretación del ejercicio.",
       502,
     );
   }
@@ -153,8 +153,8 @@ function extraerTexto(respuesta: unknown, uso: UsoGemini): string {
     throw new ErrorProveedorIA(
       codigoErrorFormato(uso),
       uso === "practica"
-        ? "Gemini no pudo generar ejercicios de práctica."
-        : "Gemini no pudo leer los datos del ejercicio. Prueba con otra imagen o completa el formulario manualmente.",
+        ? "AmortiCore no pudo generar ejercicios de práctica."
+        : "AmortiCore no pudo leer los datos del ejercicio. Prueba con otra imagen o completa el formulario manualmente.",
       502,
     );
   }
