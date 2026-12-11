@@ -1,4 +1,4 @@
-export { resolverEjercicio } from "./resolverEjercicio";
+export { resolverEjercicio } from "./resolverEjercicio.js";
 export type {
   Ejercicio,
   Resultado,
