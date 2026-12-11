@@ -1,0 +1,11 @@
+{
+  "name": "sistemas-economicos",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Calculadoras de Ingeniería Económica (Sistemas Económicos) - un módulo por tema",
+  "scripts": {
+    "test": "node --test \"modulos/**/*.test.js\"",
+    "dev": "python3 -m http.server 5173"
+  }
+}

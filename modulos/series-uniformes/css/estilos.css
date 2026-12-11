@@ -1,0 +1,237 @@
+/* ==========================================================
+   Series uniformes — estilos del módulo
+   Solo usa variables de compartido/css/tokens.css
+   ========================================================== */
+
+/* El titular del hero comparte fila con la gráfica, así que baja un escalón respecto al token */
+.hero { --fs-hero: clamp(2.6rem, 5.4vw, 5.4rem); }
+
+/* ---------- 1 · HERO ---------- */
+.hero {
+  display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4);
+  align-items: start; padding-block: var(--space-5);
+}
+.hero-texto { padding-top: var(--space-4); }
+.hero-texto .eyebrow { margin-bottom: var(--space-2); }
+.hero-title::after { content: ""; } /* el punto final ya va en el texto */
+.lead { max-width: 30rem; font-size: 1.15rem; }
+.acciones { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); align-items: center; }
+.hero-texto .acciones { margin-top: var(--space-4); }
+
+/* Pieza protagonista: la gráfica */
+.hero-pieza { margin: 0; display: grid; gap: var(--space-2); min-width: 0; }
+.grafica { min-height: 18rem; min-width: 0; position: relative; }
+.grafica svg { display: block; width: 100%; height: auto; overflow: visible; }
+
+.vistas { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.vista {
+  font-family: var(--font-label); font-size: var(--fs-label);
+  letter-spacing: var(--tracking-label); text-transform: uppercase;
+  background: transparent; color: var(--ink);
+  border: var(--line); border-radius: var(--radius-pill);
+  padding: 0.55rem 1rem; cursor: pointer;
+}
+.vista[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.vista:hover:not([aria-pressed="true"]) { background: var(--paper-deep); }
+
+.leyenda { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); font-size: 0.9rem; color: var(--ink-soft); min-height: 1.4rem; }
+.leyenda .item { display: inline-flex; align-items: center; gap: 0.5rem; }
+.muestra { width: 0.9rem; height: 0.9rem; border: var(--line); display: inline-block; flex: none; }
+.muestra-barra { background: var(--wash); }
+.muestra-final, .muestra-ingreso { background: var(--accent); }
+.muestra-interes, .muestra-egreso { background: var(--ink); }
+
+/* ---------- Dibujo SVG de la gráfica (colores solo por clases) ---------- */
+.g-texto { font-family: var(--font-label); font-size: 12px; fill: var(--ink); }
+.g-texto-suave { fill: var(--ink-soft); }
+.g-texto-fuerte { font-weight: 600; }
+.g-grid { stroke: var(--ink); stroke-opacity: 0.14; stroke-width: 1; }
+.g-eje { stroke: var(--ink); stroke-width: 1; }
+.g-barra { fill: var(--wash); stroke: var(--ink); stroke-width: 1; }
+.g-barra-final { fill: var(--accent); }
+.g-interes { fill: var(--ink); stroke: var(--ink); stroke-width: 1; }
+.g-abono { fill: var(--wash); stroke: var(--ink); stroke-width: 1; }
+.g-area { fill: var(--wash); fill-opacity: 0.55; stroke: none; }
+.g-linea { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+.g-punto-final { fill: var(--accent); stroke: var(--ink); stroke-width: 1; }
+.g-egreso { stroke: var(--ink); fill: var(--ink); }
+.g-ingreso { stroke: var(--accent); fill: var(--accent); }
+.g-anillo { fill: none; stroke: var(--ink); stroke-width: 1; }
+.g-anillo-acento { fill: none; stroke: var(--accent); stroke-width: 3; }
+.g-vacio-texto { font-family: var(--font-display); font-size: 20px; fill: var(--ink); text-anchor: middle; }
+.g-vacio-sub { font-family: var(--font-label); font-size: 12px; fill: var(--ink-soft); text-anchor: middle; }
+
+/* ---------- 2 · FILA DE 3 TARJETAS ---------- */
+.tarjetas {
+  display: grid; grid-template-columns: 1.35fr 1.15fr 0.9fr; gap: var(--space-3);
+  align-items: start; scroll-margin-top: var(--space-3);
+}
+.tarjeta h2 { margin-block: var(--space-1) var(--space-2); }
+.tarjeta-accesos p { color: var(--ink-soft); }
+.accesos { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding-block: var(--space-2); border-top: var(--line); margin-top: var(--space-2); }
+
+/* Formulario: etiquetas tipo eyebrow, campos con línea fina */
+.fila { display: grid; grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr)); gap: var(--space-2); margin-top: var(--space-2); }
+.campo { display: grid; gap: 0.3rem; align-content: start; min-width: 0; }
+.campo label, .campo-tasa legend {
+  font-family: var(--font-label); font-size: var(--fs-label);
+  letter-spacing: var(--tracking-label); text-transform: uppercase;
+}
+.campo-tasa { border: 0; padding: 0; margin: var(--space-2) 0 0; min-width: 0; }
+.campo-tasa legend { padding: 0; margin-bottom: 0.3rem; }
+.campo-tasa > .fila { margin-top: 0; }
+
+.campo input, .campo select {
+  width: 100%; font: inherit; color: var(--ink);
+  background: var(--paper); border: var(--line); border-radius: var(--radius-card);
+  padding: 0.7rem 0.8rem;
+}
+.campo input::placeholder { color: var(--ink-soft); opacity: 0.7; }
+.campo select { accent-color: var(--ink); }
+
+/* Error: texto con prefijo "Error:" (no depende solo del color) + borde más grueso */
+.campo small, .error-general { font-family: var(--font-label); font-size: 0.8rem; color: var(--accent-ink); }
+.campo small:empty { display: none; }
+.campo small:not(:empty)::before, .error-general:not(:empty)::before { content: "Error: "; font-weight: 600; }
+.campo input[aria-invalid="true"] { border-width: 2px; border-color: var(--accent-ink); padding: calc(0.7rem - 1px) calc(0.8rem - 1px); }
+.error-general { margin-top: var(--space-2); }
+.error-general:empty { display: none; }
+
+/* Resultado: el dato más importante, en serif grande y acento (texto grande: el contraste de 3:1 basta) */
+.resultado {
+  font-size: clamp(2rem, 3.2vw, 2.8rem); line-height: 1.05; margin-block: var(--space-2);
+  color: var(--accent); overflow-wrap: anywhere; font-variant-numeric: tabular-nums;
+}
+.resultado:empty { color: var(--ink-soft); font-size: 1.3rem; font-weight: 400; line-height: 1.3; }
+.resultado:empty::before { content: "Elige qué calcular, escribe tus datos y pulsa Calcular."; }
+.advertencia { font-size: 0.9rem; color: var(--accent-ink); }
+.advertencia:empty { display: none; }
+
+.valores { margin: var(--space-3) 0 0; display: grid; }
+.valores > div { display: flex; justify-content: space-between; gap: var(--space-2); padding-block: 0.6rem; border-top: var(--line); }
+.valores dt { font-family: var(--font-label); font-size: 0.8rem; letter-spacing: 0.06em; min-width: 0; }
+.valores dd { margin: 0; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.valores .es-incognita { font-weight: 600; }
+.valores .buscado { display: block; font-family: var(--font-label); font-size: 0.7rem; letter-spacing: var(--tracking-label); text-transform: uppercase; }
+.valores:empty { display: none; }
+
+/* ---------- 3 y 4 · SECCIONES ---------- */
+.seccion { margin-top: var(--space-5); scroll-margin-top: var(--space-3); }
+.seccion .rule { margin-bottom: var(--space-3); }
+.seccion h2 { margin-block: var(--space-1) var(--space-3); }
+
+.pasos { list-style: none; margin: 0; padding: 0; counter-reset: paso; display: grid; gap: 0; max-width: 46rem; }
+.pasos li { padding-block: var(--space-2); border-top: var(--line); display: grid; gap: 0.25rem; }
+.pasos li:last-child { border-bottom: var(--line); }
+.pasos strong { font-family: var(--font-display); font-size: 1.2rem; font-weight: 600; }
+.pasos div { font-variant-numeric: tabular-nums; color: var(--ink-soft); overflow-wrap: anywhere; }
+.pasos:empty::before { content: "Todavía no hay cálculo. Los pasos aparecerán aquí."; color: var(--ink-soft); }
+
+/* Tablas: divisores de 1 px, scroll interno y encabezado fijo (hasta 1200 filas) */
+.tabla { margin-top: var(--space-2); max-height: 28rem; overflow: auto; border-block: var(--line); }
+.tabla:empty::before { content: "Todavía no hay cálculo. La tabla aparecerá aquí."; display: block; padding: var(--space-2) 0; color: var(--ink-soft); }
+.tabla table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.tabla th, .tabla td { padding: 0.6rem 0.8rem; text-align: right; border-bottom: 1px solid var(--ink-soft); white-space: nowrap; }
+.tabla th:first-child, .tabla td:first-child { text-align: left; }
+.tabla thead th {
+  position: sticky; top: 0; background: var(--paper); border-bottom: var(--line);
+  font-family: var(--font-label); font-size: var(--fs-label); letter-spacing: var(--tracking-label); text-transform: uppercase;
+}
+.tabla tbody tr:last-child td { border-bottom: 0; }
+.tabla:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* ---------- 5 · FRANJA DE 4 FÓRMULAS ---------- */
+.franja { list-style: none; margin: var(--space-3) 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); }
+.franja li { padding: var(--space-1) var(--space-3); display: grid; gap: var(--space-1); align-content: start; border-left: var(--line); }
+.franja li:first-child { padding-left: 0; border-left: 0; }
+.franja li:last-child { padding-right: 0; }
+.franja p { color: var(--ink-soft); font-size: 0.95rem; }
+.franja code { font-family: var(--font-label); font-size: 0.8rem; overflow-wrap: anywhere; }
+.icono-factor {
+  display: grid; place-items: center; width: 3.5rem; height: 3.5rem; border-radius: 50%;
+  border: var(--line); box-shadow: 0 0 0 4px var(--paper), 0 0 0 5px var(--ink);
+  font-family: var(--font-label); font-size: 0.8rem; font-weight: 600; letter-spacing: 0.04em;
+  margin-bottom: var(--space-1);
+}
+
+/* ---------- RESPONSIVE ---------- */
+@media (max-width: 62rem) {
+  .tarjetas { grid-template-columns: 1fr 1fr; }
+  .tarjeta-form { grid-column: 1 / -1; }
+  .franja { grid-template-columns: 1fr 1fr; row-gap: var(--space-3); }
+  .franja li:nth-child(3) { padding-left: 0; border-left: 0; }
+}
+@media (max-width: 48rem) {
+  .hero { grid-template-columns: 1fr; padding-block: var(--space-4); gap: var(--space-3); }
+  .tarjetas { grid-template-columns: 1fr; }
+  .franja { grid-template-columns: 1fr; }
+  .franja li { padding: var(--space-2) 0; border-left: 0; border-top: var(--line); }
+  .franja li:first-child { border-top: 0; }
+  .cabecera nav { gap: var(--space-2); }
+  .fila { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 26rem) { .fila { grid-template-columns: 1fr; } }
+
+
+/* ==========================================================
+   AÑADIDOS: título de gráfica, interacción, totales, desarrollo con fórmulas
+   ========================================================== */
+.grafica-titulo { font-size: 1.25rem; line-height: 1.2; margin: 0; min-height: 1.5rem; }
+.intro-seccion { max-width: 46rem; color: var(--ink-soft); margin-bottom: var(--space-3); }
+.intro-seccion a:not(.enlace) { color: var(--ink); text-underline-offset: 0.25em; }
+.nav-teoria { text-decoration: underline; text-underline-offset: 0.35em; }
+
+/* Gráfica: guía y globo con datos */
+.g-captura { fill: transparent; cursor: crosshair; }
+.g-guia { stroke: var(--accent-ink); stroke-width: 1.5; stroke-dasharray: 4 3; pointer-events: none; }
+.hero-pieza svg:focus-visible, .grafica-paso svg:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.g-interes-ganado { fill: var(--accent); stroke: var(--ink); stroke-width: 1; }
+.g-diferido { fill: var(--wash); fill-opacity: 0.35; stroke: var(--ink); stroke-width: 1; stroke-dasharray: 3 3; }
+.muestra-diferido { background: var(--wash); opacity: 0.6; }
+
+.g-tooltip {
+  position: absolute; top: 0.25rem; z-index: 2; pointer-events: none;
+  display: grid; gap: 0.15rem; min-width: 9rem;
+  background: var(--paper); color: var(--ink);
+  border: var(--line); border-radius: var(--radius-card);
+  padding: 0.5rem 0.75rem; transform: translateX(0.75rem);
+  font-family: var(--font-label); font-size: 0.8rem; font-variant-numeric: tabular-nums;
+}
+.g-tooltip strong { font-weight: 600; }
+.g-tooltip-izq { transform: translateX(calc(-100% - 0.75rem)); }
+
+/* Totales bajo la gráfica */
+.totales { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); border-top: var(--line); }
+.totales:empty { display: none; }
+.totales > div { padding: var(--space-1) var(--space-2) var(--space-1) 0; display: grid; gap: 0.1rem; }
+.totales dt { font-family: var(--font-label); font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); }
+.totales dd { margin: 0; font-family: var(--font-display); font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+
+/* Desarrollo: cada paso con número en anillo, como en el cuaderno */
+.pasos { max-width: 52rem; }
+.pasos li.paso { display: grid; grid-template-columns: 2.25rem 1fr; gap: var(--space-2); padding-block: var(--space-3); }
+.paso-num {
+  display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%;
+  border: var(--line); font-family: var(--font-label); font-size: 0.8rem; font-weight: 600;
+}
+.paso-destacado .paso-num { background: var(--accent); }
+.paso-cuerpo { display: grid; gap: var(--space-1); min-width: 0; }
+.paso-titulo { font-family: var(--font-display); font-size: 1.25rem; font-weight: 600; line-height: 1.2; }
+.pasos .paso-texto { color: var(--ink-soft); }
+.ecuacion { overflow-x: auto; overflow-y: hidden; padding-block: 0.15rem; color: var(--ink); }
+.ecuacion .katex-display { margin: 0.25rem 0; text-align: left; }
+.ecuacion .katex-display > .katex { text-align: left; }
+.paso-destacado .ecuacion { background: var(--paper-deep); border: var(--line); border-radius: var(--radius-card); padding: var(--space-1) var(--space-2); }
+.grafica-paso { min-height: 14rem; }
+.grafica-paso svg { max-height: 20rem; }
+.paso-tabla { overflow-x: auto; }
+.paso-tabla table { border-collapse: collapse; width: 100%; max-width: 34rem; }
+.paso-tabla th, .paso-tabla td { padding: 0.5rem 0.75rem; text-align: center; border-bottom: 1px solid var(--ink-soft); }
+.paso-tabla thead th { border-bottom: var(--line); font-weight: 400; }
+.tex-sin-render { font-family: var(--font-label); font-size: 0.85rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 26rem) { .pasos li.paso { grid-template-columns: 1.75rem 1fr; gap: var(--space-1); } .paso-num { width: 1.75rem; height: 1.75rem; } }
+
+/* Números sobre flechas: contorno del color del papel para que se lean */
+.g-texto-halo { paint-order: stroke; stroke: var(--paper); stroke-width: 4px; stroke-linejoin: round; }
+.totales > div:last-child { grid-column: 1 / -1; }
+.totales > div:last-child dd { font-size: 1.05rem; }

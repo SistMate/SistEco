@@ -1,0 +1,109 @@
+/* ==========================================================
+   tokens.css — Marbled Editorial UI
+   Valores estimados "a ojo" desde la imagen de referencia.
+   Verificar con un cuentagotas (eyedropper) y ajustar.
+   ========================================================== */
+
+:root {
+  /* --- Color: ADN --- */
+  --paper:        #F4EBDD;  /* fondo principal, crema cálido */
+  --paper-deep:   #EADFCB;  /* fondo de tarjetas / zonas secundarias */
+  --ink:          #1B2F6B;  /* azul marino: texto, botones, líneas */
+  --ink-soft:     #3C4F86;  /* texto secundario */
+  --rule:         #1B2F6B;  /* divisores de 1px */
+
+  /* --- Color: PIEL (cambiar según el tema) --- */
+  --accent:       #D9694A;  /* terracota: puntos de atención, botones circulares */
+  --accent-ink:   #A8472C;  /* versión oscura del acento, apta para texto pequeño */
+  --wash:         #8FA9CF;  /* azul claro para fondos de gráficas, acentos suaves */
+
+  /* --- Tipografía --- */
+  /* Serif de titulares: elegir una (Google Fonts): Fraunces, Cormorant Garamond o Playfair Display */
+  --font-display: "Fraunces", "Cormorant Garamond", Georgia, serif;
+  --font-body:    "Lora", Georgia, serif;
+  --font-label:   "Inter", system-ui, sans-serif; /* etiquetas en MAYÚSCULAS */
+
+  --fs-hero:   clamp(3rem, 8vw, 7rem);
+  --fs-h2:     clamp(1.6rem, 3vw, 2.4rem);
+  --fs-body:   1rem;
+  --fs-label:  0.75rem;
+  --tracking-label: 0.14em;
+  --lh-hero:   0.95;
+  --lh-body:   1.55;
+
+  /* --- Espaciado (escala base 8px) --- */
+  --space-1: 0.5rem;
+  --space-2: 1rem;
+  --space-3: 1.5rem;
+  --space-4: 2.5rem;
+  --space-5: 4rem;
+  --space-6: 6rem;
+
+  /* --- Formas --- */
+  --radius-pill: 999px;
+  --radius-card: 4px;       /* casi recto: tarjetas editoriales */
+  --line: 1px solid var(--rule);
+}
+
+/* --- Base --- */
+html { background: var(--paper); color: var(--ink); }
+body {
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  margin: 0;
+}
+
+/* --- Piezas reutilizables --- */
+.hero-title {
+  font-family: var(--font-display);
+  font-size: var(--fs-hero);
+  line-height: var(--lh-hero);
+  font-weight: 600;
+  margin: 0;
+}
+
+.eyebrow {
+  font-family: var(--font-label);
+  font-size: var(--fs-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+/* Botón primario: relleno en tinta con anillo interior */
+.btn-primary {
+  font-family: var(--font-label);
+  font-size: var(--fs-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  background: var(--ink);
+  color: var(--paper);
+  border: none;
+  border-radius: var(--radius-pill);
+  padding: 1rem 2rem;
+  box-shadow: 0 0 0 3px var(--paper), 0 0 0 4px var(--ink); /* segundo anillo */
+  cursor: pointer;
+}
+
+/* Botón secundario: solo contorno */
+.btn-secondary {
+  font-family: var(--font-label);
+  font-size: var(--fs-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  background: transparent;
+  color: var(--ink);
+  border: var(--line);
+  border-radius: var(--radius-pill);
+  padding: 1rem 2rem;
+  cursor: pointer;
+}
+
+.btn-primary:focus-visible,
+.btn-secondary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* Divisor fino entre secciones */
+.rule { border: 0; border-top: var(--line); margin: 0; }

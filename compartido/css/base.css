@@ -1,0 +1,102 @@
+/* ==========================================================
+   base.css — piezas comunes del sistema Marbled Editorial UI
+   Todo color, tamaño y espacio sale de tokens.css (cárgalo antes).
+   ========================================================== */
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* Papel: crema con ruido casi invisible (da tacto sin ensuciar) */
+body {
+  min-height: 100vh;
+  background-color: var(--paper);
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .05 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+h1, h2, h3 { font-family: var(--font-display); font-weight: 600; margin: 0; }
+h2 { font-size: var(--fs-h2); line-height: 1.1; }
+p { margin: 0; }
+a { color: inherit; }
+
+.contenedor {
+  width: min(100% - 2 * var(--space-3), 75rem);
+  margin-inline: auto;
+}
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* Foco visible en todo lo interactivo */
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* --- Botones: tokens.css define .btn-primary / .btn-secondary; aquí los hacemos válidos también como enlaces --- */
+a.btn-primary, a.btn-secondary, button.btn-primary, button.btn-secondary {
+  display: inline-flex; align-items: center; gap: var(--space-1);
+  text-decoration: none; font-weight: 500; line-height: 1;
+}
+.btn-primary:hover { background: var(--ink-soft); }
+.btn-secondary:hover { background: var(--paper-deep); }
+.btn-small { padding: 0.7rem 1.3rem; }
+
+/* --- Motivo de anillos concéntricos (firma visual) --- */
+.anillos { width: 1.75rem; height: 1.75rem; flex: none; }
+.anillos circle { fill: none; stroke: var(--ink); stroke-width: 1.5; }
+.anillos circle:last-child { fill: var(--accent); stroke: none; }
+
+.circulo-icono {
+  display: inline-grid; place-items: center; flex: none;
+  width: 1.4rem; height: 1.4rem; border: var(--line); border-radius: 50%;
+  font-size: 0.8rem; line-height: 1;
+}
+
+/* Botón circular terracota con flecha: la flecha va en tinta (contraste 3,7:1) */
+.btn-circulo {
+  display: inline-grid; place-items: center; flex: none;
+  width: 2.5rem; height: 2.5rem; border-radius: 50%;
+  background: var(--accent); color: var(--ink);
+  text-decoration: none; font-family: var(--font-label); font-size: 1.1rem;
+  box-shadow: 0 0 0 3px var(--paper), 0 0 0 4px var(--accent);
+}
+.btn-circulo:hover { background: var(--accent-ink); color: var(--paper); }
+
+/* Enlace editorial: MAYÚSCULAS subrayado */
+.enlace {
+  font-family: var(--font-label); font-size: var(--fs-label);
+  letter-spacing: var(--tracking-label); text-transform: uppercase;
+  text-decoration: underline; text-underline-offset: 0.35em; text-decoration-thickness: 1px;
+}
+
+/* --- Tarjeta editorial: línea fina, casi recta --- */
+.tarjeta {
+  background: var(--paper-deep);
+  border: var(--line);
+  border-radius: var(--radius-card);
+  padding: var(--space-3);
+}
+.tarjeta .eyebrow { display: flex; align-items: center; gap: var(--space-1); }
+
+/* --- Cabecera y pie --- */
+.cabecera {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: var(--space-2); padding-block: var(--space-3);
+  border-bottom: var(--line);
+}
+.marca { display: inline-flex; align-items: center; gap: var(--space-1); text-decoration: none; }
+.cabecera nav { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.cabecera nav a { font-family: var(--font-label); font-size: var(--fs-label); letter-spacing: var(--tracking-label); text-transform: uppercase; text-decoration: none; }
+.cabecera nav a:hover { text-decoration: underline; text-underline-offset: 0.35em; }
+
+.pie { border-top: var(--line); margin-top: var(--space-5); padding-block: var(--space-3); color: var(--ink-soft); }
+.pie p { font-size: 0.9rem; }
+
+/* Separador ondulado decorativo (una sola vez por pantalla) */
+.ola { display: block; width: 7.5rem; height: 0.9rem; margin-block: var(--space-2); }
+.ola path { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linecap: round; }

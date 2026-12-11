@@ -1,0 +1,1 @@
+KaTeX 0.16.47 (MIT) — copiado sin cambios de https://github.com/KaTeX/KaTeX. Solo se incluyen las fuentes woff2.

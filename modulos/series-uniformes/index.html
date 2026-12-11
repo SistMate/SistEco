@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Series uniformes · Sistemas Económicos</title>
+  <meta name="description" content="Calculadora de series uniformes (anualidades): calcula F, P, A, n o i con solución paso a paso, tablas y gráficas.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&family=Lora:wght@400;600&display=swap">
+  <link rel="stylesheet" href="../../compartido/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="../../compartido/css/tokens.css">
+  <link rel="stylesheet" href="../../compartido/css/base.css">
+  <link rel="stylesheet" href="css/estilos.css">
+  <script defer data-katex src="../../compartido/vendor/katex/katex.min.js"></script>
+</head>
+<body>
+  <div class="contenedor">
+
+    <header class="cabecera">
+      <a class="marca" href="../../index.html" aria-label="Sistemas Económicos, volver al menú">
+        <svg class="anillos" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14"/><circle cx="16" cy="16" r="9"/><circle cx="16" cy="16" r="4"/></svg>
+        <span class="eyebrow">Sistemas Económicos</span>
+      </a>
+      <nav aria-label="Secciones">
+        <a href="#calculadora">Calculadora</a>
+        <a href="teoria.html" class="nav-teoria">Teoría</a>
+        <a href="#pasos">Pasos</a>
+        <a href="#tablas">Tabla</a>
+        <a href="#formulas">Fórmulas</a>
+      </nav>
+    </header>
+
+    <main>
+      <!-- 1 · HERO: titular a la izquierda, gráfica protagonista a la derecha -->
+      <section class="hero" aria-labelledby="titulo">
+        <div class="hero-texto">
+          <p class="eyebrow">Ingeniería económica · Series uniformes</p>
+          <h1 id="titulo" class="hero-title">El tiempo le pone precio al dinero.</h1>
+          <svg class="ola" viewBox="0 0 120 14" aria-hidden="true" preserveAspectRatio="none"><path d="M2 7 Q 12 -1 22 7 T 42 7 T 62 7 T 82 7 T 102 7 T 118 7"/></svg>
+          <p class="lead">Pagos iguales, repetidos cada periodo, con interés. Dinos lo que sabes y calculamos lo que falta.</p>
+          <div class="acciones">
+            <a class="btn-primary" href="#calculadora">Calcular</a>
+            <a class="btn-secondary" href="teoria.html">Aprender la teoría <span class="circulo-icono" aria-hidden="true">→</span></a>
+          </div>
+        </div>
+
+        <figure class="hero-pieza">
+          <div class="vistas" role="group" aria-label="Qué mostrar en la gráfica" data-ui="vistas">
+            <button type="button" class="vista" data-vista="saldo" aria-pressed="true">Saldo</button>
+            <button type="button" class="vista" data-vista="aportes" aria-pressed="false" hidden>Aportes e intereses</button>
+            <button type="button" class="vista" data-vista="composicion" aria-pressed="false" hidden>Interés y abono</button>
+            <button type="button" class="vista" data-vista="flujo" aria-pressed="false">Flujo de caja</button>
+          </div>
+          <h2 class="grafica-titulo" data-ui="grafica-titulo" aria-live="polite"></h2>
+          <div class="grafica" data-ui="grafica"></div>
+          <figcaption class="leyenda" data-ui="leyenda"></figcaption>
+          <dl class="totales" data-ui="totales"></dl>
+        </figure>
+      </section>
+
+      <!-- 2 · FILA DE 3 TARJETAS: entradas · resultado · accesos -->
+      <section class="tarjetas" id="calculadora" aria-label="Calculadora">
+
+        <form class="tarjeta tarjeta-form" data-serie="form" novalidate>
+          <p class="eyebrow"><svg class="anillos" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14"/><circle cx="16" cy="16" r="9"/><circle cx="16" cy="16" r="4"/></svg>Datos</p>
+          <h2>¿Qué quieres calcular?</h2>
+
+          <div class="fila">
+            <div class="campo" data-campo="incognita">
+              <label for="f-incognita">Incógnita</label>
+              <select id="f-incognita" name="incognita">
+                <option value="F">F · Valor futuro</option>
+                <option value="P" selected>P · Valor presente</option>
+                <option value="A">A · Pago uniforme</option>
+                <option value="n">n · Número de periodos</option>
+                <option value="i">i · Tasa de interés</option>
+              </select>
+              <small data-error-de="incognita"></small>
+            </div>
+
+            <div class="campo" data-campo="dado" hidden>
+              <label for="f-dado">Ya conozco</label>
+              <select id="f-dado" name="dado">
+                <option value="P">P · Valor presente</option>
+                <option value="F">F · Valor futuro</option>
+              </select>
+              <small data-error-de="dado"></small>
+            </div>
+          </div>
+
+          <div class="fila">
+            <div class="campo" data-campo="A">
+              <label for="f-A">A · Pago uniforme</label>
+              <input id="f-A" name="A" inputmode="decimal" autocomplete="off" placeholder="Ej. 100.000">
+              <small data-error-de="A"></small>
+            </div>
+            <div class="campo" data-campo="P">
+              <label for="f-P">P · Valor presente</label>
+              <input id="f-P" name="P" inputmode="decimal" autocomplete="off">
+              <small data-error-de="P"></small>
+            </div>
+            <div class="campo" data-campo="F">
+              <label for="f-F">F · Valor futuro</label>
+              <input id="f-F" name="F" inputmode="decimal" autocomplete="off">
+              <small data-error-de="F"></small>
+            </div>
+            <div class="campo" data-campo="n">
+              <label for="f-n">n · Periodos (pagos)</label>
+              <input id="f-n" name="n" inputmode="numeric" autocomplete="off" placeholder="Ej. 20">
+              <small data-error-de="n"></small>
+            </div>
+          </div>
+
+          <fieldset class="campo campo-tasa" data-campo="tasa">
+            <legend>Tasa de interés</legend>
+            <div class="fila">
+              <div class="campo">
+                <label for="f-tasa">Valor (%)</label>
+                <input id="f-tasa" name="tasa.valor" inputmode="decimal" autocomplete="off" placeholder="Ej. 8">
+              </div>
+              <div class="campo">
+                <label for="f-tasa-tipo">Tipo</label>
+                <select id="f-tasa-tipo" name="tasa.tipo">
+                  <option value="efectiva">Efectiva</option>
+                  <option value="nominal">Nominal</option>
+                </select>
+              </div>
+              <div class="campo" data-subcampo="base">
+                <label for="f-tasa-base">La tasa es</label>
+                <select id="f-tasa-base" name="tasa.base">
+                  <option value="periodo">Por periodo de pago</option>
+                  <option value="anual">Anual</option>
+                </select>
+              </div>
+              <div class="campo" data-subcampo="capitalizaciones" hidden>
+                <label for="f-tasa-cap">Capitalizaciones al año</label>
+                <input id="f-tasa-cap" name="tasa.capitalizacionesAnio" value="12" inputmode="numeric">
+              </div>
+            </div>
+            <small data-error-de="tasa"></small>
+          </fieldset>
+
+          <div class="fila">
+            <div class="campo" data-campo="pagosPorAnio">
+              <label for="f-ppa">Pagos por año</label>
+              <input id="f-ppa" name="pagosPorAnio" value="1" inputmode="numeric" list="lista-ppa">
+              <datalist id="lista-ppa"><option value="1"><option value="2"><option value="4"><option value="12"></datalist>
+              <small data-error-de="pagosPorAnio"></small>
+            </div>
+            <div class="campo" data-campo="tipo">
+              <label for="f-tipo">Tipo de serie</label>
+              <select id="f-tipo" name="tipo">
+                <option value="ordinaria">Ordinaria · al final</option>
+                <option value="anticipada">Anticipada · al inicio</option>
+              </select>
+            </div>
+            <div class="campo" data-campo="k" data-ui="campo-k">
+              <label for="f-k">k · Periodos diferidos</label>
+              <input id="f-k" name="k" value="0" inputmode="numeric">
+              <small data-error-de="k"></small>
+            </div>
+          </div>
+
+          <div class="acciones">
+            <button type="submit" class="btn-primary">Calcular</button>
+            <button type="button" class="btn-secondary" data-ui="ejemplo">Cargar ejemplo</button>
+          </div>
+          <p class="error-general" data-serie="errores" role="alert"></p>
+        </form>
+
+        <article class="tarjeta tarjeta-resultado" aria-live="polite" data-ui="tarjeta-resultado">
+          <p class="eyebrow"><svg class="anillos" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14"/><circle cx="16" cy="16" r="9"/><circle cx="16" cy="16" r="4"/></svg>Resultado</p>
+          <h2 class="resultado" data-serie="resumen"></h2>
+          <p class="advertencia" data-serie="advertencias"></p>
+          <dl class="valores" data-ui="valores"></dl>
+        </article>
+
+        <article class="tarjeta tarjeta-accesos">
+          <p class="eyebrow"><svg class="anillos" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14"/><circle cx="16" cy="16" r="9"/><circle cx="16" cy="16" r="4"/></svg>Detalle</p>
+          <h2>Mira cómo se llegó.</h2>
+          <p>El procedimiento con tus números y, periodo por periodo, qué parte del pago es interés y cuál reduce la deuda.</p>
+          <div class="accesos">
+            <a class="enlace" href="#pasos">Ver pasos</a><a class="btn-circulo" href="#pasos" aria-label="Ir a la solución paso a paso">→</a>
+          </div>
+          <div class="accesos">
+            <a class="enlace" href="teoria.html">Entender la teoría</a><a class="btn-circulo" href="teoria.html" aria-label="Ir a la teoría">→</a>
+          </div>
+          <div class="accesos">
+            <a class="enlace" href="#tablas">Ver tabla por periodo</a><a class="btn-circulo" href="#tablas" aria-label="Ir a la tabla por periodo">→</a>
+          </div>
+        </article>
+      </section>
+
+      <!-- 3 · PASOS -->
+      <section class="seccion" id="pasos" aria-labelledby="t-pasos">
+        <hr class="rule">
+        <p class="eyebrow">Procedimiento</p>
+        <h2 id="t-pasos">Solución paso a paso.</h2>
+        <p class="intro-seccion">Igual que en clase: diagrama, datos, fórmula, sustitución y resultado. Si no recuerdas de dónde sale una fórmula, mira la <a href="teoria.html#formulas">teoría</a>.</p>
+        <ol class="pasos" data-serie="pasos"></ol>
+      </section>
+
+      <!-- 4 · TABLA POR PERIODO -->
+      <section class="seccion" id="tablas" aria-labelledby="t-tablas">
+        <hr class="rule">
+        <p class="eyebrow">Periodo a periodo</p>
+        <h2 id="t-tablas">Tabla por periodo.</h2>
+        <div class="vistas" role="group" aria-label="Tipo de tabla" data-ui="tabs-tabla">
+          <button type="button" class="vista" data-tabla="amortizacion" aria-pressed="true">Amortización (préstamo)</button>
+          <button type="button" class="vista" data-tabla="acumulacion" aria-pressed="false">Acumulación (fondo)</button>
+        </div>
+        <div class="tabla" data-serie="tabla-amortizacion" tabindex="0" role="region" aria-label="Tabla de amortización"></div>
+        <div class="tabla" data-serie="tabla-acumulacion" tabindex="0" role="region" aria-label="Tabla de acumulación" hidden></div>
+      </section>
+
+      <!-- 5 · FRANJA DE 4 FÓRMULAS -->
+      <section class="seccion" id="formulas" aria-labelledby="t-formulas">
+        <hr class="rule">
+        <p class="eyebrow" id="t-formulas">Los cuatro factores</p>
+        <p class="intro-seccion">¿Quieres saber de dónde salen? <a class="enlace" href="teoria.html#deducciones">Ver cómo se deducen</a></p>
+        <ul class="franja">
+          <li>
+            <span class="icono-factor" aria-hidden="true">P/A</span>
+            <h3 class="eyebrow">Valor presente</h3>
+            <p>Cuánto vale hoy una serie de pagos iguales.</p>
+            <code>(P/A, i, n) = [1 − (1+i)<sup>−n</sup>] / i</code>
+          </li>
+          <li>
+            <span class="icono-factor" aria-hidden="true">F/A</span>
+            <h3 class="eyebrow">Valor futuro</h3>
+            <p>Cuánto se acumula al final al depositar A cada periodo.</p>
+            <code>(F/A, i, n) = [(1+i)<sup>n</sup> − 1] / i</code>
+          </li>
+          <li>
+            <span class="icono-factor" aria-hidden="true">A/P</span>
+            <h3 class="eyebrow">Recuperación de capital</h3>
+            <p>El pago igual que salda una deuda P en n periodos.</p>
+            <code>(A/P, i, n) = i / [1 − (1+i)<sup>−n</sup>]</code>
+          </li>
+          <li>
+            <span class="icono-factor" aria-hidden="true">A/F</span>
+            <h3 class="eyebrow">Fondo de amortización</h3>
+            <p>El depósito igual que forma un monto F en n periodos.</p>
+            <code>(A/F, i, n) = i / [(1+i)<sup>n</sup> − 1]</code>
+          </li>
+        </ul>
+      </section>
+    </main>
+
+    <footer class="pie">
+      <p>Los resultados se redondean solo al mostrarlos. Con i = 0 las fórmulas usan P = F = A·n.</p>
+    </footer>
+  </div>
+
+  <script type="module" src="js/ui/main.js"></script>
+</body>
+</html>

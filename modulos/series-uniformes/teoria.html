@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Teoría de series uniformes · Sistemas Económicos</title>
+  <meta name="description" content="De dónde salen las fórmulas de las series uniformes, qué significa cada variable y ejemplos de la vida diaria.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&family=Lora:wght@400;600&display=swap">
+  <link rel="stylesheet" href="../../compartido/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="../../compartido/css/tokens.css">
+  <link rel="stylesheet" href="../../compartido/css/base.css">
+  <link rel="stylesheet" href="css/estilos.css">
+  <link rel="stylesheet" href="css/teoria.css">
+  <script defer data-katex src="../../compartido/vendor/katex/katex.min.js"></script>
+</head>
+<body>
+  <div class="contenedor">
+
+    <header class="cabecera">
+      <a class="marca" href="../../index.html" aria-label="Sistemas Económicos, volver al menú">
+        <svg class="anillos" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14"/><circle cx="16" cy="16" r="9"/><circle cx="16" cy="16" r="4"/></svg>
+        <span class="eyebrow">Sistemas Económicos</span>
+      </a>
+      <nav aria-label="Secciones">
+        <a href="index.html#calculadora">Calculadora</a>
+        <a href="teoria.html" aria-current="page" class="nav-teoria">Teoría</a>
+        <a href="#variables">Variables</a>
+        <a href="#deducciones">Deducciones</a>
+        <a href="#ejercicios">Ejercicios</a>
+      </nav>
+    </header>
+
+    <!-- HERO -->
+    <section class="hero-teoria" aria-labelledby="titulo">
+      <p class="eyebrow">Teoría · Series uniformes</p>
+      <h1 id="titulo" class="hero-title">Entender antes de calcular.</h1>
+      <svg class="ola" viewBox="0 0 120 14" aria-hidden="true" preserveAspectRatio="none"><path d="M2 7 Q 12 -1 22 7 T 42 7 T 62 7 T 82 7 T 102 7 T 118 7"/></svg>
+      <p class="lead">De dónde salen las fórmulas, qué significa cada letra y cómo se ve todo esto en cosas de todos los días: el crédito de una moto, un ahorro para un viaje, un alquiler.</p>
+      <div class="acciones">
+        <a class="btn-primary" href="index.html#calculadora">Ir a la calculadora</a>
+        <a class="btn-secondary" href="#variables">Ver las variables <span class="circulo-icono" aria-hidden="true">→</span></a>
+      </div>
+    </section>
+
+    <div class="teoria">
+      <!-- ÍNDICE -->
+      <nav class="toc" aria-label="En esta página">
+        <p class="eyebrow">En esta página</p>
+        <ol>
+          <li><a href="#dinero">El dinero en el tiempo</a></li>
+          <li><a href="#variables">Las variables</a></li>
+          <li><a href="#vida-diaria">En la vida diaria</a></li>
+          <li><a href="#formulas">Las cuatro fórmulas</a></li>
+          <li><a href="#deducciones">De dónde salen</a></li>
+          <li><a href="#cuidados">Casos especiales</a></li>
+          <li><a href="#n-i">Cómo se halla n e i</a></li>
+          <li><a href="#ejercicios">Ejercicios de clase</a></li>
+          <li><a href="#errores">Errores comunes</a></li>
+        </ol>
+      </nav>
+
+      <main class="contenido">
+
+        <!-- 1 · EL DINERO EN EL TIEMPO -->
+        <section class="bloque" id="dinero" aria-labelledby="t-dinero">
+          <p class="eyebrow">1 · La idea base</p>
+          <h2 id="t-dinero">El dinero cambia de valor con el tiempo.</h2>
+          <p>Recibir Bs&nbsp;1&nbsp;000 hoy no es lo mismo que recibirlos dentro de un año. Si los dejas en una caja de ahorro que paga 8 % anual, en un año tendrás Bs&nbsp;1&nbsp;080: el dinero «trabajó» y ganó <strong>interés</strong>. La regla con la que se calcula ese interés es la <strong>tasa de interés</strong> <span data-tex="i"></span>.</p>
+
+          <div class="caja-clave">
+            <p class="eyebrow">Idea clave</p>
+            <p>Para comparar o sumar cantidades de dinero, tienen que estar <strong>en el mismo momento</strong>. Todas las fórmulas de esta página sirven para mover dinero de un momento a otro.</p>
+          </div>
+
+          <h3>Interés simple e interés compuesto</h3>
+          <p><strong>Simple:</strong> el interés se calcula siempre sobre el capital inicial. <strong>Compuesto:</strong> en cada periodo el interés se calcula sobre todo lo acumulado, incluidos los intereses anteriores. Las series uniformes usan siempre interés compuesto.</p>
+          <div class="tabla-teoria" data-tabla-interes data-p="1000" data-i="8" data-anios="5"></div>
+          <p class="nota">Tabla calculada con <span data-tex="P=1\,000"></span> y <span data-tex="i=8\,\%"></span> anual. La diferencia crece cada año porque el interés también gana interés.</p>
+
+          <h3>Un solo pago: llevar dinero al futuro y traerlo al presente</h3>
+          <div class="ecuacion-teoria" data-modo="bloque" data-tex="F = P\,(1+i)^{n}"></div>
+          <div class="ecuacion-teoria" data-modo="bloque" data-tex="P = \frac{F}{(1+i)^{n}}"></div>
+          <div class="ejemplo-fijo">
+            <p class="eyebrow">En la vida diaria</p>
+            <p>En 3 años quieres tener Bs&nbsp;10&nbsp;000 para una moto usada. Si la caja de ahorro paga 6 % anual y haces <em>un solo</em> depósito hoy:</p>
+            <div class="ecuacion-teoria" data-modo="bloque" data-tex="P = \frac{10\,000}{(1+0{,}06)^{3}} = 8\,396{,}19"></div>
+            <p>Con Bs&nbsp;8&nbsp;396,19 hoy llegas a Bs&nbsp;10&nbsp;000 en 3 años. Si en vez de un solo depósito quisieras hacer <em>pagos iguales</em> cada periodo, entras al tema de esta calculadora: las <strong>series uniformes</strong>.</p>
+          </div>
+        </section>
+
+        <!-- 2 · VARIABLES -->
+        <section class="bloque" id="variables" aria-labelledby="t-variables">
+          <p class="eyebrow">2 · El vocabulario</p>
+          <h2 id="t-variables">Las variables, una por una.</h2>
+          <p>Una <strong>serie uniforme</strong> (o anualidad) es una sucesión de pagos <em>iguales</em>, hechos a intervalos <em>iguales</em> de tiempo. Estas son las letras que verás:</p>
+
+          <div class="var-grid">
+            <article class="var-card">
+              <span class="var-simbolo" aria-hidden="true"><span data-tex="P"></span></span>
+              <h3>Valor presente</h3>
+              <p>Dinero que está <strong>hoy</strong> (instante 0), o lo que vale hoy un conjunto de pagos futuros.</p>
+              <p class="vida"><strong>En la vida diaria:</strong> los Bs&nbsp;12&nbsp;000 que el banco te presta hoy para la moto.</p>
+            </article>
+            <article class="var-card">
+              <span class="var-simbolo" aria-hidden="true"><span data-tex="F"></span></span>
+              <h3>Valor futuro</h3>
+              <p>Dinero que habrá <strong>al final</strong>, justo cuando se hace el último pago de la serie.</p>
+              <p class="vida"><strong>En la vida diaria:</strong> lo que tendrás ahorrado para el viaje de promoción al terminar de depositar.</p>
+            </article>
+            <article class="var-card">
+              <span class="var-simbolo" aria-hidden="true"><span data-tex="A"></span></span>
+              <h3>Pago uniforme</h3>
+              <p>El pago <strong>igual</strong> que se repite en cada periodo (depósito, cuota, retiro).</p>
+              <p class="vida"><strong>En la vida diaria:</strong> la cuota fija del crédito del celular: Bs&nbsp;350 cada mes.</p>
+            </article>
+            <article class="var-card">
+              <span class="var-simbolo" aria-hidden="true"><span data-tex="i"></span></span>
+              <h3>Tasa por periodo</h3>
+              <p>El interés de <strong>un periodo</strong>, en decimal en las fórmulas (8 % → 0,08). Debe coincidir con el periodo de los pagos.</p>
+              <p class="vida"><strong>En la vida diaria:</strong> si pagas cuotas mensuales, necesitas la tasa <em>mensual</em>, no la anual.</p>
+            </article>
+            <article class="var-card">
+              <span class="var-simbolo" aria-hidden="true"><span data-tex="n"></span></span>
+              <h3>Número de pagos</h3>
+              <p>Cuántos pagos hay en la serie. Se cuenta en <strong>periodos</strong>, no necesariamente en años.</p>
+              <p class="vida"><strong>En la vida diaria:</strong> 2 años pagando mes a mes son <span data-tex="n=24"></span>.</p>
+            </article>
+            <article class="var-card">
+              <span class="var-simbolo" aria-hidden="true"><span data-tex="k"></span></span>
+              <h3>Periodos diferidos</h3>
+              <p>Cuántos periodos pasan antes de que empiece el primer pago (periodo de gracia).</p>
+              <p class="vida"><strong>En la vida diaria:</strong> un crédito que te deja empezar a pagar a los 6 meses: <span data-tex="k=6"></span>.</p>
+            </article>
+            <article class="var-card">
+              <span class="var-simbolo" aria-hidden="true"><span data-tex="p"></span></span>
+              <h3>Pagos por año</h3>
+              <p>1 si es anual, 2 semestral, 4 trimestral, 12 mensual. Sirve para convertir una tasa anual a la de cada periodo.</p>
+              <p class="vida"><strong>En la vida diaria:</strong> cuotas mensuales → <span data-tex="p=12"></span>.</p>
+            </article>
+            <article class="var-card">
+              <span class="var-simbolo" aria-hidden="true"><span data-tex="j"></span></span>
+              <h3>Tasa nominal y efectiva</h3>
+              <p>La <strong>nominal</strong> <span data-tex="j"></span> se anuncia y se capitaliza <span data-tex="m"></span> veces al año; la <strong>efectiva</strong> es la que realmente se gana.</p>
+              <p class="vida"><strong>En la vida diaria:</strong> «12 % anual capitalizable mensualmente» es 1 % cada mes y 12,68 % efectivo en el año.</p>
+            </article>
+          </div>
+
+          <h3>Ordinaria o anticipada</h3>
+          <div class="dos-col">
+            <div>
+              <p><strong>Ordinaria:</strong> el pago va al <strong>final</strong> de cada periodo. Es lo normal en créditos: pagas la cuota al terminar el mes.</p>
+              <div class="esquema" data-esquema="pa" role="img" aria-label="Diagrama de una serie ordinaria"></div>
+            </div>
+            <div>
+              <p><strong>Anticipada:</strong> el pago va al <strong>inicio</strong> de cada periodo. Es lo normal en alquileres y seguros: pagas por adelantado.</p>
+              <div class="esquema" data-esquema="ant" role="img" aria-label="Diagrama de una serie anticipada"></div>
+            </div>
+          </div>
+          <p class="nota">Lectura del diagrama: flecha hacia arriba = entra dinero; flecha hacia abajo = sale dinero; el eje es el tiempo.</p>
+        </section>
+
+        <!-- 3 · EN LA VIDA DIARIA -->
+        <section class="bloque" id="vida-diaria" aria-labelledby="t-vida">
+          <p class="eyebrow">3 · Para ver el patrón</p>
+          <h2 id="t-vida">Series uniformes en la vida diaria.</h2>
+          <p>Casi siempre la pregunta es una de estas. Cada tarjeta se calcula aquí mismo con la lógica de la calculadora, y puedes abrirla ahí para ver el desarrollo completo.</p>
+
+          <div class="ejemplos">
+            <article class="ejemplo" data-query="incognita=F&A=300&n=24&tasa.valor=6&tasa.tipo=nominal&tasa.capitalizacionesAnio=12&pagosPorAnio=12">
+              <p class="eyebrow">Ahorro programado · busco F</p>
+              <h3>El viaje de promoción</h3>
+              <p>Depositas Bs&nbsp;300 cada mes durante 2 años en una caja de ahorro que paga 6 % anual capitalizable mensualmente. ¿Cuánto tendrás al final?</p>
+              <p class="ejemplo-resultado"></p>
+              <a class="enlace" data-probar href="#">Probar en la calculadora</a>
+            </article>
+            <article class="ejemplo" data-query="incognita=A&dado=P&P=12000&n=24&tasa.valor=1&pagosPorAnio=12">
+              <p class="eyebrow">Crédito · busco A</p>
+              <h3>La cuota de la moto</h3>
+              <p>Te prestan Bs&nbsp;12&nbsp;000 a 1 % mensual para pagar en 24 cuotas mensuales iguales. ¿De cuánto es cada cuota?</p>
+              <p class="ejemplo-resultado"></p>
+              <a class="enlace" data-probar href="#">Probar en la calculadora</a>
+            </article>
+            <article class="ejemplo" data-query="incognita=P&A=1500&n=120&tasa.valor=0.5&pagosPorAnio=12">
+              <p class="eyebrow">Renta · busco P</p>
+              <h3>Retirar cada mes durante 10 años</h3>
+              <p>Quieres retirar Bs&nbsp;1&nbsp;500 al final de cada mes durante 10 años. Con 0,5 % mensual, ¿cuánto debes tener ahorrado hoy?</p>
+              <p class="ejemplo-resultado"></p>
+              <a class="enlace" data-probar href="#">Probar en la calculadora</a>
+            </article>
+            <article class="ejemplo" data-query="incognita=P&A=1000&n=12&tasa.valor=1&pagosPorAnio=12&tipo=anticipada">
+              <p class="eyebrow">Anticipada · busco P</p>
+              <h3>El alquiler por adelantado</h3>
+              <p>Pagas Bs&nbsp;1&nbsp;000 al <em>inicio</em> de cada mes durante un año. Con 1 % mensual, ¿a cuánto equivalen hoy esos 12 pagos?</p>
+              <p class="ejemplo-resultado"></p>
+              <a class="enlace" data-probar href="#">Probar en la calculadora</a>
+            </article>
+            <article class="ejemplo" data-query="incognita=A&dado=P&P=20000&n=24&k=6&tasa.valor=1&pagosPorAnio=12">
+              <p class="eyebrow">Diferida · busco A</p>
+              <h3>Crédito con 6 meses de gracia</h3>
+              <p>Un préstamo de Bs&nbsp;20&nbsp;000 al 1 % mensual, con 6 meses sin pagar y luego 24 cuotas mensuales. ¿De cuánto es la cuota? (Es mayor que sin gracia: en esos 6 meses la deuda siguió creciendo.)</p>
+              <p class="ejemplo-resultado"></p>
+              <a class="enlace" data-probar href="#">Probar en la calculadora</a>
+            </article>
+            <article class="ejemplo" data-query="incognita=n&dado=P&P=5000&A=1000&tasa.valor=5">
+              <p class="eyebrow">Tiempo · busco los periodos</p>
+              <h3>¿Cuánto tardo en pagar?</h3>
+              <p>Debes Bs&nbsp;5&nbsp;000 y puedes pagar Bs&nbsp;1&nbsp;000 al final de cada año con 5 % anual. ¿Cuántos años necesitas?</p>
+              <p class="ejemplo-resultado"></p>
+              <a class="enlace" data-probar href="#">Probar en la calculadora</a>
+            </article>
+          </div>
+        </section>
+
+        <!-- 4 · LAS CUATRO FÓRMULAS -->
+        <section class="bloque" id="formulas" aria-labelledby="t-formulas">
+          <p class="eyebrow">4 · Resumen</p>
+          <h2 id="t-formulas">Las cuatro fórmulas de un vistazo.</h2>
+          <p>La notación <span data-tex="(F/A,\,i,\,n)"></span> se lee «F dado A»: <strong>arriba lo que busco, abajo lo que conozco</strong>. El factor es el número que convierte uno en el otro.</p>
+          <div class="tabla-scroll">
+            <table class="tabla-formulas">
+              <thead><tr><th scope="col">Conozco</th><th scope="col">Busco</th><th scope="col">Factor</th><th scope="col">Fórmula</th></tr></thead>
+              <tbody>
+                <tr><td data-tex="A"></td><td data-tex="F"></td><td data-tex="(F/A,\,i,\,n)"></td><td data-tex="F = A\left[\frac{(1+i)^{n}-1}{i}\right]"></td></tr>
+                <tr><td data-tex="F"></td><td data-tex="A"></td><td data-tex="(A/F,\,i,\,n)"></td><td data-tex="A = F\left[\frac{i}{(1+i)^{n}-1}\right]"></td></tr>
+                <tr><td data-tex="A"></td><td data-tex="P"></td><td data-tex="(P/A,\,i,\,n)"></td><td data-tex="P = A\left[\frac{1-(1+i)^{-n}}{i}\right]"></td></tr>
+                <tr><td data-tex="P"></td><td data-tex="A"></td><td data-tex="(A/P,\,i,\,n)"></td><td data-tex="A = P\left[\frac{i}{1-(1+i)^{-n}}\right]"></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <ul class="lista-anillos">
+            <li><strong>F/A</strong> y <strong>A/F</strong>: son <em>ahorro</em>. Depositas A cada periodo y se forma F (o fijas F y averiguas A).</li>
+            <li><strong>P/A</strong> y <strong>A/P</strong>: son <em>deuda o renta</em>. Recibes P hoy y lo devuelves con A (o tienes P y retiras A).</li>
+            <li>Cada par es el inverso del otro: <span data-tex="(A/F)=1/(F/A)"></span> y <span data-tex="(A/P)=1/(P/A)"></span>.</li>
+          </ul>
+        </section>
+
+        <!-- 5 · DEDUCCIONES -->
+        <section class="bloque" id="deducciones" aria-labelledby="t-deducciones">
+          <p class="eyebrow">5 · Sin magia</p>
+          <h2 id="t-deducciones">De dónde salen las fórmulas.</h2>
+          <p>No hay que memorizarlas a ciegas. Todas salen de una sola idea: <strong>mover cada pago al instante que nos interesa</strong> con <span data-tex="(1+i)^{n}"></span> y sumar. Después, un truco algebraico (multiplicar y restar) evita sumar término por término.</p>
+
+          <h3>5.1 · Un solo pago: <span data-tex="F=P(1+i)^{n}"></span></h3>
+          <p>Cada periodo el capital se multiplica por <span data-tex="(1+i)"></span> (el capital más su interés):</p>
+          <ol class="derivacion">
+            <li><span class="etiqueta">Año 1</span><div class="ecuacion-teoria" data-modo="bloque" data-tex="F_1 = P + P\,i = P\,(1+i)"></div></li>
+            <li><span class="etiqueta">Año 2</span><div class="ecuacion-teoria" data-modo="bloque" data-tex="F_2 = F_1 + F_1\,i = F_1\,(1+i) = P\,(1+i)^{2}"></div></li>
+            <li><span class="etiqueta">Año 3</span><div class="ecuacion-teoria" data-modo="bloque" data-tex="F_3 = F_2\,(1+i) = P\,(1+i)^{3}"></div></li>
+            <li><span class="etiqueta">Patrón</span><div class="ecuacion-teoria" data-modo="bloque" data-tex="\boxed{F = P\,(1+i)^{n}}"></div></li>
+          </ol>
+
+          <h3>5.2 · Valor futuro de una serie: <span data-tex="(F/A,i,n)"></span></h3>
+          <div class="esquema" data-esquema="fa" role="img" aria-label="Diagrama del valor futuro de una serie uniforme"></div>
+          <p>Depositas <span data-tex="A"></span> al final de cada periodo. El último depósito no alcanza a ganar interés; el penúltimo gana un periodo; el primero gana <span data-tex="n-1"></span> periodos. Llevando cada depósito al final con <span data-tex="F=P(1+i)^{n}"></span> y sumando:</p>
+          <ol class="derivacion">
+            <li><span class="etiqueta">(1)</span><div class="ecuacion-teoria" data-modo="bloque" data-tex="F = A\,(1+i)^{n-1} + A\,(1+i)^{n-2} + \cdots + A\,(1+i) + A"></div></li>
+            <li><span class="etiqueta">(2) = (1)·(1+i)</span><div class="ecuacion-teoria" data-modo="bloque" data-tex="F\,(1+i) = A\,(1+i)^{n} + A\,(1+i)^{n-1} + \cdots + A\,(1+i)"></div></li>
+            <li><span class="etiqueta">(2) − (1)</span><div class="ecuacion-teoria" data-modo="bloque" data-tex="F\,(1+i) - F = A\,(1+i)^{n} - A"></div><p class="nota">Casi todos los términos se cancelan: solo sobran el primero de (2) y el último de (1).</p></li>
+            <li><span class="etiqueta">Despejar</span><div class="ecuacion-teoria" data-modo="bloque" data-tex="F\,i = A\left[(1+i)^{n}-1\right]\quad\Longrightarrow\quad \boxed{F = A\left[\frac{(1+i)^{n}-1}{i}\right]}"></div></li>
+          </ol>
+
+          <h3>5.3 · Valor presente de una serie: <span data-tex="(P/A,i,n)"></span></h3>
+          <div class="esquema" data-esquema="pa" role="img" aria-label="Diagrama del valor presente de una serie uniforme"></div>
+          <p>Ahora cada pago se lleva <em>hacia atrás</em> hasta hoy con <span data-tex="P=F/(1+i)^{n}"></span> y se suma:</p>
+          <ol class="derivacion">
+            <li><span class="etiqueta">(1)</span><div class="ecuacion-teoria" data-modo="bloque" data-tex="P = \frac{A}{(1+i)^{1}} + \frac{A}{(1+i)^{2}} + \frac{A}{(1+i)^{3}} + \cdots + \frac{A}{(1+i)^{n}}"></div></li>
+            <li><span class="etiqueta">(2) = (1)·1/(1+i)</span><div class="ecuacion-teoria" data-modo="bloque" data-tex="\frac{P}{1+i} = \frac{A}{(1+i)^{2}} + \frac{A}{(1+i)^{3}} + \cdots + \frac{A}{(1+i)^{n}} + \frac{A}{(1+i)^{n+1}}"></div></li>
+            <li><span class="etiqueta">(2) − (1)</span><div class="ecuacion-teoria" data-modo="bloque" data-tex="\frac{P}{1+i} - P = \frac{A}{(1+i)^{n+1}} - \frac{A}{1+i}"></div></li>
+            <li><span class="etiqueta">Simplificar</span><div class="ecuacion-teoria" data-modo="bloque" data-tex="-\frac{P\,i}{1+i} = \frac{A}{1+i}\left[(1+i)^{-n}-1\right]"></div><p class="nota">Se factorizó <span data-tex="\tfrac{1}{1+i}"></span> en ambos lados y <span data-tex="\tfrac{1}{(1+i)^{n+1}}=\tfrac{(1+i)^{-n}}{1+i}"></span>.</p></li>
+            <li><span class="etiqueta">Despejar</span><div class="ecuacion-teoria" data-modo="bloque" data-tex="\boxed{P = A\left[\frac{1-(1+i)^{-n}}{i}\right]}"></div></li>
+          </ol>
+          <div class="caja-clave">
+            <p class="eyebrow">Comprobación</p>
+            <p>Llevar la serie del futuro al presente debe dar lo mismo: <span data-tex="P = \dfrac{F}{(1+i)^{n}}"></span>. Sustituyendo <span data-tex="F"></span> por la fórmula de 5.2:</p>
+            <div class="ecuacion-teoria" data-modo="bloque" data-tex="\frac{1}{(1+i)^{n}}\cdot A\,\frac{(1+i)^{n}-1}{i} = A\,\frac{1-(1+i)^{-n}}{i}\ \checkmark"></div>
+          </div>
+
+          <h3>5.4 · Las fórmulas «inversas»</h3>
+          <p>Para hallar el pago <span data-tex="A"></span> se despeja de las dos anteriores:</p>
+          <div class="ecuacion-teoria" data-modo="bloque" data-tex="A = F\left[\frac{i}{(1+i)^{n}-1}\right]\qquad\qquad A = P\left[\frac{i}{1-(1+i)^{-n}}\right]"></div>
+          <p>Por eso se llaman <strong>fondo de amortización</strong> <span data-tex="(A/F)"></span> —cuánto depositar para reunir F— y <strong>recuperación de capital</strong> <span data-tex="(A/P)"></span> —cuánto pagar para saldar una deuda P—.</p>
+        </section>
+
+        <!-- 6 · CUIDADOS -->
+        <section class="bloque" id="cuidados" aria-labelledby="t-cuidados">
+          <p class="eyebrow">6 · Las variaciones</p>
+          <h2 id="t-cuidados">Casos especiales y cuidados.</h2>
+
+          <h3>Serie anticipada</h3>
+          <p>Si cada pago ocurre <strong>un periodo antes</strong>, todo se mueve un periodo: cada valor se multiplica por <span data-tex="(1+i)"></span>.</p>
+          <div class="ecuacion-teoria" data-modo="bloque" data-tex="P_{\text{ant}} = P_{\text{ord}}\,(1+i)\qquad\qquad F_{\text{ant}} = F_{\text{ord}}\,(1+i)"></div>
+
+          <h3>Serie diferida</h3>
+          <p>Si el primer pago llega tras <span data-tex="k"></span> periodos, la serie «vive» más lejos del presente: hay que traerla <span data-tex="k"></span> periodos más atrás. <span data-tex="F"></span> no cambia, porque se mide al final del último pago.</p>
+          <div class="ecuacion-teoria" data-modo="bloque" data-tex="P_{\text{dif}} = P_{\text{ord}}\,(1+i)^{-k}"></div>
+          <div class="esquema" data-esquema="dif" role="img" aria-label="Diagrama de una serie diferida"></div>
+
+          <h3>Que la tasa y el periodo coincidan</h3>
+          <p>La tasa <span data-tex="i"></span> de las fórmulas es <strong>por periodo de pago</strong>. Si te dan otra, hay que convertirla:</p>
+          <div class="ecuacion-teoria" data-modo="bloque" data-tex="i_e = \left(1+\frac{j}{m}\right)^{m}-1\qquad\qquad i = (1+i_e)^{1/p}-1"></div>
+          <ul class="lista-anillos">
+            <li><span data-tex="j"></span> = tasa nominal anual, <span data-tex="m"></span> = capitalizaciones al año, <span data-tex="i_e"></span> = efectiva anual, <span data-tex="p"></span> = pagos por año.</li>
+            <li><strong>Ejemplo:</strong> 12 % nominal capitalizable mensualmente: <span data-tex="i_e=(1+0{,}12/12)^{12}-1=12{,}68\,\%"></span>. Con pagos mensuales, <span data-tex="i=(1+0{,}1268)^{1/12}-1=1\,\%"></span> por mes.</li>
+            <li><strong>Pagos cada 2 años</strong> con una tasa de 9 % anual: <span data-tex="p=0{,}5"></span> y <span data-tex="i=(1+0{,}09)^{2}-1=18{,}81\,\%"></span> por periodo de 2 años.</li>
+          </ul>
+
+          <h3>Tasa cero</h3>
+          <p>Con <span data-tex="i=0"></span> las fórmulas dividen entre cero. Sin interés el dinero no cambia: <span data-tex="P=F=A\cdot n"></span>. La calculadora lo maneja sola.</p>
+        </section>
+
+        <!-- 7 · n e i -->
+        <section class="bloque" id="n-i" aria-labelledby="t-ni">
+          <p class="eyebrow">7 · Cuando lo que busco es n o i</p>
+          <h2 id="t-ni">Cómo se halla n e i.</h2>
+
+          <h3>El número de periodos n: con logaritmos</h3>
+          <p>Como <span data-tex="n"></span> está en el exponente, se despeja con logaritmos. Con un solo pago:</p>
+          <div class="ecuacion-teoria" data-modo="bloque" data-tex="F = P(1+i)^{n}\ \Longrightarrow\ n = \frac{\log(F/P)}{\log(1+i)}"></div>
+          <div class="ejemplo-fijo">
+            <p class="eyebrow">En la vida diaria</p>
+            <p>Un negocio promete devolver Bs&nbsp;15&nbsp;000 por una inversión de Bs&nbsp;10&nbsp;000. Para que valga la pena (al menos 12 % anual), ¿en cuánto tiempo debe pagar?</p>
+            <div class="ecuacion-teoria" data-modo="bloque" data-tex="15\,000 = 10\,000\,(1+0{,}12)^{n}\ \Rightarrow\ n=\frac{\log 1{,}5}{\log 1{,}12}=3{,}58\ \text{años}"></div>
+            <p>Y para <strong>triplicar</strong> un dinero al 12 %: <span data-tex="n=\dfrac{\log 3}{\log 1{,}12}=9{,}69"></span> años.</p>
+          </div>
+          <p>En una serie uniforme, el mismo procedimiento da:</p>
+          <div class="ecuacion-teoria" data-modo="bloque" data-tex="n=\frac{-\ln\left(1-\frac{P\,i}{A}\right)}{\ln(1+i)}\qquad\qquad n=\frac{\ln\left(1+\frac{F\,i}{A}\right)}{\ln(1+i)}"></div>
+          <p class="nota">Si <span data-tex="A\le P\,i"></span> el pago ni siquiera cubre los intereses y la deuda no se termina nunca; la calculadora avisa.</p>
+
+          <h3>La tasa i: ensayo y error con interpolación</h3>
+          <p>La tasa no se puede despejar con una fórmula. En clase se hace así: se calcula cuánto debe valer el factor, se prueban tasas hasta encerrarlo y se <strong>interpola</strong>.</p>
+          <div class="ejemplo-fijo">
+            <p class="eyebrow">Ejemplo de clase</p>
+            <p>Se invierten 2&nbsp;800 para pagar 670 cada año durante 10 años. ¿Cuál es la tasa?</p>
+            <ol class="derivacion">
+              <li><span class="etiqueta">Factor buscado</span><div class="ecuacion-teoria" data-modo="bloque" data-tex="\frac{P}{A} = \frac{2\,800}{670} = 4{,}17910 = (P/A,\,i,\,10)"></div></li>
+              <li><span class="etiqueta">Ensayo</span><div class="ecuacion-teoria" data-modo="bloque" data-tex="(P/A,\,20\%,\,10)=4{,}19247\ \ge 4{,}17910 \ge\ (P/A,\,21\%,\,10)=4{,}05408"></div></li>
+              <li><span class="etiqueta">Interpolación</span><div class="ecuacion-teoria" data-modo="bloque" data-tex="\frac{i-20}{21-20}=\frac{4{,}17910-4{,}19247}{4{,}05408-4{,}19247}\ \Rightarrow\ \boxed{i\approx 20{,}10\,\%}"></div></li>
+            </ol>
+            <p>La interpolación supone que entre 20 % y 21 % el factor baja en línea recta; es una aproximación muy buena. La calculadora refina por iteración y da <strong>20,0942 %</strong>.</p>
+          </div>
+        </section>
+
+        <!-- 8 · EJERCICIOS -->
+        <section class="bloque" id="ejercicios" aria-labelledby="t-ejercicios">
+          <p class="eyebrow">8 · Practica</p>
+          <h2 id="t-ejercicios">Ejercicios de clase, resueltos.</h2>
+          <p>Resuélvelos primero en tu cuaderno y compara con el resultado. Cada uno se abre en la calculadora con el desarrollo completo.</p>
+
+          <div class="ejemplos">
+            <article class="ejemplo" data-query="incognita=F&A=300&n=15&tasa.valor=6">
+              <p class="eyebrow">Ejercicio 1 · busco F</p>
+              <p>Una persona deposita 300 dólares al final de cada año en una cuenta que paga 6 % anual compuesto. ¿Cuánto habrá en la cuenta después de 15 años?</p>
+              <p class="ejemplo-resultado"></p>
+              <a class="enlace" data-probar href="#">Ver el desarrollo</a>
+            </article>
+            <article class="ejemplo" data-query="incognita=A&dado=P&P=125000&n=8&tasa.valor=9">
+              <p class="eyebrow">Ejercicio 2 · busco A</p>
+              <p>Una empresa obtiene un préstamo de 125&nbsp;000 dólares para comprar equipo. Debe devolverlo en 8 pagos anuales iguales al 9 % anual. ¿De cuánto es el pago anual?</p>
+              <p class="ejemplo-resultado"></p>
+              <a class="enlace" data-probar href="#">Ver el desarrollo</a>
+            </article>
+            <article class="ejemplo" data-query="incognita=i&dado=P&P=2800&A=670&n=10">
+              <p class="eyebrow">Ejercicio 3 · busco la tasa</p>
+              <p>Se invierten 2&nbsp;800 dólares para pagar 670 cada año durante 10 años, empezando el próximo año. ¿Cuál es la tasa de interés?</p>
+              <p class="ejemplo-resultado"></p>
+              <a class="enlace" data-probar href="#">Ver el desarrollo</a>
+            </article>
+            <article class="ejemplo" data-query="incognita=i&dado=F&F=13300000&A=1000000&n=10">
+              <p class="eyebrow">Ejercicio 4 · busco la tasa</p>
+              <p>Se depositó 1 millón de dólares cada año durante 10 años y se acumularon 13,3 millones. ¿Qué tasa de rendimiento se obtuvo? <span class="nota-en-linea">Prueba con 6 % y 7 % e interpola.</span></p>
+              <p class="ejemplo-resultado"></p>
+              <a class="enlace" data-probar href="#">Ver el desarrollo</a>
+            </article>
+            <article class="ejemplo" data-query="incognita=F&A=900&n=3&tasa.valor=9&tasa.base=anual&pagosPorAnio=0.5">
+              <p class="eyebrow">Ejercicio 5 · pagos cada 2 años</p>
+              <p>Se depositan 900 dólares cada 2 años (3 depósitos) en un banco que paga 9 % anual. ¿Cuánto hay justo después del último depósito, en el año 6? <span class="nota-en-linea">Para saber cuánto hay en el año 8, multiplica ese valor por <span data-tex="1{,}09^{2}"></span>: da 3&nbsp;849,10.</span></p>
+              <p class="ejemplo-resultado"></p>
+              <a class="enlace" data-probar href="#">Ver el desarrollo</a>
+            </article>
+          </div>
+        </section>
+
+        <!-- 9 · ERRORES -->
+        <section class="bloque" id="errores" aria-labelledby="t-errores">
+          <p class="eyebrow">9 · Para no perder puntos</p>
+          <h2 id="t-errores">Errores comunes.</h2>
+          <ul class="lista-anillos lista-errores">
+            <li><strong>Tasa y periodo que no coinciden.</strong> Cuotas mensuales con tasa anual. Convierte primero la tasa (sección 6).</li>
+            <li><strong>Contar años en vez de periodos.</strong> 3 años de cuotas mensuales son <span data-tex="n=36"></span>, no 3.</li>
+            <li><strong>Usar la fórmula equivocada.</strong> Pregúntate: ¿busco F o P? ¿Conozco A o el monto total?</li>
+            <li><strong>Olvidar si el pago es al inicio.</strong> Un alquiler pagado por adelantado es anticipado: multiplica por <span data-tex="(1+i)"></span>.</li>
+            <li><strong>Poner la tasa en %.</strong> En las fórmulas, 8 % es 0,08. La calculadora te pide el %; las fórmulas, el decimal.</li>
+            <li><strong>Redondear en el camino.</strong> Redondea solo al final; el factor se usa con todos sus decimales.</li>
+            <li><strong>Pagos que no son iguales.</strong> Estas fórmulas valen solo si todos los pagos son del mismo monto y a intervalos iguales.</li>
+          </ul>
+          <div class="acciones">
+            <a class="btn-primary" href="index.html#calculadora">Ir a la calculadora</a>
+            <a class="btn-secondary" href="#dinero">Volver al inicio <span class="circulo-icono" aria-hidden="true">↑</span></a>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <footer class="pie">
+      <p>Las fórmulas se dibujan con KaTeX. Los ejemplos se calculan con la misma lógica de la calculadora.</p>
+    </footer>
+  </div>
+
+  <script type="module" src="js/ui/teoria.js"></script>
+</body>
+</html>
