@@ -10,7 +10,7 @@ import {
   TipoTasa,
   Incognita,
 } from "@amortizacion/contratos";
-import { resolverEjercicio } from "../../servicios/clienteApi";
+import { interpretarEjercicio, resolverEjercicio } from "../../servicios/clienteApi";
 import styles from "./resolver.module.css";
 
 const FRECUENCIAS: Frecuencia[] = [
@@ -21,6 +21,9 @@ const FRECUENCIAS: Frecuencia[] = [
   "Semestral",
   "Anual",
 ];
+
+const MAX_ACLARACIONES = 3;
+type FuenteInterpretacion = { texto: string } | { imagen: string };
 
 export default function ResolverPage() {
   const router = useRouter();
@@ -42,6 +45,13 @@ export default function ResolverPage() {
   const [fotoEjercicio, setFotoEjercicio] = useState("");
   const [modoCaptura, setModoCaptura] = useState<"texto" | "foto" | null>(null);
   const [cargando, setCargando] = useState(false);
+  const [interpretando, setInterpretando] = useState(false);
+  const [mensajeInterpretacion, setMensajeInterpretacion] = useState("");
+  const [fuenteInterpretacion, setFuenteInterpretacion] = useState<FuenteInterpretacion | null>(null);
+  const [preguntaAclaracion, setPreguntaAclaracion] = useState("");
+  const [respuestaAclaracion, setRespuestaAclaracion] = useState("");
+  const [aclaraciones, setAclaraciones] = useState<string[]>([]);
+  const [rondasAclaracion, setRondasAclaracion] = useState(0);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -103,6 +113,74 @@ export default function ResolverPage() {
     }
   }, []);
 
+  async function interpretar(fuente: FuenteInterpretacion) {
+    setFuenteInterpretacion(fuente);
+    setAclaraciones([]);
+    setRondasAclaracion(0);
+    await solicitarInterpretacion(fuente, 0, []);
+  }
+
+  async function responderAclaracion() {
+    if (!fuenteInterpretacion || !respuestaAclaracion.trim()) return;
+    await solicitarInterpretacion(
+      fuenteInterpretacion,
+      rondasAclaracion,
+      [...aclaraciones, respuestaAclaracion.trim()],
+    );
+  }
+
+  async function solicitarInterpretacion(
+    entrada: FuenteInterpretacion,
+    rondasActuales: number,
+    respuestas: string[],
+  ) {
+    setError("");
+    setMensajeInterpretacion("");
+    setInterpretando(true);
+    try {
+      const interpretacion = await interpretarEjercicio(
+        respuestas.length ? { ...entrada, aclaracion: respuestas.join("\n") } : entrada,
+      );
+      if (interpretacion.estado === "aclaracion") {
+        if (rondasActuales >= MAX_ACLARACIONES) {
+          setPreguntaAclaracion("");
+          setAclaraciones([]);
+          setError("Aún faltan datos para completar el ejercicio. Completa o corrige los campos manualmente.");
+          return;
+        }
+        setPreguntaAclaracion(interpretacion.pregunta);
+        setRespuestaAclaracion("");
+        setAclaraciones(respuestas);
+        setRondasAclaracion(rondasActuales + 1);
+        return;
+      }
+
+      const ejercicio = interpretacion.ejercicio;
+      setEjercicioBase(ejercicio);
+      setMonto(ejercicio.monto);
+      setValorTasa(ejercicio.tasa.valor);
+      setTipoTasa(ejercicio.tasa.tipo);
+      setPeriodoTasa(ejercicio.tasa.periodo);
+      setCuotas(ejercicio.pagos.cuotas);
+      setFrecuenciaPago(ejercicio.pagos.frecuencia);
+      setSistema(ejercicio.sistema);
+      setGracia(ejercicio.gracia);
+      setPrecio(ejercicio.precio ?? 0);
+      setCuotaInicial(ejercicio.cuotaInicial ?? 0);
+      setBono(ejercicio.bono ?? 0);
+      setIncognita(ejercicio.incognita);
+      setSupuestos(ejercicio.supuestos);
+      setPreguntaAclaracion("");
+      setAclaraciones([]);
+      setFuenteInterpretacion(null);
+      setMensajeInterpretacion("Interpretación lista. Revisa y corrige los datos antes de resolver.");
+    } catch (excepcion) {
+      setError(excepcion instanceof Error ? excepcion.message : "No se pudo interpretar el ejercicio.");
+    } finally {
+      setInterpretando(false);
+    }
+  }
+
   async function resolver(evento: FormEvent) {
     evento.preventDefault();
     setError("");
@@ -152,18 +230,62 @@ export default function ResolverPage() {
               onChange={(evento) => setTextoEjercicio(evento.target.value)}
               placeholder="Ejemplo: Una deuda de $15 000 se paga en 10 cuotas semestrales..."
               rows={5}
+              maxLength={12000}
             />
-            {textoEjercicio.trim() && <button type="button" onClick={() => setTextoEjercicio(textoEjercicio.trim())}>Texto listo</button>}
+            <button
+              type="button"
+              className={styles.interpretarCaptura}
+              disabled={!textoEjercicio.trim() || interpretando}
+              onClick={() => interpretar({ texto: textoEjercicio })}
+            >
+              {interpretando ? "Interpretando con Gemini..." : "Interpretar con Gemini"}
+            </button>
+            <p className={styles.ayuda}>La IA extrae los datos; tú puedes revisarlos antes de calcular.</p>
           </section>
         )}
 
         {modoCaptura === "foto" && fotoEjercicio && (
           <section className={styles.capturaFoto}>
             <img src={fotoEjercicio} alt="Vista previa del ejercicio" />
-            <p>Foto cargada. Completa los datos visibles antes de resolver.</p>
+            <p>Foto cargada. Gemini leerá el enunciado y podrás revisar los datos.</p>
+            <button
+              type="button"
+              className={styles.interpretarCaptura}
+              disabled={interpretando}
+              onClick={() => interpretar({ imagen: fotoEjercicio })}
+            >
+              {interpretando ? "Interpretando con Gemini..." : "Interpretar con Gemini"}
+            </button>
           </section>
         )}
 
+        {preguntaAclaracion && (
+          <section className={styles.aclaracion} aria-labelledby="titulo-aclaracion">
+            <h2 id="titulo-aclaracion">Falta aclarar un dato</h2>
+            <p>{preguntaAclaracion}</p>
+            <label htmlFor="respuestaAclaracion">Tu respuesta</label>
+            <input
+              id="respuestaAclaracion"
+              value={respuestaAclaracion}
+              maxLength={1000}
+              onChange={(evento) => setRespuestaAclaracion(evento.target.value)}
+              placeholder="Escribe la aclaración"
+            />
+            <button type="button" disabled={!respuestaAclaracion.trim() || interpretando} onClick={responderAclaracion}>
+              {interpretando ? "Revisando..." : "Enviar aclaración"}
+            </button>
+            <small>Aclaración {rondasAclaracion} de {MAX_ACLARACIONES}</small>
+          </section>
+        )}
+
+        {mensajeInterpretacion && (
+          <div className={styles.mensajeInterpretacion} role="status">
+            <p>{mensajeInterpretacion}</p>
+            {ejercicioBase?.supuestos.length ? (
+              <ul>{ejercicioBase.supuestos.map((supuesto, indice) => <li key={`${indice}-${supuesto}`}>{supuesto}</li>)}</ul>
+            ) : null}
+          </div>
+        )}
         <section className={styles.seccion}>
           <h2>Préstamo</h2>
           <label htmlFor="monto">Monto del préstamo (P)</label>
@@ -241,7 +363,7 @@ export default function ResolverPage() {
         </section>
 
         {error && <p className={styles.error} role="alert">{error}</p>}
-        <button className={styles.resolver} type="submit" disabled={cargando}>{cargando ? "Resolviendo..." : "Resolver paso a paso →"}</button>
+        <button className={styles.resolver} type="submit" disabled={cargando || interpretando}>{cargando ? "Resolviendo..." : "Resolver paso a paso →"}</button>
         <p className={styles.ayuda}>Completa monto, tasa y número de cuotas</p>
       </form>
     </main>

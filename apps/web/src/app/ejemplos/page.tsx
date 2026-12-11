@@ -1,6 +1,9 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useState } from "react";
+import type { EjercicioPractica } from "@amortizacion/contratos";
+import { generarEjerciciosPractica } from "../../servicios/clienteApi";
 import styles from "./ejemplos.module.css";
 
 const ejemplos = [
@@ -12,10 +15,31 @@ const ejemplos = [
 
 export default function EjemplosPage() {
   const router = useRouter();
+  const [generando, setGenerando] = useState(false);
+  const [generados, setGenerados] = useState<EjercicioPractica[]>([]);
+  const [error, setError] = useState("");
 
   function cargar(datos: (typeof ejemplos)[number]["datos"]) {
     sessionStorage.setItem("ejercicio-inicial", JSON.stringify(datos));
     router.push("/resolver");
+  }
+
+  function cargarGenerado(ejercicio: EjercicioPractica["ejercicio"]) {
+    sessionStorage.setItem("ejercicio-inicial", JSON.stringify(ejercicio));
+    router.push("/resolver");
+  }
+
+  async function generarPractica() {
+    setGenerando(true);
+    setError("");
+    try {
+      const respuesta = await generarEjerciciosPractica();
+      setGenerados(respuesta.ejercicios);
+    } catch (excepcion) {
+      setError(excepcion instanceof Error ? excepcion.message : "No se pudieron generar los ejercicios.");
+    } finally {
+      setGenerando(false);
+    }
   }
 
   return (
@@ -23,8 +47,28 @@ export default function EjemplosPage() {
       <article className={styles.panel}>
         <header className={styles.encabezado}>
           <button type="button" aria-label="Volver al inicio" onClick={() => router.push("/")}>←</button>
-          <div><h1>Ejemplos</h1><p>Casos listos para cargar</p></div>
+          <div><h1>Ejemplos</h1><p>Resuelve casos o genera práctica</p></div>
         </header>
+        <section className={styles.generador} aria-labelledby="titulo-practica">
+          <h2 id="titulo-practica">Practica con Gemini</h2>
+          <p>Genera 3 ejercicios nuevos de PRICE y SAC, sin mostrarte la solución.</p>
+          <button type="button" disabled={generando} onClick={generarPractica}>
+            {generando ? "Creando ejercicios..." : generados.length ? "Crear otros ejercicios" : "Generar ejercicios"}
+          </button>
+        </section>
+        {error && <p className={styles.error} role="alert">{error}</p>}
+        {generados.length > 0 && (
+          <section className={styles.generados} aria-labelledby="titulo-generados">
+            <h2 id="titulo-generados">Tus ejercicios</h2>
+            {generados.map((generado, indice) => (
+              <article className={styles.generado} key={`${generado.ejercicio.sistema}-${indice}`}>
+                <span>Ejercicio {indice + 1} · {generado.ejercicio.sistema}</span>
+                <p>{generado.enunciado}</p>
+                <button type="button" onClick={() => cargarGenerado(generado.ejercicio)}>Resolver este ejercicio →</button>
+              </article>
+            ))}
+          </section>
+        )}
         <section className={styles.lista}>
           {ejemplos.map((ejemplo) => (
             <button type="button" key={ejemplo.titulo} onClick={() => cargar(ejemplo.datos)}>
