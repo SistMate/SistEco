@@ -4,13 +4,13 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts",
-    "./ejercicio": "./src/ejercicio.esquema.ts",
-    "./resultado": "./src/resultado.esquema.ts",
-    "./errores": "./src/errores.esquema.ts"
+    ".": "./dist/index.js",
+    "./ejercicio": "./dist/ejercicio.esquema.js",
+    "./resultado": "./dist/resultado.esquema.js",
+    "./errores": "./dist/errores.esquema.js"
   },
   "scripts": {
-    "build": "tsc --noEmit",
+    "build": "tsc",
     "test": "vitest run tests",
     "typecheck": "tsc --noEmit"
   },
