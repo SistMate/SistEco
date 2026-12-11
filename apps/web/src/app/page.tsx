@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import styles from "./inicio.module.css";
 
@@ -13,6 +13,18 @@ const ejemplos = [
 export default function HomePage() {
   const router = useRouter();
   const camaraRef = useRef<HTMLInputElement>(null);
+  const [mostrarPortada, setMostrarPortada] = useState(true);
+
+  useEffect(() => {
+    if (sessionStorage.getItem("portada-amorticalc") === "vista") {
+      setMostrarPortada(false);
+    }
+  }, []);
+
+  function entrarAlProyecto() {
+    sessionStorage.setItem("portada-amorticalc", "vista");
+    setMostrarPortada(false);
+  }
 
   function abrirEjemplo(datos: (typeof ejemplos)[number]["datos"]) {
     sessionStorage.setItem("ejercicio-inicial", JSON.stringify(datos));
@@ -33,6 +45,49 @@ export default function HomePage() {
       router.push("/resolver");
     };
     lector.readAsDataURL(archivo);
+  }
+
+  if (mostrarPortada) {
+    return (
+      <main className={styles.portada}>
+        <section className={styles.portadaContenido} aria-labelledby="titulo-portada">
+          <div className={styles.portadaDecoracion} aria-hidden="true">
+            <span>PV</span>
+            <span>Cuota</span>
+            <span>Saldo</span>
+          </div>
+
+          <div className={styles.portadaMarca}>
+            <div className={styles.logoPortada} aria-hidden="true">♧</div>
+            <div>
+              <strong>AmortiCalc</strong>
+              <p>Sistemas Económicos · UMSS</p>
+            </div>
+          </div>
+
+          <div className={styles.portadaTitulo}>
+            <h1 id="titulo-portada">
+              Amortización
+              <strong>de deudas</strong>
+            </h1>
+            <p>Calculadora interactiva para analizar y resolver ejercicios financieros paso a paso.</p>
+          </div>
+
+          <div className={styles.portadaSistemas} aria-label="Sistemas disponibles">
+            <span>PRICE</span>
+            <span>SAC</span>
+            <span>AMERICANO</span>
+          </div>
+
+          <button type="button" className={styles.entrar} onClick={entrarAlProyecto}>
+            Explorar la calculadora
+            <span aria-hidden="true">→</span>
+          </button>
+
+          <p className={styles.portadaPie}>Sistemas Económicos</p>
+        </section>
+      </main>
+    );
   }
 
   return (
