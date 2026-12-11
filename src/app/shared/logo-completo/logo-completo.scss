@@ -1,0 +1,156 @@
+:host {
+  display: inline-block;
+  width: 100%;
+  max-width: 420px;
+}
+
+svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.btc {
+  font: 800 19px Arial, Helvetica, sans-serif;
+  fill: #4d2600;
+}
+
+.porciento {
+  font: 800 46px var(--fuente-titulo);
+  fill: #2f0618;
+}
+
+.nombre {
+  font: 700 52px Georgia, 'Times New Roman', serif;
+  fill: #2f0618;
+}
+
+.barra,
+.punta,
+.porciento,
+.monedas,
+.disco {
+  transform-box: fill-box;
+}
+
+/* ---------- Animación de entrada (solo con [animado]) ---------- */
+:host(.animado) {
+  .disco {
+    transform-origin: center;
+    animation: aparecer-disco 700ms var(--curva) both;
+  }
+
+  /* Circunferencias reales (2πr): pathLength no se respeta en <circle> en todos los navegadores */
+  .anillo {
+    --largo: 1175;
+    stroke-dasharray: var(--largo);
+    animation: dibujar-anillo 900ms ease-out both;
+
+    &.interior {
+      --largo: 1106;
+      animation-delay: 200ms;
+    }
+  }
+
+  .balanza {
+    animation: desvanecer 700ms ease both 350ms;
+  }
+
+  .monedas {
+    animation: caer 650ms cubic-bezier(0.3, 1.5, 0.6, 1) both 800ms;
+
+    &.derecha {
+      animation-delay: 950ms;
+    }
+  }
+
+  .barra {
+    transform-origin: bottom;
+    animation: crecer 550ms var(--curva) both;
+    animation-delay: calc(700ms + var(--k) * 90ms);
+  }
+
+  .flecha {
+    stroke-dasharray: 1;
+    animation: dibujar-flecha 900ms cubic-bezier(0.5, 0, 0.3, 1) both 1300ms;
+  }
+
+  .punta {
+    transform-origin: center;
+    animation: estallar 450ms cubic-bezier(0.3, 1.6, 0.6, 1) both 2100ms;
+  }
+
+  .porciento {
+    transform-origin: center;
+    animation: estallar 500ms cubic-bezier(0.3, 1.6, 0.6, 1) both 1750ms;
+  }
+
+  .nombre {
+    animation: subir 600ms var(--curva) both 2150ms;
+  }
+}
+
+@keyframes aparecer-disco {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+@keyframes dibujar-anillo {
+  from {
+    stroke-dashoffset: var(--largo);
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* La opacidad evita que el extremo redondeado se vea como un punto antes de dibujarse */
+@keyframes dibujar-flecha {
+  0% {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes desvanecer {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes caer {
+  from {
+    opacity: 0;
+    transform: translateY(-70px);
+  }
+}
+
+@keyframes crecer {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes estallar {
+  from {
+    opacity: 0;
+    transform: scale(0);
+  }
+}
+
+@keyframes subir {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}

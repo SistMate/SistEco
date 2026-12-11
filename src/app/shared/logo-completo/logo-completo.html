@@ -1,0 +1,57 @@
+<svg viewBox="0 0 400 400" focusable="false" aria-hidden="true">
+  <defs>
+    <linearGradient [id]="idDegradado" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#eb6b6f" />
+      <stop offset="0.55" stop-color="#d04c50" />
+      <stop offset="1" stop-color="#2f0618" />
+    </linearGradient>
+  </defs>
+
+  <!-- Disco y anillos -->
+  <circle class="disco" cx="200" cy="200" r="199" fill="#fff6d3" />
+  <circle class="anillo" cx="200" cy="200" r="187" fill="none" stroke="#2f0618" stroke-width="6" />
+  <circle class="anillo interior" cx="200" cy="200" r="176" fill="none" stroke="#dcbfa6" stroke-width="2" />
+
+  <!-- Balanza (trazo suave, de fondo) -->
+  <g class="balanza" fill="none" stroke="#dcbfa6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="200" cy="80" rx="5" ry="9" />
+    <circle cx="200" cy="96" r="5" />
+    <line x1="200" y1="101" x2="200" y2="322" />
+    <path d="M78 128 Q200 108 322 128" />
+    <circle cx="78" cy="128" r="7" />
+    <circle cx="322" cy="128" r="7" />
+    <path d="M78 135 L42 232 M78 135 L114 232 M322 135 L286 232 M322 135 L358 232" />
+    <path d="M36 232 L120 232 Q78 266 36 232 Z" />
+    <path d="M280 232 L364 232 Q322 266 280 232 Z" />
+    <path d="M162 322 L238 322 L250 340 L150 340 Z" />
+    <rect x="138" y="340" width="124" height="9" rx="3" />
+  </g>
+
+  <!-- Monedas de Bitcoin sobre los platillos -->
+  @for (lado of [{ pila: 60, moneda: 94 }, { pila: 340, moneda: 306 }]; track lado.pila; let k = $index) {
+    <g class="monedas" [class.derecha]="k === 1">
+      @for (y of [229, 221, 213]; track y) {
+        <ellipse [attr.cx]="lado.pila" [attr.cy]="y" rx="15" ry="5" fill="#f9a875" stroke="#8e4e00" stroke-width="1.5" />
+      }
+      <g [attr.transform]="'translate(' + lado.moneda + ' 212)'">
+        <circle r="17" fill="#f9a875" stroke="#c46a1b" stroke-width="3" />
+        <circle r="12" fill="none" stroke="#ffdcc5" stroke-width="1" />
+        <text class="btc" text-anchor="middle" dominant-baseline="central" y="1">B</text>
+        <path d="M-2.5 -12 V-8 M2.5 -12 V-8 M-2.5 8 V12 M2.5 8 V12" stroke="#4d2600" stroke-width="2" stroke-linecap="round" />
+      </g>
+    </g>
+  }
+
+  <!-- Barras que crecen -->
+  @for (b of barras; track b.x; let k = $index) {
+    <rect class="barra" [style.--k]="k" [attr.x]="b.x" [attr.y]="252 - b.alto" width="17" [attr.height]="b.alto" [attr.fill]="b.color" rx="2" />
+  }
+
+  <!-- Flecha: una franja crema la separa de las barras -->
+  <path class="flecha separador" d="M112 236 C 170 232, 230 200, 266 104" pathLength="1" fill="none" stroke="#fff6d3" stroke-width="22" stroke-linecap="round" />
+  <path class="flecha" d="M112 236 C 170 232, 230 200, 266 104" pathLength="1" fill="none" [attr.stroke]="'url(#' + idDegradado + ')'" stroke-width="12" stroke-linecap="round" />
+  <polygon class="punta" points="275,78 283,116 248,103" fill="#2f0618" />
+
+  <text class="porciento" x="168" y="170" text-anchor="middle">%</text>
+  <text class="nombre" x="200" y="302" text-anchor="middle" textLength="256" lengthAdjust="spacingAndGlyphs">CapiCrece</text>
+</svg>

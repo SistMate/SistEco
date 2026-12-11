@@ -1,17 +1,31 @@
 import { Component, input } from '@angular/core';
 
-/** Logo de Rédito: barras que crecen con una curva exponencial. Decorativo. */
+let siguienteId = 0;
+
+/**
+ * Versión compacta del logo de CapiCrece para tamaños pequeños (menú, portada):
+ * el mismo emblema, sin balanza ni texto, que no se leerían. Decorativo.
+ */
 @Component({
   selector: 'app-logo',
   host: { 'aria-hidden': 'true' },
   template: `
     <svg viewBox="0 0 64 64" [attr.width]="tamano()" [attr.height]="tamano()" focusable="false">
-      <rect width="64" height="64" rx="18" fill="#eb6b6f" />
-      <rect x="13" y="38" width="9" height="14" rx="3" fill="#5e1b3c" />
-      <rect x="27.5" y="30" width="9" height="22" rx="3" fill="#5e1b3c" />
-      <rect x="42" y="18" width="9" height="34" rx="3" fill="#5e1b3c" />
-      <path d="M11 33 C 26 32, 38 24, 50 10" fill="none" stroke="#fff6d3" stroke-width="4" stroke-linecap="round" />
-      <circle cx="50" cy="10" r="4.5" fill="#fff6d3" />
+      <defs>
+        <linearGradient [id]="idDegradado" x1="0" y1="1" x2="1" y2="0">
+          <stop offset="0" stop-color="#eb6b6f" />
+          <stop offset="1" stop-color="#2f0618" />
+        </linearGradient>
+      </defs>
+      <circle cx="32" cy="32" r="30" fill="#fff6d3" stroke="#2f0618" stroke-width="2.5" />
+      <rect x="15" y="40" width="6" height="6" rx="1" fill="#eebc9a" />
+      <rect x="23" y="36" width="6" height="10" rx="1" fill="#a8606d" />
+      <rect x="31" y="30" width="6" height="16" rx="1" fill="#5e1b3c" />
+      <rect x="39" y="21" width="6" height="25" rx="1" fill="#2f0618" />
+      <path d="M12 41 C 24 40, 36 34, 44 16" fill="none" stroke="#fff6d3" stroke-width="6" stroke-linecap="round" />
+      <path d="M12 41 C 24 40, 36 34, 44 16" fill="none" [attr.stroke]="'url(#' + idDegradado + ')'" stroke-width="3.5" stroke-linecap="round" />
+      <polygon points="46,10 49,20 40,17" fill="#2f0618" />
+      <text x="22" y="27" text-anchor="middle" font-size="11" font-weight="800" fill="#2f0618" font-family="sans-serif">%</text>
     </svg>
   `,
   styles: `
@@ -20,4 +34,5 @@ import { Component, input } from '@angular/core';
 })
 export class Logo {
   tamano = input(40);
+  protected readonly idDegradado = `logo-chico-${siguienteId++}`;
 }
