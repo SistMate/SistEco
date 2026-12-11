@@ -13,6 +13,7 @@ La calculadora no solo da el resultado: muestra el **procedimiento paso a paso t
 - Miguel Quiton Saavedra
 - Luis Jaime Chileno Amurrio
 - Dylan Fabricio Cossio Rocha
+- Lheam Cristopher Figueroa Lopez
 
 ---
 
