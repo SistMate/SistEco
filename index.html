@@ -1,0 +1,1824 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Gradiente Pro" />
+  <meta name="description" content="Calculadora paso a paso y guía teórica de Series Variables - Gradiente Aritmético para Ingeniería Económica." />
+  <title>Gradiente Aritmético Pro - Ingeniería Económica</title>
+
+  <!-- Fuente limpia y moderna -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS para diseño 100% responsivo Mobile-First -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#2563eb',
+              600: '#1d4ed8',
+              700: '#1e3a8a',
+              900: '#0f172a',
+            },
+            accent: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Estilos base y tipografía tabular para alineación perfecta de números */
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Transiciones suaves para acordeones y tarjetas */
+    .accordion-content {
+      transition: max-height 0.3s ease-out, opacity 0.25s ease;
+      overflow: hidden;
+    }
+
+    /* Scrollbar limpio para tablas financieras en móvil */
+    .table-scroll::-webkit-scrollbar {
+      height: 6px;
+    }
+    .table-scroll::-webkit-scrollbar-track {
+      background: rgba(148, 163, 184, 0.15);
+      border-radius: 9999px;
+    }
+    .table-scroll::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.45);
+      border-radius: 9999px;
+    }
+
+    /* Animación sutil de entrada */
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-in {
+      animation: fadeSlideUp 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+
+  <!-- Toast / Mensaje de notificación no intrusivo (reemplaza alert()) -->
+  <div id="toast-container" class="fixed top-4 right-4 left-4 sm:left-auto sm:w-96 z-50 pointer-events-none flex flex-col gap-2"></div>
+
+  <!-- Modal de Instrucciones de Instalación (Android & iOS) -->
+  <div id="install-modal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 p-6 max-h-[90vh] overflow-y-auto animate-in">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-brand-700 text-white flex items-center justify-center font-bold shadow">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+          </div>
+          <div>
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white">Instalar App en tu Celular</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Funciona sin internet (Offline) en Android e iOS</p>
+          </div>
+        </div>
+        <button onclick="toggleInstallModal(false)" class="p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Cerrar">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Botón de instalación nativa si el navegador lo soporta (Android/Chrome/Edge) -->
+      <div id="native-install-box" class="hidden mb-5 p-4 rounded-2xl bg-accent-50 dark:bg-accent-950/40 border border-accent-200 dark:border-accent-800">
+        <p class="text-sm font-semibold text-accent-800 dark:text-accent-300 mb-2">¡Tu navegador permite instalación directa!</p>
+        <button id="btn-trigger-install" class="w-full py-3 px-4 rounded-xl bg-accent-600 hover:bg-accent-700 text-white font-semibold text-sm shadow transition flex items-center justify-center gap-2">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          Instalar Gradiente Pro Ahora
+        </button>
+      </div>
+
+      <div class="space-y-4 text-sm">
+        <!-- Guía Android -->
+        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+          <div class="flex items-center gap-2 font-bold text-slate-900 dark:text-white mb-2">
+            <span class="px-2 py-0.5 text-xs rounded-md bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300">Android</span>
+            <span>Google Chrome / Edge</span>
+          </div>
+          <ol class="list-decimal list-inside space-y-1.5 text-slate-600 dark:text-slate-300 text-xs leading-relaxed">
+            <li>Abre esta página en <strong>Google Chrome</strong>.</li>
+            <li>Toca el ícono de menú <strong>(⋮)</strong> en la esquina superior derecha.</li>
+            <li>Selecciona <strong>"Instalar aplicación"</strong> o <strong>"Agregar a la pantalla principal"</strong>.</li>
+            <li>Confirma y aparecerá el ícono de <strong>Gradiente Pro</strong> junto a tus apps.</li>
+          </ol>
+        </div>
+
+        <!-- Guía iOS -->
+        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+          <div class="flex items-center gap-2 font-bold text-slate-900 dark:text-white mb-2">
+            <span class="px-2 py-0.5 text-xs rounded-md bg-blue-100 text-blue-800 dark:bg-blue-900/60 dark:text-blue-300">iOS (iPhone / iPad)</span>
+            <span>Safari</span>
+          </div>
+          <ol class="list-decimal list-inside space-y-1.5 text-slate-600 dark:text-slate-300 text-xs leading-relaxed">
+            <li>Abre esta aplicación web usando el navegador <strong>Safari</strong>.</li>
+            <li>Toca el botón <strong>Compartir</strong> (el cuadrado con una flecha hacia arriba en la barra inferior).</li>
+            <li>Desliza hacia abajo y selecciona <strong>"Agregar a inicio"</strong> (<em>Add to Home Screen</em>).</li>
+            <li>Toca <strong>"Agregar"</strong> arriba a la derecha.</li>
+          </ol>
+        </div>
+      </div>
+
+      <button onclick="toggleInstallModal(false)" class="mt-5 w-full py-3 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-semibold text-sm hover:bg-slate-300 dark:hover:bg-slate-700 transition">
+        Entendido
+      </button>
+    </div>
+  </div>
+
+  <!-- Encabezado Superior Fijo -->
+  <header class="sticky top-0 z-30 bg-brand-900 text-white shadow-md border-b border-slate-800">
+    <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <!-- Logo SVG matemático-financiero -->
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-500 to-accent-500 flex items-center justify-center shadow-inner shrink-0">
+          <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 7h4v4" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-tight">Gradiente Aritmético Pro</h1>
+          <p class="text-[11px] sm:text-xs text-slate-300 font-medium">Ingeniería Económica - Series Variables</p>
+        </div>
+      </div>
+
+      <!-- Navegación Desktop + Botones de Utilidad -->
+      <div class="flex items-center gap-2">
+        <nav class="hidden md:flex items-center bg-slate-800/80 p-1 rounded-xl mr-2" aria-label="Navegación principal">
+          <button onclick="switchTab('calculadora')" data-nav="calculadora" class="nav-btn-desktop px-4 py-2 rounded-lg text-sm font-semibold transition bg-brand-500 text-white">
+            Calculadora de Ejercicios
+          </button>
+          <button onclick="switchTab('teoria')" data-nav="teoria" class="nav-btn-desktop px-4 py-2 rounded-lg text-sm font-semibold transition text-slate-300 hover:text-white">
+            Teoría y Fórmulas
+          </button>
+          <button onclick="switchTab('historial')" data-nav="historial" class="nav-btn-desktop px-4 py-2 rounded-lg text-sm font-semibold transition text-slate-300 hover:text-white flex items-center gap-1.5">
+            <span>Historial</span>
+            <span id="badge-count-desktop" class="px-1.5 py-0.5 text-[10px] rounded-full bg-slate-700 text-slate-200 tabular-nums">0</span>
+          </button>
+          <button onclick="switchTab('equipo')" data-nav="equipo" class="nav-btn-desktop px-4 py-2 rounded-lg text-sm font-semibold transition text-slate-300 hover:text-white">
+            Equipo de Desarrollo
+          </button>
+        </nav>
+
+        <!-- Botón Instalar App -->
+        <button onclick="toggleInstallModal(true)" class="h-10 px-3 rounded-xl bg-accent-600 hover:bg-accent-500 text-white text-xs font-bold flex items-center gap-1.5 shadow transition" title="Instalar en Android / iOS">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          <span class="hidden sm:inline">Instalar App</span>
+        </button>
+
+        <!-- Botón Tema Claro / Oscuro -->
+        <button onclick="toggleDarkMode()" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center transition" aria-label="Cambiar tema" title="Modo Claro/Oscuro">
+          <svg id="icon-sun" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          <svg id="icon-moon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenedor Principal (con padding inferior para barra móvil) -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 pt-5 pb-28 md:pb-12">
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 1: CALCULADORA INTELIGENTE (6 CASOS)                          -->
+    <!-- ===================================================================== -->
+    <section id="tab-calculadora" class="space-y-6 animate-in">
+      
+      <!-- Tarjeta de Selección de Caso y Formulario -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-4 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-5 border-b border-slate-100 dark:border-slate-800">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-brand-50 text-brand-700 dark:bg-brand-900/50 dark:text-brand-100 mb-1">
+              Resolución Guiada
+            </span>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">Selecciona el Tipo de Problema</h2>
+          </div>
+          <!-- <button type="button" onclick="loadExampleData()" class="self-start sm:self-auto px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-brand-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            Cargar Ejemplo del Libro
+          </button> -->
+        </div>
+
+        <!-- Selector Principal de los 6 Casos -->
+        <div class="mb-5">
+          <label for="case-selector" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
+            ¿Qué deseas calcular o resolver?
+          </label>
+          <div class="relative">
+            <select id="case-selector" onchange="renderDynamicForm()" class="w-full min-h-[48px] pl-4 pr-10 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white font-semibold text-sm sm:text-base focus:outline-none focus:border-brand-500 transition appearance-none cursor-pointer">
+              <option value="case1">Caso 1: Hallar Valor Presente (P)</option>
+              <option value="case2">Caso 2: Hallar Valor Futuro (F)</option>
+              <option value="case3">Caso 3: Hallar Pago Base (A) dado P o F</option>
+              <option value="case4">Caso 4: Término Enésimo (xₙ) o Periodos (n)</option>
+              <option value="case5">Caso 5: Conversor de Tasas de Interés</option>
+              <option value="case6">Caso 6: Amortización con Prepago / Gradiente Diferido</option>
+            </select>
+            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3.5 text-slate-500">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+            </div>
+          </div>
+          <p id="case-description" class="mt-2 text-xs text-slate-600 dark:text-slate-400 leading-relaxed"></p>
+        </div>
+
+        <!-- Contenedor del Formulario Dinámico -->
+        <form id="calc-form" onsubmit="handleCalculate(event)" novalidate class="space-y-4">
+          <div id="dynamic-fields" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- Los campos se inyectan dinámicamente vía JS según el caso elegido -->
+          </div>
+
+          <!-- Botones de Acción -->
+          <div class="pt-3 flex flex-col sm:flex-row gap-3">
+            <button type="submit" class="flex-1 min-h-[48px] px-6 py-3 rounded-xl bg-brand-600 hover:bg-brand-700 active:scale-[0.99] text-white font-bold text-sm sm:text-base shadow-md shadow-brand-600/20 transition flex items-center justify-center gap-2">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+              Calcular Paso a Paso
+            </button>
+            <button type="button" onclick="clearForm()" class="min-h-[48px] px-5 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-sm transition">
+              Limpiar
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Contenedor de Resultados Paso a Paso -->
+      <div id="results-container" class="hidden space-y-5 animate-in">
+        <!-- Se renderiza dinámicamente al calcular -->
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 2: TEORÍA Y FÓRMULAS                                          -->
+    <!-- ===================================================================== -->
+    <section id="tab-teoria" class="hidden space-y-4 animate-in">
+      <div class="bg-gradient-to-r from-brand-900 to-brand-700 text-white rounded-2xl p-5 sm:p-6 shadow-md">
+        <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-white/15 text-white mb-2">
+          Fundamentos Teóricos
+        </span>
+        <h2 class="text-xl sm:text-2xl font-extrabold">Series Variables: Gradiente Aritmético</h2>
+        <p class="mt-1.5 text-xs sm:text-sm text-blue-100 leading-relaxed">
+          Guía rápida de referencia basada en la metodología de descomposición por superposición para Ingeniería Económica.
+        </p>
+      </div>
+
+      <!-- Acordeón de Tarjetas Teóricas -->
+      <div class="space-y-3" id="theory-accordion">
+
+        <!-- Tarjeta 1: Concepto -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+          <button type="button" onclick="toggleAccordion(this)" class="w-full px-5 py-4 text-left flex items-center justify-between gap-3 font-bold text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-slate-800/50 transition">
+            <span class="flex items-center gap-2.5 text-sm sm:text-base">
+              <span class="w-7 h-7 rounded-lg bg-brand-100 dark:bg-brand-900/60 text-brand-700 dark:text-brand-200 flex items-center justify-center text-xs font-extrabold">1</span>
+              ¿Qué es un Gradiente Aritmético?
+            </span>
+            <svg class="w-5 h-5 text-slate-400 transition-transform duration-200 rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+          <div class="accordion-content px-5 pb-5 text-xs sm:text-sm text-slate-600 dark:text-slate-300 space-y-2.5 leading-relaxed border-t border-slate-100 dark:border-slate-800 pt-3">
+            <p>
+              Un <strong>gradiente aritmético</strong> es una serie de ingresos o desembolsos periódicos que aumentan o disminuyen en una <strong>cantidad constante de dinero ($G$)</strong> en cada periodo de tiempo, en lugar de permanecer iguales como ocurre en una anualidad ordinaria.
+            </p>
+            <p>
+              Ejemplos reales: costos de mantenimiento de maquinaria que suben $250 cada año, cuotas de un préstamo que disminuyen $90 mensualmente, o depósitos de ahorro que se incrementan en un monto fijo cada semestre.
+            </p>
+          </div>
+        </div>
+
+        <!-- Tarjeta 2: Anatomía y Superposición -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+          <button type="button" onclick="toggleAccordion(this)" class="w-full px-5 py-4 text-left flex items-center justify-between gap-3 font-bold text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-slate-800/50 transition">
+            <span class="flex items-center gap-2.5 text-sm sm:text-base">
+              <span class="w-7 h-7 rounded-lg bg-brand-100 dark:bg-brand-900/60 text-brand-700 dark:text-brand-200 flex items-center justify-center text-xs font-extrabold">2</span>
+              Anatomía del Flujo: Base ($A$) vs. Gradiente ($G$)
+            </span>
+            <svg class="w-5 h-5 text-slate-400 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+          <div class="accordion-content hidden px-5 pb-5 text-xs sm:text-sm text-slate-600 dark:text-slate-300 space-y-3 leading-relaxed border-t border-slate-100 dark:border-slate-800 pt-3">
+            <p>
+              Por convención estándar en ingeniería económica, el flujo del primer periodo ($t = 1$) define la <strong>Serie Uniforme Base ($A$)</strong>. La variación constante ($G$) comienza recién en el <strong>segundo periodo ($t = 2$)</strong>:
+            </p>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center font-mono text-xs">
+              <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                <div class="text-slate-400 text-[10px]">Periodo 1</div>
+                <div class="font-bold text-slate-900 dark:text-white mt-0.5">$A$</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                <div class="text-slate-400 text-[10px]">Periodo 2</div>
+                <div class="font-bold text-brand-600 dark:text-brand-400 mt-0.5">$A \pm 1G$</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                <div class="text-slate-400 text-[10px]">Periodo 3</div>
+                <div class="font-bold text-brand-600 dark:text-brand-400 mt-0.5">$A \pm 2G$</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                <div class="text-slate-400 text-[10px]">Periodo $n$</div>
+                <div class="font-bold text-accent-600 dark:text-accent-400 mt-0.5">$A \pm (n-1)G$</div>
+              </div>
+            </div>
+            <p>
+              <strong>Principio de Superposición:</strong> Cualquier serie con gradiente equivale a sumar (o restar) una <em>anualidad constante $A$</em> más la <em>anualidad equivalente al gradiente puro $A'$</em>:
+              <span class="block mt-1 font-mono font-bold text-slate-900 dark:text-white bg-slate-100 dark:bg-slate-800 px-3 py-2 rounded-lg">
+                A_Total = Base (A) ± A'
+              </span>
+            </p>
+          </div>
+        </div>
+
+        <!-- Tarjeta 3: Regla de Signos y Diagrama Conceptual -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+          <button type="button" onclick="toggleAccordion(this)" class="w-full px-5 py-4 text-left flex items-center justify-between gap-3 font-bold text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-slate-800/50 transition">
+            <span class="flex items-center gap-2.5 text-sm sm:text-base">
+              <span class="w-7 h-7 rounded-lg bg-brand-100 dark:bg-brand-900/60 text-brand-700 dark:text-brand-200 flex items-center justify-center text-xs font-extrabold">3</span>
+              Regla de Signos (+ / -) y Diagrama Visual
+            </span>
+            <svg class="w-5 h-5 text-slate-400 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+          <div class="accordion-content hidden px-5 pb-5 text-xs sm:text-sm text-slate-600 dark:text-slate-300 space-y-3 leading-relaxed border-t border-slate-100 dark:border-slate-800 pt-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="p-3.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800">
+                <div class="font-bold text-emerald-800 dark:text-emerald-300 mb-1">Gradiente Creciente (+)</div>
+                <p class="text-xs">Los flujos suben cada periodo. Se usa el signo <strong>positivo (+)</strong> para sumar $A'$ a la base $A$.</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800">
+                <div class="font-bold text-amber-800 dark:text-amber-300 mb-1">Gradiente Decreciente (-)</div>
+                <p class="text-xs">Los flujos bajan cada periodo. Se usa el signo <strong>negativo (-)</strong> para restar $A'$ de la base $A$.</p>
+              </div>
+            </div>
+
+            <!-- Diagrama Conceptual SVG -->
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 overflow-x-auto">
+              <svg viewBox="0 0 460 155" class="w-full max-w-md mx-auto h-auto text-slate-700 dark:text-slate-200">
+                <!-- Eje temporal -->
+                <line x1="30" y1="30" x2="430" y2="30" stroke="currentColor" stroke-width="2" />
+                <text x="435" y="34" font-size="11" fill="currentColor" font-weight="bold">t</text>
+                <!-- Marcas de tiempo -->
+                <circle cx="45" cy="30" r="3" fill="currentColor" /><text x="41" y="20" font-size="10" fill="currentColor">0</text>
+                <circle cx="115" cy="30" r="3" fill="currentColor" /><text x="111" y="20" font-size="10" fill="currentColor">1</text>
+                <circle cx="185" cy="30" r="3" fill="currentColor" /><text x="181" y="20" font-size="10" fill="currentColor">2</text>
+                <circle cx="255" cy="30" r="3" fill="currentColor" /><text x="251" y="20" font-size="10" fill="currentColor">3</text>
+                <circle cx="325" cy="30" r="3" fill="currentColor" /><text x="321" y="20" font-size="10" fill="currentColor">4</text>
+                <circle cx="395" cy="30" r="3" fill="currentColor" /><text x="391" y="20" font-size="10" fill="currentColor">5</text>
+
+                <!-- Línea de Base A -->
+                <line x1="115" y1="70" x2="395" y2="70" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="4 3" />
+                <text x="210" y="64" font-size="10" fill="#2563eb" font-weight="bold">Serie Uniforme Base (A)</text>
+
+                <!-- Flechas de flujo -->
+                <line x1="115" y1="30" x2="115" y2="70" stroke="#2563eb" stroke-width="2" />
+                <line x1="185" y1="30" x2="185" y2="85" stroke="#059669" stroke-width="2" />
+                <line x1="255" y1="30" x2="255" y2="100" stroke="#059669" stroke-width="2" />
+                <line x1="325" y1="30" x2="325" y2="115" stroke="#059669" stroke-width="2" />
+                <line x1="395" y1="30" x2="395" y2="130" stroke="#059669" stroke-width="2" />
+
+                <!-- Pendiente del gradiente -->
+                <line x1="115" y1="70" x2="395" y2="130" stroke="#059669" stroke-width="2" />
+                <text x="103" y="83" font-size="10" fill="currentColor" font-weight="bold">A</text>
+                <text x="170" y="98" font-size="10" fill="currentColor">A+G</text>
+                <text x="238" y="113" font-size="10" fill="currentColor">A+2G</text>
+                <text x="308" y="128" font-size="10" fill="currentColor">A+3G</text>
+                <text x="376" y="143" font-size="10" fill="currentColor">A+4G</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tarjeta 4: Formulario Completo -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+          <button type="button" onclick="toggleAccordion(this)" class="w-full px-5 py-4 text-left flex items-center justify-between gap-3 font-bold text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-slate-800/50 transition">
+            <span class="flex items-center gap-2.5 text-sm sm:text-base">
+              <span class="w-7 h-7 rounded-lg bg-brand-100 dark:bg-brand-900/60 text-brand-700 dark:text-brand-200 flex items-center justify-center text-xs font-extrabold">4</span>
+              Formulario Completo de Referencia
+            </span>
+            <svg class="w-5 h-5 text-slate-400 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+          <div class="accordion-content hidden px-5 pb-5 text-xs sm:text-sm text-slate-600 dark:text-slate-300 space-y-3 border-t border-slate-100 dark:border-slate-800 pt-3">
+            <div class="space-y-2.5 font-mono text-xs">
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                <div class="font-sans font-bold text-brand-700 dark:text-brand-300 mb-1">1. Conversión de Gradiente a Serie Uniforme ($A'$):</div>
+                <div class="text-slate-900 dark:text-white">A' = G &middot; [ (1 / i) - ( n / ((1 + i)ⁿ - 1) ) ]</div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                <div class="font-sans font-bold text-brand-700 dark:text-brand-300 mb-1">2. Valor Presente ($P$):</div>
+                <div class="text-slate-900 dark:text-white">P = (A ± A') &middot; [ (1 - (1 + i)⁻ⁿ) / i ]</div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                <div class="font-sans font-bold text-brand-700 dark:text-brand-300 mb-1">3. Valor Futuro ($F$):</div>
+                <div class="text-slate-900 dark:text-white">F = (A ± A') &middot; [ ((1 + i)ⁿ - 1) / i ]</div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                <div class="font-sans font-bold text-brand-700 dark:text-brand-300 mb-1">4. Término Enésimo ($x_n$):</div>
+                <div class="text-slate-900 dark:text-white">xₙ = A ± (n - 1) &middot; G</div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                <div class="font-sans font-bold text-brand-700 dark:text-brand-300 mb-1">5. Equivalencia de Tasas Efectivas:</div>
+                <div class="text-slate-900 dark:text-white">i_destino = (1 + i_origen)^(m_origen / m_destino) - 1</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tarjeta 5: Tips de Examen -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+          <button type="button" onclick="toggleAccordion(this)" class="w-full px-5 py-4 text-left flex items-center justify-between gap-3 font-bold text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-slate-800/50 transition">
+            <span class="flex items-center gap-2.5 text-sm sm:text-base">
+              <span class="w-7 h-7 rounded-lg bg-accent-100 dark:bg-accent-900/60 text-accent-700 dark:text-accent-200 flex items-center justify-center text-xs font-extrabold">5</span>
+              Tips Clave para Resolver Ejercicios sin Errores
+            </span>
+            <svg class="w-5 h-5 text-slate-400 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+          <div class="accordion-content hidden px-5 pb-5 text-xs sm:text-sm text-slate-600 dark:text-slate-300 space-y-2.5 leading-relaxed border-t border-slate-100 dark:border-slate-800 pt-3">
+            <ul class="list-disc list-inside space-y-2">
+              <li><strong>Cuidado con el conteo de $n$:</strong> Si un enunciado dice <em>"un primer pago de $90 y 12 pagos adicionales que disminuyen en $5"</em>, el total de periodos es <strong>$n = 13$</strong>, no 12.</li>
+              <li><strong>Coherencia Tasa vs. Periodo:</strong> Si los pagos son semestrales y la tasa está en % mensual (ej. 0,5% mensual), <strong>debes convertir primero</strong> la tasa a efectiva semestral usando el <em>Caso 5</em> antes de aplicar fórmulas de gradiente.</li>
+              <li><strong>Prepago con Gradiente Diferido (Caso 6):</strong> Cuando un préstamo tiene cuotas normales hasta el mes $k$ y luego sube en $G$ cada mes, el pago en el mes $k+1$ es $R + G$, en $k+2$ es $R + 2G$, etc.</li>
+            </ul>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 3: HISTORIAL LOCAL (localStorage)                             -->
+    <!-- ===================================================================== -->
+    <section id="tab-historial" class="hidden space-y-4 animate-in">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-4 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-4 border-b border-slate-100 dark:border-slate-800">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">Historial de Ejercicios</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Almacenado localmente en tu dispositivo (sin internet ni base de datos externa).</p>
+          </div>
+          <button id="btn-clear-history" onclick="clearAllHistory()" class="self-start sm:self-auto px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 transition">
+            Vaciar Historial
+          </button>
+        </div>
+
+        <div id="history-list" class="space-y-3">
+          <!-- Renderizado dinámicamente desde localStorage -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 4: EQUIPO / ESTUDIANTES RESPONSABLES                          -->
+    <!-- ===================================================================== -->
+    <section id="tab-equipo" class="hidden space-y-5 animate-in">
+      <div class="bg-gradient-to-r from-brand-900 via-brand-800 to-brand-700 text-white rounded-2xl p-5 sm:p-6 shadow-md">
+        <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-white/15 text-white mb-2">
+          Créditos
+        </span>
+        <h2 class="text-xl sm:text-2xl font-extrabold">Estudiantes Responsables del Proyecto</h2>
+        <p class="mt-1.5 text-xs sm:text-sm text-blue-100 leading-relaxed">
+          Equipo de desarrollo y análisis económico — Módulo de Ingeniería Económica: Series Variables - Gradiente Aritmético.
+        </p>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-4 sm:p-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
+          
+          <!-- Integrante 1 -->
+          <div class="flex items-center gap-3.5 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 hover:border-brand-500/50 transition">
+            <div class="w-11 h-11 rounded-xl bg-brand-700 text-white font-bold text-sm flex items-center justify-center shrink-0 shadow-sm">
+              RC
+            </div>
+            <div class="min-w-0">
+              <p class="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-snug">
+                Rudy Daniel Contreras Rojas
+              </p>
+              <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                Líder de Desarrollo y Diseño. Contacto: 199800400@est.umss.edu
+              </span>
+            </div>
+          </div>
+
+          <!-- Integrante 2 -->
+          <div class="flex items-center gap-3.5 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 hover:border-brand-500/50 transition">
+            <div class="w-11 h-11 rounded-xl bg-accent-600 text-white font-bold text-sm flex items-center justify-center shrink-0 shadow-sm">
+              IE
+            </div>
+            <div class="min-w-0">
+              <p class="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-snug">
+                Escobar Vasquez Ignacio Alex
+              </p>
+              <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                Lider de Desarrollo y Diseño. Contacto: 202401197@est.umss.edu
+              </span>
+            </div>
+          </div>
+
+          <!-- Integrante 3 -->
+          <div class="flex items-center gap-3.5 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 hover:border-brand-500/50 transition">
+            <div class="w-11 h-11 rounded-xl bg-brand-600 text-white font-bold text-sm flex items-center justify-center shrink-0 shadow-sm">
+              AM
+            </div>
+            <div class="min-w-0">
+              <p class="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-snug">
+                Arnold Anthony Mendoza Hinojosa
+              </p>
+              <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                Equipo de Desarrollo
+              </span>
+            </div>
+          </div>
+
+          <!-- Integrante 4 -->
+          <div class="flex items-center gap-3.5 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 hover:border-brand-500/50 transition">
+            <div class="w-11 h-11 rounded-xl bg-emerald-700 text-white font-bold text-sm flex items-center justify-center shrink-0 shadow-sm">
+              JO
+            </div>
+            <div class="min-w-0">
+              <p class="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-snug">
+                Jhohan David Ojeda Santos
+              </p>
+              <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                Equipo de Desarrollo
+              </span>
+            </div>
+          </div>
+
+          <!-- Integrante 5 -->
+          <div class="flex items-center gap-3.5 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 hover:border-brand-500/50 transition">
+            <div class="w-11 h-11 rounded-xl bg-indigo-600 text-white font-bold text-sm flex items-center justify-center shrink-0 shadow-sm">
+              NS
+            </div>
+            <div class="min-w-0">
+              <p class="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-snug">
+                Natalie Saravia Camacho
+              </p>
+              <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                Equipo de Desarrollo
+              </span>
+            </div>
+          </div>
+
+          <!-- Integrante 6 -->
+          <div class="flex items-center gap-3.5 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 hover:border-brand-500/50 transition">
+            <div class="w-11 h-11 rounded-xl bg-slate-700 dark:bg-slate-600 text-white font-bold text-sm flex items-center justify-center shrink-0 shadow-sm">
+              SS
+            </div>
+            <div class="min-w-0">
+              <p class="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-snug">
+                Santiago Jose Maria Salguero López
+              </p>
+              <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                Equipo de Desarrollo. Contacto: 202200364@est.umss.edu
+              </span>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+          <span>Sistemas Económicos &bull; Ingeniería Económica</span>
+          <span class="font-semibold text-slate-700 dark:text-slate-300">Gradiente Aritmético Pro (PWA)</span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Barra de Navegación Inferior Fija (Móvil / Tablet) -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 shadow-lg pb-safe" aria-label="Navegación móvil">
+    <div class="grid grid-cols-4 h-16">
+      <button onclick="switchTab('calculadora')" data-nav-mobile="calculadora" class="nav-btn-mobile flex flex-col items-center justify-center gap-1 text-brand-600 dark:text-brand-400 font-bold">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+        <span class="text-[11px]">Calculadora</span>
+      </button>
+
+      <button onclick="switchTab('teoria')" data-nav-mobile="teoria" class="nav-btn-mobile flex flex-col items-center justify-center gap-1 text-slate-500 dark:text-slate-400 font-medium">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+        <span class="text-[11px]">Teoría</span>
+      </button>
+
+      <button onclick="switchTab('historial')" data-nav-mobile="historial" class="nav-btn-mobile relative flex flex-col items-center justify-center gap-1 text-slate-500 dark:text-slate-400 font-medium">
+        <div class="relative">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span id="badge-count-mobile" class="absolute -top-1.5 -right-2.5 px-1.5 min-w-[18px] h-[18px] rounded-full bg-brand-600 text-white text-[10px] font-bold flex items-center justify-center tabular-nums">0</span>
+        </div>
+        <span class="text-[11px]">Historial</span>
+      </button>
+
+      <button onclick="switchTab('equipo')" data-nav-mobile="equipo" class="nav-btn-mobile flex flex-col items-center justify-center gap-1 text-slate-500 dark:text-slate-400 font-medium">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+        <span class="text-[11px]">Equipo</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ======================================================================= -->
+  <!-- LÓGICA DE APLICACIÓN, MOTOR FINANCIERO Y PWA                            -->
+  <!-- ======================================================================= -->
+  <script>
+    // =========================================================================
+    // 1. CONFIGURACIÓN PWA DINÁMICA (Manifest + Service Worker Offline)
+    // =========================================================================
+    (function setupPWA() {
+      try {
+        // Generar ícono SVG embebido para el manifest
+        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#0f172a"/><path d="M96 368l112-112 80 80 128-144" fill="none" stroke="#10b981" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/><path d="M336 192h80v80" fill="none" stroke="#10b981" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+        const iconUrl = 'data:image/svg+xml;base64,' + btoa(iconSvg);
+
+        const manifest = {
+          name: 'Gradiente Aritmético Pro',
+          short_name: 'Gradiente Pro',
+          description: 'Calculadora y guía teórica de Series Variables - Gradiente Aritmético.',
+          start_url: window.location.href,
+          display: 'standalone',
+          background_color: '#0f172a',
+          theme_color: '#0f172a',
+          orientation: 'portrait-primary',
+          icons: [
+            { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+            { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+          ]
+        };
+
+        const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const manifestLink = document.createElement('link');
+        manifestLink.rel = 'manifest';
+        manifestLink.href = URL.createObjectURL(manifestBlob);
+        document.head.appendChild(manifestLink);
+
+        // Registrar Service Worker offline si el protocolo lo permite
+        if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+          const swCode = `
+            const CACHE_NAME = 'gradiente-pro-v1';
+            self.addEventListener('install', (e) => {
+              self.skipWaiting();
+            });
+            self.addEventListener('activate', (e) => {
+              e.waitUntil(clients.claim());
+            });
+            self.addEventListener('fetch', (e) => {
+              e.respondWith(
+                caches.match(e.request).then((cached) => {
+                  return cached || fetch(e.request).then((resp) => {
+                    const copy = resp.clone();
+                    caches.open(CACHE_NAME).then((cache) => cache.put(e.request, copy));
+                    return resp;
+                  }).catch(() => cached);
+                })
+              );
+            });
+          `;
+          const swBlob = new Blob([swCode], { type: 'application/javascript' });
+          navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+        }
+      } catch (err) {
+        console.warn('PWA init warning:', err);
+      }
+    })();
+
+    // Capturar evento nativo beforeinstallprompt (Android/Chrome/Edge)
+    let deferredInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const box = document.getElementById('native-install-box');
+      if (box) box.classList.remove('hidden');
+    });
+
+    document.getElementById('btn-trigger-install')?.addEventListener('click', async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      const { outcome } = await deferredInstallPrompt.userChoice;
+      if (outcome === 'accepted') {
+        showToast('¡Aplicación instalada correctamente!', 'success');
+        toggleInstallModal(false);
+      }
+      deferredInstallPrompt = null;
+    });
+
+    // =========================================================================
+    // 2. ESTADO GLOBAL, TEMA Y UTILIDADES DE FORMATO
+    // =========================================================================
+    const STORAGE_KEY = 'gradiente_aritmetico_pro_history_v1';
+    let lastConvertedRatePercent = null; // Permite transferir tasa desde Caso 5
+
+    // Formateadores numéricos claros
+    function fmtMoney(val) {
+      if (!isFinite(val)) return '—';
+      return '$ ' + Number(val).toLocaleString('es-BO', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function fmtNum(val, decimals = 4) {
+      if (!isFinite(val)) return '—';
+      return Number(val).toLocaleString('es-BO', {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      });
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-emerald-600 text-white border-emerald-500',
+        error: 'bg-rose-600 text-white border-rose-500',
+        warning: 'bg-amber-500 text-slate-950 border-amber-400',
+        info: 'bg-slate-800 text-white border-slate-700'
+      };
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-xs sm:text-sm font-semibold flex items-center justify-between gap-3 animate-in ${colors[type] || colors.info}`;
+      toast.innerHTML = `<span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function toggleInstallModal(show) {
+      const modal = document.getElementById('install-modal');
+      if (show) modal.classList.remove('hidden');
+      else modal.classList.add('hidden');
+    }
+
+    function toggleDarkMode() {
+      const html = document.documentElement;
+      const isDark = html.classList.toggle('dark');
+      localStorage.setItem('gradiente_theme', isDark ? 'dark' : 'light');
+      updateThemeIcons(isDark);
+    }
+
+    function updateThemeIcons(isDark) {
+      document.getElementById('icon-sun').classList.toggle('hidden', !isDark);
+      document.getElementById('icon-moon').classList.toggle('hidden', isDark);
+    }
+
+    // Inicializar tema guardado
+    (function initTheme() {
+      const saved = localStorage.getItem('gradiente_theme');
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const useDark = saved ? saved === 'dark' : prefersDark;
+      if (useDark) document.documentElement.classList.add('dark');
+      updateThemeIcons(useDark);
+    })();
+
+    // =========================================================================
+    // 3. NAVEGACIÓN ENTRE PESTAÑAS Y ACORDEONES
+    // =========================================================================
+    function switchTab(tabName) {
+      ['calculadora', 'teoria', 'historial', 'equipo'].forEach((t) => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabName);
+      });
+
+      // Actualizar botones Desktop
+      document.querySelectorAll('.nav-btn-desktop').forEach((btn) => {
+        const active = btn.dataset.nav === tabName;
+        btn.className = active
+          ? 'nav-btn-desktop px-4 py-2 rounded-lg text-sm font-semibold transition bg-brand-500 text-white flex items-center gap-1.5'
+          : 'nav-btn-desktop px-4 py-2 rounded-lg text-sm font-semibold transition text-slate-300 hover:text-white flex items-center gap-1.5';
+      });
+
+      // Actualizar botones Móvil
+      document.querySelectorAll('.nav-btn-mobile').forEach((btn) => {
+        const active = btn.dataset.navMobile === tabName;
+        btn.className = active
+          ? 'nav-btn-mobile relative flex flex-col items-center justify-center gap-1 text-brand-600 dark:text-brand-400 font-bold'
+          : 'nav-btn-mobile relative flex flex-col items-center justify-center gap-1 text-slate-500 dark:text-slate-400 font-medium';
+      });
+
+      if (tabName === 'historial') renderHistory();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleAccordion(btn) {
+      const content = btn.nextElementSibling;
+      const icon = btn.querySelector('svg');
+      const isHidden = content.classList.contains('hidden');
+      content.classList.toggle('hidden', !isHidden);
+      icon.classList.toggle('rotate-180', isHidden);
+    }
+
+    // =========================================================================
+    // 4. DEFINICIÓN DINÁMICA DE LOS 6 CASOS DE LA CALCULADORA
+    // =========================================================================
+    const CASE_CONFIGS = {
+      case1: {
+        title: 'Caso 1: Hallar Valor Presente (P)',
+        desc: 'Calcula el valor equivalente hoy (t = 0) de una serie de flujos que inician en A y varían en ±G cada periodo durante n periodos.',
+        fields: [
+          { id: 'A', label: 'Pago / Flujo Base en t=1 (A)', placeholder: 'Ej. 1000', type: 'number', step: 'any', hint: 'Monto del primer periodo' },
+          { id: 'G', label: 'Gradiente Aritmético (G)', placeholder: 'Ej. 250', type: 'number', step: 'any', hint: 'Variación constante por periodo (valor positivo)' },
+          { id: 'sign', label: 'Dirección del Gradiente', type: 'select', options: [{ value: '1', label: 'Creciente (+G)' }, { value: '-1', label: 'Decreciente (-G)' }] },
+          { id: 'i', label: 'Tasa de Interés Periódica (%)', placeholder: 'Ej. 12', type: 'number', step: 'any', hint: 'Debe coincidir con el periodo de los flujos' },
+          { id: 'n', label: 'Número Total de Periodos (n)', placeholder: 'Ej. 5', type: 'number', step: '1', hint: 'Entero positivo ≥ 1' }
+        ],
+        example: { A: 1000, G: 250, sign: '1', i: 12, n: 5 }
+      },
+      case2: {
+        title: 'Caso 2: Hallar Valor Futuro (F)',
+        desc: 'Calcula el monto acumulado al final del periodo n (t = n) de una serie de depósitos o pagos con variación lineal ±G.',
+        fields: [
+          { id: 'A', label: 'Depósito / Flujo Base en t=1 (A)', placeholder: 'Ej. 1200', type: 'number', step: 'any', hint: 'Monto del primer periodo' },
+          { id: 'G', label: 'Gradiente Aritmético (G)', placeholder: 'Ej. 200', type: 'number', step: 'any', hint: 'Variación constante por periodo (valor positivo)' },
+          { id: 'sign', label: 'Dirección del Gradiente', type: 'select', options: [{ value: '1', label: 'Creciente (+G)' }, { value: '-1', label: 'Decreciente (-G)' }] },
+          { id: 'i', label: 'Tasa de Interés Periódica (%)', placeholder: 'Ej. 10', type: 'number', step: 'any', hint: 'En porcentaje (ej. 10 para 10%)' },
+          { id: 'n', label: 'Número Total de Periodos (n)', placeholder: 'Ej. 5', type: 'number', step: '1', hint: 'Entero positivo ≥ 1' }
+        ],
+        example: { A: 1200, G: 200, sign: '-1', i: 10, n: 5 }
+      },
+      case3: {
+        title: 'Caso 3: Hallar Pago Base (A) dado P o F',
+        desc: 'Despeja el primer pago o depósito (A) necesario para amortizar un Valor Presente (P) o alcanzar un Valor Futuro (F) con gradiente ±G.',
+        fields: [
+          { id: 'knownType', label: 'Dato Financiero Conocido', type: 'select', options: [{ value: 'P', label: 'Valor Presente (P) - Préstamo / Deuda' }, { value: 'F', label: 'Valor Futuro (F) - Meta de Ahorro' }] },
+          { id: 'targetVal', label: 'Monto Conocido (P o F)', placeholder: 'Ej. 4000', type: 'number', step: 'any', hint: 'Valor total presente o futuro' },
+          { id: 'G', label: 'Gradiente Aritmético (G)', placeholder: 'Ej. 250', type: 'number', step: 'any', hint: 'Variación constante por periodo' },
+          { id: 'sign', label: 'Dirección del Gradiente', type: 'select', options: [{ value: '1', label: 'Creciente (+G)' }, { value: '-1', label: 'Decreciente (-G)' }] },
+          { id: 'i', label: 'Tasa de Interés Periódica (%)', placeholder: 'Ej. 12', type: 'number', step: 'any', hint: 'En porcentaje' },
+          { id: 'n', label: 'Número Total de Periodos (n)', placeholder: 'Ej. 5', type: 'number', step: '1', hint: 'Entero positivo ≥ 1' }
+        ],
+        example: { knownType: 'P', targetVal: 4000, G: 250, sign: '1', i: 12, n: 5 }
+      },
+      case4: {
+        title: 'Caso 4: Término Enésimo (xₙ) o Número de Periodos (n)',
+        desc: 'Calcula el valor exacto de un flujo en el periodo k, o determina cuántos periodos (n) dura una serie conociendo el primer y último pago.',
+        fields: [
+          { id: 'subMode', label: '¿Qué incógnita deseas despejar?', type: 'select', onChange: 'renderDynamicForm(true)', options: [
+            { value: 'find_xk', label: 'a) Hallar el pago en el periodo k (xₖ)' },
+            { value: 'find_n', label: 'b) Hallar el número de periodos (n)' }
+          ]}
+        ],
+        example: { subMode: 'find_n', A: 30000, xn: 10000, G: 2000, sign: '-1' }
+      },
+      case5: {
+        title: 'Caso 5: Conversor de Tasas de Interés',
+        desc: 'Convierte tasas nominales o efectivas a la tasa efectiva exacta del periodo de pago (mensual, trimestral, semestral, anual).',
+        fields: [
+          { id: 'rateVal', label: 'Valor de la Tasa Conocida (%)', placeholder: 'Ej. 0.5 o 8', type: 'number', step: 'any', hint: 'Ingresa el número en % (ej. 0.5 para 0,5%)' },
+          { id: 'rateType', label: 'Tipo de Tasa Conocida', type: 'select', options: [
+            { value: 'effective', label: 'Efectiva Periódica' },
+            { value: 'nominal_annual', label: 'Nominal Anual Capitalizable...' }
+          ]},
+          { id: 'freqFrom', label: 'Periodo / Capitalización de Origen', type: 'select', options: [
+            { value: '12', label: 'Mensual (12/año)' },
+            { value: '6', label: 'Bimestral (6/año)' },
+            { value: '4', label: 'Trimestral (4/año)' },
+            { value: '3', label: 'Cuatrimestral (3/año)' },
+            { value: '2', label: 'Semestral (2/año)' },
+            { value: '1', label: 'Anual (1/año)' }
+          ]},
+          { id: 'freqTo', label: 'Periodo Destino (Frecuencia de Pagos)', type: 'select', options: [
+            { value: '2', label: 'Semestral (2/año)' },
+            { value: '12', label: 'Mensual (12/año)' },
+            { value: '6', label: 'Bimestral (6/año)' },
+            { value: '4', label: 'Trimestral (4/año)' },
+            { value: '3', label: 'Cuatrimestral (3/año)' },
+            { value: '1', label: 'Anual (1/año)' }
+          ]}
+        ],
+        example: { rateVal: 0.5, rateType: 'effective', freqFrom: '12', freqTo: '2' }
+      },
+      case6: {
+        title: 'Caso 6: Amortización con Prepago / Gradiente Diferido',
+        desc: 'Resuelve préstamos pactados a N cuotas iguales donde se pagan k cuotas normales y desde k+1 se incrementa el pago en +G cada periodo hasta liquidar en el mes m.',
+        fields: [
+          { id: 'P', label: 'Monto Original del Préstamo (P)', placeholder: 'Ej. 250000', type: 'number', step: 'any', hint: 'Capital inicial prestado' },
+          { id: 'N', label: 'Plazo Original Pactado (N periodos)', placeholder: 'Ej. 48', type: 'number', step: '1', hint: 'Total de cuotas acordadas al inicio' },
+          { id: 'i', label: 'Tasa Efectiva Periódica (%)', placeholder: 'Ej. 1.25', type: 'number', step: 'any', hint: 'Si es nominal, conviértela primero en el Caso 5' },
+          { id: 'k', label: 'Último Periodo con Cuota Normal (k)', placeholder: 'Ej. 7', type: 'number', step: '1', hint: 'En k+1 inicia el primer incremento +G' },
+          { id: 'G', label: 'Incremento Adicional por Periodo (G)', placeholder: 'Ej. 12000', type: 'number', step: 'any', hint: 'En k+1 paga R+G; en k+2 paga R+2G...' },
+          { id: 'm', label: 'Periodo de Liquidación Final (m)', placeholder: 'Ej. 12', type: 'number', step: '1', hint: 'Momento en que se liquida el saldo restante' }
+        ],
+        example: { P: 250000, N: 48, i: 1.25, k: 7, G: 12000, m: 12 }
+      }
+    };
+
+    function getCase4DynamicFields(subMode) {
+      if (subMode === 'find_n') {
+        return [
+          { id: 'A', label: 'Primer Pago / Flujo Inicial (A)', placeholder: 'Ej. 30000', type: 'number', step: 'any' },
+          { id: 'xn', label: 'Último Pago / Flujo Final (xₙ)', placeholder: 'Ej. 10000', type: 'number', step: 'any' },
+          { id: 'G', label: 'Gradiente Aritmético (G)', placeholder: 'Ej. 2000', type: 'number', step: 'any', hint: 'Valor absoluto positivo' },
+          { id: 'sign', label: 'Dirección del Gradiente', type: 'select', options: [{ value: '-1', label: 'Decreciente (-G)' }, { value: '1', label: 'Creciente (+G)' }] }
+        ];
+      }
+      return [
+        { id: 'A', label: 'Primer Pago / Flujo Base (A)', placeholder: 'Ej. 1000', type: 'number', step: 'any' },
+        { id: 'G', label: 'Gradiente Aritmético (G)', placeholder: 'Ej. 250', type: 'number', step: 'any' },
+        { id: 'sign', label: 'Dirección del Gradiente', type: 'select', options: [{ value: '1', label: 'Creciente (+G)' }, { value: '-1', label: 'Decreciente (-G)' }] },
+        { id: 'k', label: 'Periodo Buscado (k)', placeholder: 'Ej. 7', type: 'number', step: '1', hint: 'Entero positivo ≥ 1' }
+      ];
+    }
+
+    function renderDynamicForm(preserveSubMode = false) {
+      const caseKey = document.getElementById('case-selector').value;
+      const cfg = CASE_CONFIGS[caseKey];
+      document.getElementById('case-description').textContent = cfg.desc;
+
+      let fieldsToRender = [...cfg.fields];
+      let currentSubMode = 'find_xk';
+
+      if (caseKey === 'case4') {
+        const existingSub = document.getElementById('field-subMode');
+        if (preserveSubMode && existingSub) {
+          currentSubMode = existingSub.value;
+        }
+        fieldsToRender = [...cfg.fields, ...getCase4DynamicFields(currentSubMode)];
+      }
+
+      const container = document.getElementById('dynamic-fields');
+      container.innerHTML = fieldsToRender.map((f) => {
+        if (f.type === 'select') {
+          const opts = f.options.map(o => `<option value="${o.value}" ${f.id === 'subMode' && o.value === currentSubMode ? 'selected' : ''}>${o.label}</option>`).join('');
+          return `
+            <div class="flex flex-col">
+              <label for="field-${f.id}" class="text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">${f.label}</label>
+              <select id="field-${f.id}" ${f.onChange ? `onchange="${f.onChange}"` : ''} class="min-h-[46px] px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-sm font-medium focus:outline-none focus:border-brand-500 transition">
+                ${opts}
+              </select>
+              <span id="error-${f.id}" class="text-[11px] font-semibold text-rose-600 dark:text-rose-400 mt-1 hidden"></span>
+            </div>
+          `;
+        }
+
+        // Si es campo de tasa y venimos de convertir una tasa en Caso 5, ofrecer botón rápido
+        const isRateField = (f.id === 'i' && lastConvertedRatePercent !== null);
+        return `
+          <div class="flex flex-col">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <label for="field-${f.id}" class="text-xs font-bold text-slate-700 dark:text-slate-300">${f.label}</label>
+              ${isRateField ? `<button type="button" onclick="applySavedRate()" class="text-[11px] font-bold text-accent-600 dark:text-accent-400 hover:underline">Pegar ${fmtNum(lastConvertedRatePercent, 4)}%</button>` : ''}
+            </div>
+            <input
+              id="field-${f.id}"
+              type="${f.type}"
+              step="${f.step || 'any'}"
+              placeholder="${f.placeholder || ''}"
+              oninput="clearFieldError('${f.id}')"
+              class="min-h-[46px] px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-sm font-medium tabular-nums focus:outline-none focus:border-brand-500 transition"
+            />
+            ${f.hint ? `<span class="text-[11px] text-slate-400 dark:text-slate-500 mt-1">${f.hint}</span>` : ''}
+            <span id="error-${f.id}" class="text-[11px] font-semibold text-rose-600 dark:text-rose-400 mt-1 hidden"></span>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('results-container').classList.add('hidden');
+    }
+
+    function applySavedRate() {
+      const rateInput = document.getElementById('field-i');
+      if (rateInput && lastConvertedRatePercent !== null) {
+        rateInput.value = Number(lastConvertedRatePercent.toFixed(6));
+        clearFieldError('i');
+        showToast('Tasa equivalente aplicada', 'success');
+      }
+    }
+
+    function loadExampleData() {
+      const caseKey = document.getElementById('case-selector').value;
+      const ex = CASE_CONFIGS[caseKey].example;
+      if (caseKey === 'case4' && ex.subMode) {
+        document.getElementById('field-subMode').value = ex.subMode;
+        renderDynamicForm(true);
+      }
+      Object.entries(ex).forEach(([k, v]) => {
+        const el = document.getElementById(`field-${k}`);
+        if (el) {
+          el.value = v;
+          clearFieldError(k);
+        }
+      });
+      showToast('Datos de ejemplo cargados', 'info');
+    }
+
+    function clearForm() {
+      document.querySelectorAll('#dynamic-fields input').forEach((inp) => {
+        inp.value = '';
+        clearFieldError(inp.id.replace('field-', ''));
+      });
+      document.getElementById('results-container').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 5. VALIDACIÓN ESTRICTA DE DATOS
+    // =========================================================================
+    function setFieldError(id, msg) {
+      const input = document.getElementById(`field-${id}`);
+      const err = document.getElementById(`error-${id}`);
+      if (input) {
+        input.classList.add('border-rose-500', 'dark:border-rose-500');
+        input.classList.remove('border-slate-300', 'dark:border-slate-700');
+      }
+      if (err) {
+        err.textContent = msg;
+        err.classList.remove('hidden');
+      }
+    }
+
+    function clearFieldError(id) {
+      const input = document.getElementById(`field-${id}`);
+      const err = document.getElementById(`error-${id}`);
+      if (input) {
+        input.classList.remove('border-rose-500', 'dark:border-rose-500');
+        input.classList.add('border-slate-300', 'dark:border-slate-700');
+      }
+      if (err) {
+        err.textContent = '';
+        err.classList.add('hidden');
+      }
+    }
+
+    function getValidatedNumber(id, rules = {}) {
+      const el = document.getElementById(`field-${id}`);
+      if (!el) return null;
+      const raw = el.value.trim();
+      if (raw === '') {
+        setFieldError(id, 'Este campo es obligatorio.');
+        return NaN;
+      }
+      const num = Number(raw);
+      if (!isFinite(num)) {
+        setFieldError(id, 'Ingresa un valor numérico válido.');
+        return NaN;
+      }
+      if (rules.positive && num <= 0) {
+        setFieldError(id, 'El valor debe ser mayor que cero (> 0).');
+        return NaN;
+      }
+      if (rules.nonNegative && num < 0) {
+        setFieldError(id, 'El valor no puede ser negativo (≥ 0).');
+        return NaN;
+      }
+      if (rules.integer && !Number.isInteger(num)) {
+        setFieldError(id, 'Debe ser un número entero exacto.');
+        return NaN;
+      }
+      if (rules.min !== undefined && num < rules.min) {
+        setFieldError(id, `El valor mínimo permitido es ${rules.min}.`);
+        return NaN;
+      }
+      if (rules.max !== undefined && num > rules.max) {
+        setFieldError(id, `El valor máximo permitido es ${rules.max}.`);
+        return NaN;
+      }
+      return num;
+    }
+
+    // =========================================================================
+    // 6. MOTOR DE CÁLCULO FINANCIERO (6 CASOS)
+    // =========================================================================
+    function calcGradientAnnuity(G, i, n) {
+      // A' = G * [ 1/i - n / ((1+i)^n - 1) ]
+      if (G === 0 || n === 1) return 0;
+      const factor = (1 / i) - (n / (Math.pow(1 + i, n) - 1));
+      return G * factor;
+    }
+
+    function calcPresentFactor(i, n) {
+      // (P/A, i, n) = [1 - (1+i)^-n] / i
+      return (1 - Math.pow(1 + i, -n)) / i;
+    }
+
+    function calcFutureFactor(i, n) {
+      // (F/A, i, n) = [(1+i)^n - 1] / i
+      return (Math.pow(1 + i, n) - 1) / i;
+    }
+
+    function checkDecreasingWarning(A, G, sign, n) {
+      if (sign !== -1 || G <= 0) return '';
+      const xn = A - (n - 1) * G;
+      if (xn < 0) {
+        const zeroPeriod = Math.floor(A / G) + 1;
+        return `
+          <div class="p-4 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 text-amber-900 dark:text-amber-200 text-xs sm:text-sm flex items-start gap-3">
+            <svg class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+            <div>
+              <strong>Advertencia de flujo negativo:</strong> Con una base de ${fmtMoney(A)} y un decremento de ${fmtMoney(G)} por periodo, el flujo llega a cero o se vuelve negativo a partir del <strong>periodo ${zeroPeriod}</strong> (el flujo final en t=${n} es ${fmtMoney(xn)}). Verifica si el número de periodos es correcto.
+            </div>
+          </div>
+        `;
+      }
+      return '';
+    }
+
+    function buildCashFlowTableHTML(A, G, sign, n, i = null) {
+      const maxRows = Math.min(n, 120); // Protección de rendimiento UI
+      let rows = '';
+      for (let t = 1; t <= maxRows; t++) {
+        const flow = A + sign * (t - 1) * G;
+        const gradPart = sign * (t - 1) * G;
+        const pvPart = i !== null ? flow / Math.pow(1 + i, t) : null;
+        rows += `
+          <tr class="border-b border-slate-100 dark:border-slate-800 hover:bg-slate-50/80 dark:hover:bg-slate-800/40">
+            <td class="py-2.5 px-3 font-semibold text-slate-700 dark:text-slate-300 tabular-nums">t = ${t}</td>
+            <td class="py-2.5 px-3 text-slate-600 dark:text-slate-400 tabular-nums">${fmtMoney(A)}</td>
+            <td class="py-2.5 px-3 ${gradPart >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'} tabular-nums">
+              ${gradPart >= 0 ? '+' : ''}${fmtMoney(gradPart)}
+            </td>
+            <td class="py-2.5 px-3 font-bold text-slate-900 dark:text-white tabular-nums">${fmtMoney(flow)}</td>
+            ${pvPart !== null ? `<td class="py-2.5 px-3 text-slate-500 dark:text-slate-400 tabular-nums">${fmtMoney(pvPart)}</td>` : ''}
+          </tr>
+        `;
+      }
+
+      return `
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h4 class="text-sm font-bold text-slate-900 dark:text-white">Tabla de Flujos de Caja (Periodo por Periodo)</h4>
+            <span class="text-[11px] font-medium text-slate-500">${n > 120 ? 'Mostrando primeros 120 periodos' : `${n} periodos`}</span>
+          </div>
+          <div class="table-scroll overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold uppercase tracking-wider text-[10px]">
+                  <th class="py-2.5 px-3">Periodo</th>
+                  <th class="py-2.5 px-3">Base (A)</th>
+                  <th class="py-2.5 px-3">Gradiente</th>
+                  <th class="py-2.5 px-3">Flujo Total (xₜ)</th>
+                  ${i !== null ? '<th class="py-2.5 px-3">Valor Hoy (t=0)</th>' : ''}
+                </tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleCalculate(e) {
+      e.preventDefault();
+      const caseKey = document.getElementById('case-selector').value;
+      const resultsEl = document.getElementById('results-container');
+
+      let html = '';
+      let historyRecord = null;
+
+      // -----------------------------------------------------------------------
+      // CASO 1: VALOR PRESENTE (P)
+      // -----------------------------------------------------------------------
+      if (caseKey === 'case1') {
+        const A = getValidatedNumber('A', { nonNegative: true });
+        const G = getValidatedNumber('G', { nonNegative: true });
+        const sign = Number(document.getElementById('field-sign').value);
+        const iPct = getValidatedNumber('i', { positive: true });
+        const n = getValidatedNumber('n', { integer: true, min: 1 });
+        if ([A, G, iPct, n].some(isNaN)) return;
+
+        const i = iPct / 100;
+        const A_prime = calcGradientAnnuity(G, i, n);
+        const A_total = A + sign * A_prime;
+        const factorPA = calcPresentFactor(i, n);
+        const P = A_total * factorPA;
+        const xn = A + sign * (n - 1) * G;
+        const signChar = sign === 1 ? '+' : '-';
+
+        html = `
+          ${checkDecreasingWarning(A, G, sign, n)}
+          <div class="bg-gradient-to-br from-brand-900 to-brand-700 text-white rounded-2xl p-5 sm:p-6 shadow-md">
+            <div class="text-xs font-bold uppercase tracking-wider text-blue-200">Resultado Principal &bull; Valor Presente (P)</div>
+            <div class="text-3xl sm:text-4xl font-extrabold mt-1 tabular-nums">${fmtMoney(P)}</div>
+            <div class="mt-3 pt-3 border-t border-white/15 grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
+              <div>
+                <span class="text-blue-200 block">Anualidad Gradiente (A')</span>
+                <span class="font-bold text-sm tabular-nums">${fmtMoney(A_prime)}</span>
+              </div>
+              <div>
+                <span class="text-blue-200 block">Anualidad Total (Aₜ)</span>
+                <span class="font-bold text-sm tabular-nums">${fmtMoney(A_total)}</span>
+              </div>
+              <div>
+                <span class="text-blue-200 block">Último Flujo (xₙ)</span>
+                <span class="font-bold text-sm tabular-nums">${fmtMoney(xn)}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm space-y-3">
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white">Desglose Paso a Paso</h3>
+            <div class="space-y-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+                <strong>Paso 1: Convertir el gradiente (G = ${fmtMoney(G)}) a serie uniforme equivalente (A'):</strong><br/>
+                <span class="font-mono text-xs">A' = ${G} &middot; [ 1/${fmtNum(i, 4)} - ${n}/((1+${fmtNum(i, 4)})^${n} - 1) ] = <strong>${fmtMoney(A_prime)}</strong></span>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+                <strong>Paso 2: Superponer la serie base (A = ${fmtMoney(A)}) y el gradiente:</strong><br/>
+                <span class="font-mono text-xs">Aₜ = ${fmtMoney(A)} ${signChar} ${fmtMoney(A_prime)} = <strong>${fmtMoney(A_total)}</strong></span>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+                <strong>Paso 3: Traer la anualidad equivalente a Valor Presente (t = 0):</strong><br/>
+                <span class="font-mono text-xs">P = ${fmtMoney(A_total)} &middot; [ (1 - (1+${fmtNum(i, 4)})^-${n}) / ${fmtNum(i, 4)} ] = ${fmtMoney(A_total)} &middot; (${fmtNum(factorPA, 5)}) = <strong>${fmtMoney(P)}</strong></span>
+              </div>
+            </div>
+          </div>
+          ${buildCashFlowTableHTML(A, G, sign, n, i)}
+        `;
+
+        historyRecord = {
+          caseKey,
+          title: 'Valor Presente (P)',
+          summary: `A=${fmtMoney(A)}, G=${signChar}${fmtMoney(G)}, i=${iPct}%, n=${n}`,
+          mainResult: `P = ${fmtMoney(P)}`,
+          inputs: { A, G, sign: String(sign), i: iPct, n }
+        };
+      }
+
+      // -----------------------------------------------------------------------
+      // CASO 2: VALOR FUTURO (F)
+      // -----------------------------------------------------------------------
+      else if (caseKey === 'case2') {
+        const A = getValidatedNumber('A', { nonNegative: true });
+        const G = getValidatedNumber('G', { nonNegative: true });
+        const sign = Number(document.getElementById('field-sign').value);
+        const iPct = getValidatedNumber('i', { positive: true });
+        const n = getValidatedNumber('n', { integer: true, min: 1 });
+        if ([A, G, iPct, n].some(isNaN)) return;
+
+        const i = iPct / 100;
+        const A_prime = calcGradientAnnuity(G, i, n);
+        const A_total = A + sign * A_prime;
+        const factorFA = calcFutureFactor(i, n);
+        const F = A_total * factorFA;
+        const xn = A + sign * (n - 1) * G;
+        const signChar = sign === 1 ? '+' : '-';
+
+        html = `
+          ${checkDecreasingWarning(A, G, sign, n)}
+          <div class="bg-gradient-to-br from-brand-900 to-accent-700 text-white rounded-2xl p-5 sm:p-6 shadow-md">
+            <div class="text-xs font-bold uppercase tracking-wider text-emerald-200">Resultado Principal &bull; Valor Futuro (F en t=${n})</div>
+            <div class="text-3xl sm:text-4xl font-extrabold mt-1 tabular-nums">${fmtMoney(F)}</div>
+            <div class="mt-3 pt-3 border-t border-white/15 grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
+              <div>
+                <span class="text-emerald-100 block">Anualidad Gradiente (A')</span>
+                <span class="font-bold text-sm tabular-nums">${fmtMoney(A_prime)}</span>
+              </div>
+              <div>
+                <span class="text-emerald-100 block">Anualidad Total (Aₜ)</span>
+                <span class="font-bold text-sm tabular-nums">${fmtMoney(A_total)}</span>
+              </div>
+              <div>
+                <span class="text-emerald-100 block">Último Flujo (xₙ)</span>
+                <span class="font-bold text-sm tabular-nums">${fmtMoney(xn)}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm space-y-3">
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white">Desglose Paso a Paso</h3>
+            <div class="space-y-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+                <strong>Paso 1: Convertir el gradiente (G = ${fmtMoney(G)}) a serie uniforme equivalente (A'):</strong><br/>
+                <span class="font-mono text-xs">A' = ${G} &middot; [ 1/${fmtNum(i, 4)} - ${n}/((1+${fmtNum(i, 4)})^${n} - 1) ] = <strong>${fmtMoney(A_prime)}</strong></span>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+                <strong>Paso 2: Superponer serie base y gradiente:</strong><br/>
+                <span class="font-mono text-xs">Aₜ = ${fmtMoney(A)} ${signChar} ${fmtMoney(A_prime)} = <strong>${fmtMoney(A_total)}</strong></span>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+                <strong>Paso 3: Capitalizar la anualidad equivalente hasta t = ${n}:</strong><br/>
+                <span class="font-mono text-xs">F = ${fmtMoney(A_total)} &middot; [ ((1+${fmtNum(i, 4)})^${n} - 1) / ${fmtNum(i, 4)} ] = ${fmtMoney(A_total)} &middot; (${fmtNum(factorFA, 5)}) = <strong>${fmtMoney(F)}</strong></span>
+              </div>
+            </div>
+          </div>
+          ${buildCashFlowTableHTML(A, G, sign, n, i)}
+        `;
+
+        historyRecord = {
+          caseKey,
+          title: 'Valor Futuro (F)',
+          summary: `A=${fmtMoney(A)}, G=${signChar}${fmtMoney(G)}, i=${iPct}%, n=${n}`,
+          mainResult: `F = ${fmtMoney(F)}`,
+          inputs: { A, G, sign: String(sign), i: iPct, n }
+        };
+      }
+
+      // -----------------------------------------------------------------------
+      // CASO 3: HALLAR PAGO BASE (A) DADO P O F
+      // -----------------------------------------------------------------------
+      else if (caseKey === 'case3') {
+        const knownType = document.getElementById('field-knownType').value;
+        const targetVal = getValidatedNumber('targetVal', { positive: true });
+        const G = getValidatedNumber('G', { nonNegative: true });
+        const sign = Number(document.getElementById('field-sign').value);
+        const iPct = getValidatedNumber('i', { positive: true });
+        const n = getValidatedNumber('n', { integer: true, min: 1 });
+        if ([targetVal, G, iPct, n].some(isNaN)) return;
+
+        const i = iPct / 100;
+        const A_prime = calcGradientAnnuity(G, i, n);
+        const factor = knownType === 'P' ? calcPresentFactor(i, n) : calcFutureFactor(i, n);
+        const A_total = targetVal / factor;
+        // Como A_total = A + sign * A_prime => A = A_total - sign * A_prime
+        const A = A_total - sign * A_prime;
+        const xn = A + sign * (n - 1) * G;
+        const signChar = sign === 1 ? '+' : '-';
+        const invSignChar = sign === 1 ? '-' : '+';
+
+        html = `
+          ${checkDecreasingWarning(A, G, sign, n)}
+          <div class="bg-gradient-to-br from-brand-900 to-brand-700 text-white rounded-2xl p-5 sm:p-6 shadow-md">
+            <div class="text-xs font-bold uppercase tracking-wider text-blue-200">Resultado Principal &bull; Primer Pago / Serie Base (A)</div>
+            <div class="text-3xl sm:text-4xl font-extrabold mt-1 tabular-nums">${fmtMoney(A)}</div>
+            <div class="mt-3 pt-3 border-t border-white/15 grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
+              <div>
+                <span class="text-blue-200 block">Anualidad Total (Aₜ)</span>
+                <span class="font-bold text-sm tabular-nums">${fmtMoney(A_total)}</span>
+              </div>
+              <div>
+                <span class="text-blue-200 block">Anualidad Gradiente (A')</span>
+                <span class="font-bold text-sm tabular-nums">${fmtMoney(A_prime)}</span>
+              </div>
+              <div>
+                <span class="text-blue-200 block">Último Pago (xₙ)</span>
+                <span class="font-bold text-sm tabular-nums">${fmtMoney(xn)}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm space-y-3">
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white">Desglose Paso a Paso</h3>
+            <div class="space-y-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+                <strong>Paso 1: Hallar la anualidad uniforme total equivalente (Aₜ) a partir de ${knownType} = ${fmtMoney(targetVal)}:</strong><br/>
+                <span class="font-mono text-xs">Aₜ = ${fmtMoney(targetVal)} / ${fmtNum(factor, 5)} = <strong>${fmtMoney(A_total)}</strong></span>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+                <strong>Paso 2: Calcular la anualidad equivalente al gradiente (A'):</strong><br/>
+                <span class="font-mono text-xs">A' = ${G} &middot; [ 1/${fmtNum(i, 4)} - ${n}/((1+${fmtNum(i, 4)})^${n} - 1) ] = <strong>${fmtMoney(A_prime)}</strong></span>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+                <strong>Paso 3: Despejar la base inicial (A = Aₜ ${invSignChar} A'):</strong><br/>
+                <span class="font-mono text-xs">A = ${fmtMoney(A_total)} ${invSignChar} ${fmtMoney(A_prime)} = <strong>${fmtMoney(A)}</strong></span>
+              </div>
+            </div>
+          </div>
+          ${buildCashFlowTableHTML(A, G, sign, n, i)}
+        `;
+
+        historyRecord = {
+          caseKey,
+          title: `Hallar Base (A) dado ${knownType}`,
+          summary: `${knownType}=${fmtMoney(targetVal)}, G=${signChar}${fmtMoney(G)}, i=${iPct}%, n=${n}`,
+          mainResult: `A = ${fmtMoney(A)}`,
+          inputs: { knownType, targetVal, G, sign: String(sign), i: iPct, n }
+        };
+      }
+
+      // -----------------------------------------------------------------------
+      // CASO 4: TÉRMINO ENÉSIMO (x_k) O NÚMERO DE PERIODOS (n)
+      // -----------------------------------------------------------------------
+      else if (caseKey === 'case4') {
+        const subMode = document.getElementById('field-subMode').value;
+
+        if (subMode === 'find_xk') {
+          const A = getValidatedNumber('A', { nonNegative: true });
+          const G = getValidatedNumber('G', { nonNegative: true });
+          const sign = Number(document.getElementById('field-sign').value);
+          const k = getValidatedNumber('k', { integer: true, min: 1 });
+          if ([A, G, k].some(isNaN)) return;
+
+          const xk = A + sign * (k - 1) * G;
+          const signChar = sign === 1 ? '+' : '-';
+
+          html = `
+            ${checkDecreasingWarning(A, G, sign, k)}
+            <div class="bg-gradient-to-br from-brand-900 to-brand-700 text-white rounded-2xl p-5 sm:p-6 shadow-md">
+              <div class="text-xs font-bold uppercase tracking-wider text-blue-200">Flujo en el Periodo k = ${k} (xₖ)</div>
+              <div class="text-3xl sm:text-4xl font-extrabold mt-1 tabular-nums">${fmtMoney(xk)}</div>
+              <p class="mt-2 text-xs text-blue-100 font-mono">x_${k} = ${fmtMoney(A)} ${signChar} (${k} - 1) &middot; ${fmtMoney(G)} = ${fmtMoney(xk)}</p>
+            </div>
+            ${buildCashFlowTableHTML(A, G, sign, k, null)}
+          `;
+
+          historyRecord = {
+            caseKey,
+            title: `Flujo en Periodo k=${k}`,
+            summary: `A=${fmtMoney(A)}, G=${signChar}${fmtMoney(G)}, k=${k}`,
+            mainResult: `x_${k} = ${fmtMoney(xk)}`,
+            inputs: { subMode, A, G, sign: String(sign), k }
+          };
+        } else {
+          const A = getValidatedNumber('A', { nonNegative: true });
+          const xn = getValidatedNumber('xn', { nonNegative: true });
+          const G = getValidatedNumber('G', { positive: true });
+          const sign = Number(document.getElementById('field-sign').value);
+          if ([A, xn, G].some(isNaN)) return;
+
+          // Validar coherencia dirección vs valores
+          if (sign === 1 && xn < A) {
+            setFieldError('xn', 'En un gradiente creciente (+), el último pago (xₙ) debe ser ≥ al primero (A).');
+            return;
+          }
+          if (sign === -1 && xn > A) {
+            setFieldError('xn', 'En un gradiente decreciente (-), el último pago (xₙ) debe ser ≤ al primero (A).');
+            return;
+          }
+
+          const diff = Math.abs(xn - A);
+          const nExact = (diff / G) + 1;
+          const isIntegerN = Math.abs(nExact - Math.round(nExact)) < 1e-9;
+          const nClean = isIntegerN ? Math.round(nExact) : nExact;
+          const signChar = sign === 1 ? '+' : '-';
+
+          html = `
+            ${!isIntegerN ? `
+              <div class="p-4 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 text-amber-900 dark:text-amber-200 text-xs">
+                <strong>Nota matemática:</strong> La diferencia |xₙ - A| = ${fmtMoney(diff)} no es un múltiplo exacto de G = ${fmtMoney(G)}, por lo que n resulta decimal (${fmtNum(nExact, 4)}).
+              </div>
+            ` : ''}
+            <div class="bg-gradient-to-br from-brand-900 to-accent-700 text-white rounded-2xl p-5 sm:p-6 shadow-md">
+              <div class="text-xs font-bold uppercase tracking-wider text-emerald-200">Número Total de Periodos (n)</div>
+              <div class="text-3xl sm:text-4xl font-extrabold mt-1 tabular-nums">${isIntegerN ? `${nClean} periodos` : fmtNum(nClean, 4)}</div>
+              <p class="mt-2 text-xs text-emerald-100 font-mono">n = [ |${fmtMoney(xn)} - ${fmtMoney(A)}| / ${fmtMoney(G)} ] + 1 = ${nClean}</p>
+            </div>
+            ${isIntegerN ? buildCashFlowTableHTML(A, G, sign, nClean, null) : ''}
+          `;
+
+          historyRecord = {
+            caseKey,
+            title: 'Hallar Número de Periodos (n)',
+            summary: `A=${fmtMoney(A)}, xₙ=${fmtMoney(xn)}, G=${signChar}${fmtMoney(G)}`,
+            mainResult: `n = ${nClean} periodos`,
+            inputs: { subMode, A, xn, G, sign: String(sign) }
+          };
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // CASO 5: CONVERSOR DE TASAS DE INTERÉS
+      // -----------------------------------------------------------------------
+      else if (caseKey === 'case5') {
+        const rateVal = getValidatedNumber('rateVal', { positive: true });
+        const rateType = document.getElementById('field-rateType').value;
+        const freqFrom = Number(document.getElementById('field-freqFrom').value);
+        const freqTo = Number(document.getElementById('field-freqTo').value);
+        if (isNaN(rateVal)) return;
+
+        const freqNames = {
+          12: 'Mensual',
+          6: 'Bimestral',
+          4: 'Trimestral',
+          3: 'Cuatrimestral',
+          2: 'Semestral',
+          1: 'Anual'
+        };
+
+        // Paso 1: Obtener tasa efectiva del periodo de origen
+        const iFrom = rateType === 'nominal_annual'
+          ? (rateVal / 100) / freqFrom
+          : (rateVal / 100);
+
+        // Paso 2: Equivalencia de tasas efectivas: (1 + iFrom)^freqFrom = (1 + iTo)^freqTo
+        const iTo = Math.pow(1 + iFrom, freqFrom / freqTo) - 1;
+        const iToPct = iTo * 100;
+        lastConvertedRatePercent = iToPct;
+
+        html = `
+          <div class="bg-gradient-to-br from-brand-900 to-accent-700 text-white rounded-2xl p-5 sm:p-6 shadow-md">
+            <div class="text-xs font-bold uppercase tracking-wider text-emerald-200">Tasa Efectiva ${freqNames[freqTo]} Equivalente</div>
+            <div class="text-3xl sm:text-4xl font-extrabold mt-1 tabular-nums">${fmtNum(iToPct, 6)} %</div>
+            <p class="mt-1 text-xs text-emerald-100">En forma decimal para fórmulas: <strong>${fmtNum(iTo, 8)}</strong></p>
+
+            <div class="mt-4 pt-3 border-t border-white/15 flex flex-wrap gap-2">
+              <button type="button" onclick="useConvertedRateInCase('case1')" class="px-3.5 py-2 rounded-xl bg-white text-brand-900 font-bold text-xs shadow hover:bg-blue-50 transition">
+                Usar en Caso 1 (Hallar P)
+              </button>
+              <button type="button" onclick="useConvertedRateInCase('case2')" class="px-3.5 py-2 rounded-xl bg-white text-brand-900 font-bold text-xs shadow hover:bg-blue-50 transition">
+                Usar en Caso 2 (Hallar F)
+              </button>
+              <button type="button" onclick="useConvertedRateInCase('case6')" class="px-3.5 py-2 rounded-xl bg-white/15 text-white font-bold text-xs hover:bg-white/25 transition">
+                Usar en Caso 6 (Amortización)
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm space-y-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white">Procedimiento de Equivalencia</h3>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+              <strong>1. Tasa Efectiva ${freqNames[freqFrom]} de partida:</strong><br/>
+              <span class="font-mono text-xs">${rateType === 'nominal_annual' ? `i_origen = ${rateVal}% / ${freqFrom} = ${fmtNum(iFrom * 100, 6)}%` : `i_origen = ${fmtNum(iFrom * 100, 6)}% (ya era efectiva)`}</span>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+              <strong>2. Conversión a Tasa Efectiva ${freqNames[freqTo]}:</strong><br/>
+              <span class="font-mono text-xs">i_destino = (1 + ${fmtNum(iFrom, 6)})^(${freqFrom}/${freqTo}) - 1 = <strong>${fmtNum(iToPct, 6)}%</strong></span>
+            </div>
+          </div>
+        `;
+
+        historyRecord = {
+          caseKey,
+          title: 'Conversión de Tasa',
+          summary: `${rateVal}% (${rateType === 'nominal_annual' ? 'Nom. Anual' : 'Efec.'} ${freqNames[freqFrom]}) → ${freqNames[freqTo]}`,
+          mainResult: `${fmtNum(iToPct, 4)}% Efec. ${freqNames[freqTo]}`,
+          inputs: { rateVal, rateType, freqFrom: String(freqFrom), freqTo: String(freqTo) }
+        };
+      }
+
+      // -----------------------------------------------------------------------
+      // CASO 6: AMORTIZACIÓN CON PREPAGO / GRADIENTE DIFERIDO
+      // -----------------------------------------------------------------------
+      else if (caseKey === 'case6') {
+        const P = getValidatedNumber('P', { positive: true });
+        const N = getValidatedNumber('N', { integer: true, min: 2 });
+        const iPct = getValidatedNumber('i', { positive: true });
+        const k = getValidatedNumber('k', { integer: true, min: 1 });
+        const G = getValidatedNumber('G', { positive: true });
+        const m = getValidatedNumber('m', { integer: true, min: 2 });
+        if ([P, N, iPct, k, G, m].some(isNaN)) return;
+
+        if (k >= m) {
+          setFieldError('k', 'El último periodo normal (k) debe ser menor que el periodo de liquidación (m).');
+          return;
+        }
+        if (m > N) {
+          setFieldError('m', 'El periodo de liquidación (m) no puede superar el plazo original (N).');
+          return;
+        }
+
+        const i = iPct / 100;
+        // Cuota uniforme original R
+        const R = P / calcPresentFactor(i, N);
+
+        let balance = P;
+        let tableRows = '';
+        let paidOffPeriod = null;
+        let overpaymentAtPaidOff = 0;
+
+        for (let t = 1; t < m; t++) {
+          const interest = balance * i;
+          const extraStep = t > k ? (t - k) : 0;
+          const scheduledPayment = R + extraStep * G;
+          const principalPaid = scheduledPayment - interest;
+          const newBalance = balance - principalPaid;
+
+          if (paidOffPeriod === null && newBalance <= 0) {
+            paidOffPeriod = t;
+            overpaymentAtPaidOff = Math.abs(newBalance);
+          }
+
+          tableRows += `
+            <tr class="border-b border-slate-100 dark:border-slate-800 ${t > k ? 'bg-emerald-50/40 dark:bg-emerald-950/20' : ''}">
+              <td class="py-2.5 px-3 font-semibold tabular-nums">Mes ${t}</td>
+              <td class="py-2.5 px-3 tabular-nums">${fmtMoney(balance)}</td>
+              <td class="py-2.5 px-3 text-slate-500 tabular-nums">${fmtMoney(interest)}</td>
+              <td class="py-2.5 px-3 font-bold text-slate-900 dark:text-white tabular-nums">
+                ${fmtMoney(scheduledPayment)}
+                ${extraStep > 0 ? `<span class="block text-[10px] font-normal text-emerald-600 dark:text-emerald-400">R + ${extraStep}G</span>` : ''}
+              </td>
+              <td class="py-2.5 px-3 text-brand-600 dark:text-brand-400 tabular-nums">${fmtMoney(principalPaid)}</td>
+              <td class="py-2.5 px-3 font-bold ${newBalance < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-900 dark:text-white'} tabular-nums">${fmtMoney(newBalance)}</td>
+            </tr>
+          `;
+          balance = newBalance;
+        }
+
+        // En el momento m (antes de efectuar el pago normal m)
+        const interestAtM = balance * i;
+        const liquidationAmount = balance + interestAtM;
+
+        let verdictBanner = '';
+        let mainSummaryValue = '';
+
+        if (liquidationAmount <= 0) {
+          // Ya pagó demasiado antes del mes m
+          const creditAtM = Math.abs(liquidationAmount);
+          mainSummaryValue = `Sobrepago (${fmtMoney(creditAtM)} a favor)`;
+          verdictBanner = `
+            <div class="bg-gradient-to-br from-amber-600 to-rose-700 text-white rounded-2xl p-5 sm:p-6 shadow-md">
+              <div class="text-xs font-bold uppercase tracking-wider text-amber-100">Veredicto en el Periodo m = ${m}</div>
+              <div class="text-2xl sm:text-3xl font-extrabold mt-1">¡La deuda ya fue liquidada antes del mes ${m}!</div>
+              <p class="mt-2 text-xs sm:text-sm text-amber-50 leading-relaxed">
+                Con los abonos acelerados, el préstamo quedó totalmente saldado en el <strong>periodo ${paidOffPeriod}</strong> (donde ya hubo un excedente de ${fmtMoney(overpaymentAtPaidOff)}). Al llegar al periodo ${m}, la empresa tiene un <strong>saldo a favor de ${fmtMoney(creditAtM)}</strong>, por lo que no debe realizar ningún pago adicional.
+              </p>
+            </div>
+          `;
+        } else {
+          mainSummaryValue = fmtMoney(liquidationAmount);
+          verdictBanner = `
+            <div class="bg-gradient-to-br from-brand-900 to-accent-700 text-white rounded-2xl p-5 sm:p-6 shadow-md">
+              <div class="text-xs font-bold uppercase tracking-wider text-emerald-200">Pago Único de Liquidación en el Periodo m = ${m}</div>
+              <div class="text-3xl sm:text-4xl font-extrabold mt-1 tabular-nums">${fmtMoney(liquidationAmount)}</div>
+              <div class="mt-3 pt-3 border-t border-white/15 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                <div>
+                  <span class="text-emerald-100 block">Cuota Normal Original (R)</span>
+                  <span class="font-bold text-sm tabular-nums">${fmtMoney(R)}</span>
+                </div>
+                <div>
+                  <span class="text-emerald-100 block">Saldo Capital tras Mes ${m - 1}</span>
+                  <span class="font-bold text-sm tabular-nums">${fmtMoney(balance)}</span>
+                </div>
+                <div>
+                  <span class="text-emerald-100 block">Interés del Periodo ${m}</span>
+                  <span class="font-bold text-sm tabular-nums">${fmtMoney(interestAtM)}</span>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        html = `
+          ${verdictBanner}
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm space-y-3">
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white">Tabla de Amortización Acelerada (t = 1 hasta t = ${m - 1})</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">
+              Cuota base original: <strong>R = ${fmtMoney(R)}</strong>. Desde el periodo <strong>${k + 1}</strong> hasta el <strong>${m - 1}</strong> se suma un gradiente de <strong>+${fmtMoney(G)}</strong> acumulativo por mes.
+            </p>
+            <div class="table-scroll overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold uppercase tracking-wider text-[10px]">
+                    <th class="py-2.5 px-3">Periodo</th>
+                    <th class="py-2.5 px-3">Saldo Inicial</th>
+                    <th class="py-2.5 px-3">Interés (${iPct}%)</th>
+                    <th class="py-2.5 px-3">Pago Realizado</th>
+                    <th class="py-2.5 px-3">Amortización</th>
+                    <th class="py-2.5 px-3">Saldo Final</th>
+                  </tr>
+                </thead>
+                <tbody>${tableRows}</tbody>
+              </table>
+            </div>
+          </div>
+        `;
+
+        historyRecord = {
+          caseKey,
+          title: 'Amortización con Prepago',
+          summary: `P=${fmtMoney(P)}, N=${N}, i=${iPct}%, k=${k}, G=${fmtMoney(G)}, m=${m}`,
+          mainResult: `Mes ${m}: ${mainSummaryValue}`,
+          inputs: { P, N, i: iPct, k, G, m }
+        };
+      }
+
+      // Mostrar resultados y guardar en historial
+      resultsEl.innerHTML = html;
+      resultsEl.classList.remove('hidden');
+      resultsEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+      if (historyRecord) {
+        saveToHistory(historyRecord);
+      }
+    }
+
+    function useConvertedRateInCase(targetCase) {
+      document.getElementById('case-selector').value = targetCase;
+      renderDynamicForm();
+      applySavedRate();
+    }
+
+    // =========================================================================
+    // 7. GESTIÓN DE HISTORIAL SIN BASE DE DATOS (localStorage)
+    // =========================================================================
+    function getHistory() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveToHistory(record) {
+      try {
+        const list = getHistory();
+        const item = {
+          id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+          timestamp: new Date().toLocaleString('es-BO', {
+            day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
+          }),
+          ...record
+        };
+        list.unshift(item);
+        // Mantener los últimos 50 cálculos para optimizar memoria del teléfono
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(0, 50)));
+        updateHistoryBadges();
+      } catch (e) {
+        console.warn('No se pudo guardar en localStorage:', e);
+      }
+    }
+
+    function updateHistoryBadges() {
+      const count = getHistory().length;
+      document.getElementById('badge-count-desktop').textContent = count;
+      document.getElementById('badge-count-mobile').textContent = count;
+    }
+
+    function renderHistory() {
+      const list = getHistory();
+      const container = document.getElementById('history-list');
+
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-12 px-4">
+            <div class="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 mx-auto flex items-center justify-center mb-3">
+              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </div>
+            <h3 class="text-sm font-bold text-slate-800 dark:text-slate-200">Aún no hay ejercicios guardados</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Resuelve tu primer ejercicio en la pestaña Calculadora y aparecerá aquí automáticamente.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = list.map((item) => `
+        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-brand-100 dark:bg-brand-900/60 text-brand-700 dark:text-brand-200">${item.title}</span>
+              <span class="text-[11px] text-slate-400">${item.timestamp}</span>
+            </div>
+            <div class="text-base font-extrabold text-slate-900 dark:text-white tabular-nums">${item.mainResult}</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 font-mono">${item.summary}</div>
+          </div>
+
+          <div class="flex items-center gap-2 self-end sm:self-center">
+            <button onclick="reloadHistoryItem('${item.id}')" class="px-3 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold transition">
+              Abrir y Recalcular
+            </button>
+            <button onclick="deleteHistoryItem('${item.id}')" class="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition" title="Eliminar">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function reloadHistoryItem(id) {
+      const item = getHistory().find(x => x.id === id);
+      if (!item) return;
+
+      switchTab('calculadora');
+      document.getElementById('case-selector').value = item.caseKey;
+      renderDynamicForm();
+
+      if (item.caseKey === 'case4' && item.inputs.subMode) {
+        document.getElementById('field-subMode').value = item.inputs.subMode;
+        renderDynamicForm(true);
+      }
+
+      Object.entries(item.inputs).forEach(([k, v]) => {
+        const el = document.getElementById(`field-${k}`);
+        if (el) el.value = v;
+      });
+
+      // Ejecutar cálculo sin duplicar en historial si ya existe
+      document.getElementById('calc-form').dispatchEvent(new Event('submit', { cancelable: true }));
+      showToast('Ejercicio cargado desde el historial', 'info');
+    }
+
+    function deleteHistoryItem(id) {
+      const updated = getHistory().filter(x => x.id !== id);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+      updateHistoryBadges();
+      renderHistory();
+      showToast('Registro eliminado', 'info');
+    }
+
+    function clearAllHistory() {
+      localStorage.removeItem(STORAGE_KEY);
+      updateHistoryBadges();
+      renderHistory();
+      showToast('Historial vaciado por completo', 'info');
+    }
+
+    // =========================================================================
+    // INICIALIZACIÓN AL CARGAR LA PÁGINA
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      renderDynamicForm();
+      updateHistoryBadges();
+    });
+  </script>
+</body>
+</html>
