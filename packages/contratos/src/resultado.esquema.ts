@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { EjercicioSchema } from "./ejercicio.esquema";
+import { EjercicioSchema } from "./ejercicio.esquema.js";
 
 export const MetricasResultadoSchema = z.object({
   monto: z.string().min(1),

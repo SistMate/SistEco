@@ -5,7 +5,7 @@ export {
   TasaSchema,
   TipoTasaSchema,
   IncognitaSchema,
-} from "./ejercicio.esquema";
+} from "./ejercicio.esquema.js";
 export type {
   Ejercicio,
   Frecuencia,
@@ -13,7 +13,7 @@ export type {
   Tasa,
   TipoTasa,
   Incognita,
-} from "./ejercicio.esquema";
+} from "./ejercicio.esquema.js";
 
 export {
   ResultadoSchema,
@@ -22,7 +22,7 @@ export {
   PasoResultadoSchema,
   PuntoGraficoSchema,
   MetricasResultadoSchema,
-} from "./resultado.esquema";
+} from "./resultado.esquema.js";
 export type {
   Resultado,
   ResultadoSistema,
@@ -30,7 +30,7 @@ export type {
   PasoResultado,
   PuntoGrafico,
   MetricasResultado,
-} from "./resultado.esquema";
+} from "./resultado.esquema.js";
 
-export { ErrorResponseSchema, ErrorCodigoSchema, DetalleErrorSchema } from "./errores.esquema";
-export type { ErrorResponse, ErrorCodigo, DetalleError } from "./errores.esquema";
+export { ErrorResponseSchema, ErrorCodigoSchema, DetalleErrorSchema } from "./errores.esquema.js";
+export type { ErrorResponse, ErrorCodigo, DetalleError } from "./errores.esquema.js";
