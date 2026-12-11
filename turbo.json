@@ -6,5 +6,6 @@
       "outputs": ["dist/**", ".next/**", "!.next/cache/**"]
     },
     "dev": { "cache": false, "persistent": true }
+    
   }
 }

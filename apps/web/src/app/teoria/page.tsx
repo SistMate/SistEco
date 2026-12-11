@@ -5,7 +5,7 @@ export default function TeoriaPage() {
     <main className={styles.pagina}>
       <article className={styles.panel}>
         <header className={styles.encabezado}>
-          <a href="/resolver" aria-label="Volver">←</a>
+          <a href="/" aria-label="Volver al inicio">←</a>
           <div><h1>Teoría</h1><p>Unidad 5 · Amortización de deudas</p></div>
         </header>
 
