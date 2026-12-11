@@ -11,10 +11,10 @@ export async function generarEjerciciosPractica() {
   const salidaIA = await proveedorGemini.generarPractica();
   const validacion = RespuestaPracticaSchema.safeParse(salidaIA);
   if (!validacion.success) {
-    console.error("Gemini devolvió ejercicios de práctica con formato inválido.", validacion.error.issues);
+    console.error("AmortiCore devolvió ejercicios de práctica con formato inválido.", validacion.error.issues);
     throw new ErrorProveedorIA(
       "PRACTICA_FALLIDA",
-      "Gemini no pudo generar tres ejercicios válidos. Inténtalo otra vez.",
+      "AmortiCore no pudo generar tres ejercicios válidos. Inténtalo otra vez.",
       502,
     );
   }
@@ -28,7 +28,7 @@ export async function generarEjerciciosPractica() {
         console.error("El motor rechazó un ejercicio generado para práctica.", error);
         throw new ErrorProveedorIA(
           "PRACTICA_FALLIDA",
-          "Gemini generó un ejercicio que el motor no puede resolver. Inténtalo otra vez.",
+          "AmortiCore generó un ejercicio que el motor no puede resolver. Inténtalo otra vez.",
           502,
         );
       }
