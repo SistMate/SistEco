@@ -33,7 +33,7 @@ export default function HomePage() {
   }
 
   function seleccionarFoto() {
-    camaraRef.current?.click();
+    router.push("/nuevo");
   }
 
   async function procesarFoto(archivo: File | undefined) {
@@ -151,7 +151,7 @@ export default function HomePage() {
         </section>
 
         <section className={styles.accionesEntrada}>
-          <button type="button" onClick={() => { sessionStorage.setItem("modo-captura", "texto"); router.push("/resolver"); }}>
+          <button type="button" onClick={() => router.push("/nuevo?modo=texto")}>
             <span>≡</span><b>Escribir texto</b><small>Pega el enunciado</small>
           </button>
           <button type="button" onClick={() => router.push("/resolver") }>
