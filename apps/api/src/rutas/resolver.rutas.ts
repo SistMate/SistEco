@@ -4,7 +4,7 @@ import {
   ResultadoSchema,
 } from "@amortizacion/contratos";
 import { resolverEjercicio } from "@amortizacion/motor-amortizacion";
-import { validarEjercicio } from "../intermedios/validarDatos.js";
+import { validarEjercicio } from "../intermedios/validarDatos";
 export const resolverRutas = new Hono();
 
 resolverRutas.post("/resolver", async (contexto) => {

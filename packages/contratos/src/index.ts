@@ -16,6 +16,17 @@ export type {
 } from "./ejercicio.esquema.js";
 
 export {
+  EntradaInterpretacionSchema,
+  RespuestaInterpretacionSchema,
+} from "./interpretacion.esquema.js";
+export type {
+  EntradaInterpretacion,
+  RespuestaInterpretacion,
+} from "./interpretacion.esquema.js";
+export { EjercicioPracticaSchema, RespuestaPracticaSchema } from "./practica.esquema.js";
+export type { EjercicioPractica, RespuestaPractica } from "./practica.esquema.js";
+
+export {
   ResultadoSchema,
   ResultadoSistemaSchema,
   FilaAmortizacionSchema,
