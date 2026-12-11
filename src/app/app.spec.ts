@@ -11,6 +11,16 @@ describe('App', () => {
     }).compileComponents();
   });
 
+  it('muestra la intro del logo al entrar y se puede saltar', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('app-intro app-logo-completo')).toBeTruthy();
+    el.querySelector<HTMLButtonElement>('app-intro .saltar')!.click();
+    await fixture.whenStable();
+    expect(el.querySelector('app-intro')).toBeNull();
+  });
+
   it('muestra la portada sin menú y con la marca de agua', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();

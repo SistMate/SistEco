@@ -28,7 +28,7 @@ export class Calculadora {
   protected calcular(): void {
     this.fase.set('calculando');
     this.sonido.calcular();
-    const reducido = this.ventana?.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reducido = this.ventana?.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     this.temporizador = setTimeout(
       () => {
         this.fase.set('resultado');

@@ -85,7 +85,7 @@ export class Resultado {
     const destroyRef = inject(DestroyRef);
 
     afterNextRender(() => {
-      if (!ventana || ventana.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if (!ventana?.matchMedia || ventana.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         this.progreso.set(1);
         return;
       }

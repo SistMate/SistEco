@@ -5,7 +5,7 @@
     <app-navbar class="cabecera" animate.enter="bajar" animate.leave="subir" />
   }
 
-  <main class="escenario" [class.hacia-atras]="nav.direccion() < 0">
+  <main class="escenario" [class.hacia-atras]="nav.direccion() < 0" [inert]="intro()">
     @switch (nav.actual()) {
       @case ('portada') {
         <app-hero class="escena" animate.enter="entrar" animate.leave="salir" />
@@ -27,6 +27,10 @@
       }
     }
   </main>
+
+  @if (intro()) {
+    <app-intro animate.leave="intro-sale" (terminar)="terminarIntro()" />
+  }
 
   <footer class="marca-agua">{{ marca.creditos }}</footer>
 </div>
