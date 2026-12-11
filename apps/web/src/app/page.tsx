@@ -14,6 +14,7 @@ export default function HomePage() {
   const router = useRouter();
   const camaraRef = useRef<HTMLInputElement>(null);
   const [mostrarPortada, setMostrarPortada] = useState(true);
+  const [errorFoto, setErrorFoto] = useState("");
 
   useEffect(() => {
     if (sessionStorage.getItem("portada-amorticalc") === "vista") {
@@ -35,16 +36,51 @@ export default function HomePage() {
     camaraRef.current?.click();
   }
 
-  function procesarFoto(archivo: File | undefined) {
+  async function procesarFoto(archivo: File | undefined) {
     if (!archivo) return;
-    if (!archivo.type.startsWith("image/")) return;
-    const lector = new FileReader();
-    lector.onload = () => {
-      sessionStorage.setItem("captura-ejercicio", String(lector.result));
+    setErrorFoto("");
+
+    try {
+      const bitmap = await createImageBitmap(archivo);
+      const escala = Math.min(1, 1800 / Math.max(bitmap.width, bitmap.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(bitmap.width * escala));
+      canvas.height = Math.max(1, Math.round(bitmap.height * escala));
+      const contexto = canvas.getContext("2d");
+      if (!contexto) {
+        bitmap.close();
+        throw new Error("No se pudo preparar la imagen.");
+      }
+
+      contexto.fillStyle = "#FFFFFF";
+      contexto.fillRect(0, 0, canvas.width, canvas.height);
+      contexto.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      bitmap.close();
+
+      const imagenComprimida = await new Promise<Blob | null>((resolver) => {
+        canvas.toBlob(resolver, "image/jpeg", 0.82);
+      });
+      if (!imagenComprimida || imagenComprimida.size > 2_000_000) {
+        throw new Error("La foto sigue siendo demasiado pesada después de comprimirla.");
+      }
+
+      const datosImagen = await new Promise<string>((resolver, rechazar) => {
+        const lector = new FileReader();
+        lector.onerror = () => rechazar(new Error("No se pudo leer la imagen."));
+        lector.onload = () => {
+          if (typeof lector.result === "string") resolver(lector.result);
+          else rechazar(new Error("El formato de la imagen no es válido."));
+        };
+        lector.readAsDataURL(imagenComprimida);
+      });
+
+      sessionStorage.setItem("captura-ejercicio", datosImagen);
       sessionStorage.setItem("modo-captura", "foto");
       router.push("/resolver");
-    };
-    lector.readAsDataURL(archivo);
+    } catch (error) {
+      console.error("No se pudo preparar la foto del ejercicio.", error);
+      setErrorFoto("No se pudo preparar la foto. Prueba con otra imagen más clara o pequeña.");
+    }
   }
 
   if (mostrarPortada) {
@@ -103,11 +139,12 @@ export default function HomePage() {
           <h1>Resuelve tu<br />ejercicio paso a paso</h1>
           <p>Elige cómo quieres ingresar el enunciado.</p>
           <button type="button" className={styles.escaneo} onClick={seleccionarFoto}>▣ &nbsp; Escanear foto del ejercicio</button>
+          {errorFoto && <p className={styles.errorFoto} role="alert">{errorFoto}</p>}
           <input
             ref={camaraRef}
             className={styles.archivo}
             type="file"
-            accept="image/*"
+            accept="image/jpeg,image/png,image/webp"
             capture="environment"
             onChange={(evento) => procesarFoto(evento.target.files?.[0])}
           />

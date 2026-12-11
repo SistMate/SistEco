@@ -366,6 +366,12 @@
   line-height: 1.55;
 }
 
+.hero > .errorFoto {
+  margin: 10px 0 0;
+  color: #A22635;
+  font-size: 11px;
+}
+
 .escaneo {
   display: flex;
   align-items: center;
