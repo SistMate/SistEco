@@ -4,7 +4,15 @@ Aplicación web local para resolver problemas de **series en gradiente aritméti
 
 La calculadora no solo da el resultado: muestra el **procedimiento paso a paso tal como lo resuelve el libro**, el **diagrama de flujo de caja** y la **tabla de pagos**.
 
-> Proyecto semestral: Sistemas Económicos, UMSS.
+
+> Proyecto semestral: Sistemas Económicos, Universidad Mayor de San Simón (UMSS).
+
+### Autores
+
+- Joseph Harold Humerez Soliz
+- Miguel Quiton Saavedra
+- Luis Jaime Chileno Amurrio
+- Dylan Fabricio Cossio Rocha
 
 ---
 
