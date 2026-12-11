@@ -14,19 +14,31 @@ Frontend	                Next.js, React, Tailwind CSS, shadcn/ui
 Formularios y datos	        react-hook-form, zod, @tanstack/react-query
 Fórmulas y gráficos	        KaTeX, Recharts
 Backend (API)	            Hono
-Inteligencia artificial	    Gemini (principal) y Groq (alternativa), intercambiables
+Inteligencia artificial	    Gemini para interpretar texto e imágenes; Groq como alternativa prevista
 Cálculo	                    decimal.js (precisión decimal, sin errores de coma flotante)
 Pruebas	                    vitest
 Monorepo	                pnpm + Turborepo
 Deploy	                    Vercel
 3. Cómo fluyen los datos
 La persona sube una foto, escribe el enunciado o llena el formulario.
-La web llama a la API (interpretar): la IA lee el enunciado y devuelve un Ejercicio validado con zod.
-La pantalla /revisar muestra los datos para que la persona los corrija.
+La web llama a la API (interpretar): Gemini lee el enunciado y devuelve un Ejercicio validado con zod, o pregunta por un dato ambiguo o faltante.
+La pantalla /resolver muestra los datos interpretados en campos editables para que la persona los corrija.
 La web llama a la API (resolver): el motor calcula y devuelve un Resultado con la tabla y los pasos.
 La pantalla /resultado lo muestra y permite exportarlo.
 
-La IA solo interpreta el enunciado. Todos los cálculos los hace el motor, no la IA.
+Gemini también puede generar tres ejercicios de práctica en /ejemplos. Sus datos se validan y el motor comprueba que se puedan resolver. Los cálculos y las soluciones siempre los produce el motor, no la IA.
+
+Para usar la interpretación local, copia `apps/web/.env.example` como
+`apps/web/.env.local` y configura `GEMINI_API_KEY`. La clave se usa únicamente
+en el servidor; no uses el prefijo `NEXT_PUBLIC_` ni la subas al repositorio.
+En Vercel, configura `GEMINI_API_KEY` como variable de entorno. `GEMINI_MODEL`
+es opcional y por defecto usa `gemini-2.5-flash`.
+
+La interpretación acepta texto e imágenes JPEG, PNG o WebP. La aplicación valida
+la respuesta con Zod y deja los campos editables para que la persona los revise
+antes de enviarlos al motor de amortización. Si hacen falta datos o hay una
+ambigüedad, Gemini puede solicitar una aclaración; la respuesta se incorpora al
+enunciado para volver a interpretarlo (hasta tres rondas).
 
 4. Estructura del repositorio
 amorticalc/
@@ -77,7 +89,8 @@ La tabla puede exportarse como archivo CSV compatible con Excel.
 
 La pantalla principal permite acceder al escaneo de una foto, escribir texto,
 abrir el formulario o cargar casos precargados. /ejemplos reúne ejercicios de
-PRICE, SAC, gracia y comparación Ambos. Los ejemplos escriben el ejercicio inicial
+PRICE, SAC, gracia y comparación Ambos, y permite generar tres casos nuevos con
+Gemini. Los ejemplos escriben el ejercicio inicial
 en sessionStorage y el formulario mantiene los datos entre pantallas. Volver al
 inicio o cambiar de sección limpia la navegación sin recargar datos obsoletos.
 
@@ -87,8 +100,9 @@ Se despliega un solo proyecto de Vercel, con Root Directory apps/web.
 
 La API de Hono se monta dentro de Next.js (ruta app/api/...), así que web y API comparten dominio. 
 Las rutas de la API quedan bajo /api (por ejemplo GET /api/v1/salud).
-Las claves van como variables de entorno en Vercel (GEMINI_API_KEY, GROQ_API_KEY). Nunca se suben al repo; en el repo solo va .env.example.
+Las claves van como variables de entorno en Vercel (GEMINI_API_KEY y, cuando se integre Groq, GROQ_API_KEY). Nunca se suben al repo; solo se versionan archivos `.env.example` sin claves.
 Revisar en la configuración del proyecto que esté activada la opción de incluir archivos fuera del Root Directory, porque la web usa packages/.
+Si configuras manualmente el Build Command, usa `cd ../.. && pnpm exec turbo build --filter=web`. Turbo construye los paquetes workspace requeridos y cachea `dist/` y `.next/` para restaurarlos en builds posteriores.
 7. Diseño visual
 
 Colores

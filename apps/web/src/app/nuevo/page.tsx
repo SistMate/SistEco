@@ -10,6 +10,9 @@ import { CajaTextoEjercicio } from "../../modulos/captura/CajaTextoEjercicio";
 import styles from "./nuevo.module.css";
 
 type Pestana = "foto" | "texto";
+type FuenteInterpretacion = { texto: string } | { imagen: string };
+
+const MAX_ACLARACIONES = 3;
 
 /**
  * Paso 1 de 3 · Ingresar.
@@ -24,14 +27,61 @@ function NuevoEjercicio() {
   const [texto, setTexto] = useState("");
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState("");
+  const [fuenteInterpretacion, setFuenteInterpretacion] = useState<FuenteInterpretacion | null>(null);
+  const [preguntaAclaracion, setPreguntaAclaracion] = useState("");
+  const [respuestaAclaracion, setRespuestaAclaracion] = useState("");
+  const [respuestasAclaracion, setRespuestasAclaracion] = useState<string[]>([]);
+  const [rondasAclaracion, setRondasAclaracion] = useState(0);
   const router = useRouter();
 
-  async function interpretar(entrada: { texto: string } | { imagen: string }) {
+  async function interpretar(entrada: FuenteInterpretacion) {
+    setFuenteInterpretacion(entrada);
+    setRespuestasAclaracion([]);
+    setRondasAclaracion(0);
+    await solicitarInterpretacion(entrada, [], 0);
+  }
+
+  async function responderAclaracion() {
+    if (!fuenteInterpretacion || !respuestaAclaracion.trim()) return;
+    await solicitarInterpretacion(
+      fuenteInterpretacion,
+      [...respuestasAclaracion, respuestaAclaracion.trim()],
+      rondasAclaracion,
+    );
+  }
+
+  async function solicitarInterpretacion(
+    fuente: FuenteInterpretacion,
+    respuestas: string[],
+    rondasActuales: number,
+  ) {
     setError("");
     setCargando(true);
     try {
+      const entrada = respuestas.length
+        ? { ...fuente, aclaracion: respuestas.join("\n") }
+        : fuente;
       const interpretacion = await interpretarEnApi(entrada);
-      guardarInterpretacion(interpretacion);
+      if (interpretacion.estado === "aclaracion") {
+        if (rondasActuales >= MAX_ACLARACIONES) {
+          setPreguntaAclaracion("");
+          setError("Aún faltan datos para completar el ejercicio. Puedes ingresarlos en el formulario manual.");
+          return;
+        }
+        setPreguntaAclaracion(interpretacion.pregunta);
+        setRespuestaAclaracion("");
+        setRespuestasAclaracion(respuestas);
+        setRondasAclaracion(rondasActuales + 1);
+        return;
+      }
+
+      guardarInterpretacion({
+        ejercicio: interpretacion.ejercicio,
+        confianza: "media",
+        enunciado: "texto" in fuente ? fuente.texto : null,
+      });
+      setPreguntaAclaracion("");
+      setFuenteInterpretacion(null);
       router.push("/revisar");
     } catch (excepcion) {
       if (excepcion instanceof ErrorApi && excepcion.codigo === "FOTO_ILEGIBLE") {
@@ -77,6 +127,25 @@ function NuevoEjercicio() {
       </div>
 
       {error && <p className={styles.error} role="alert">{error}</p>}
+
+      {preguntaAclaracion && (
+        <section className={styles.aclaracion} aria-labelledby="titulo-aclaracion">
+          <h2 id="titulo-aclaracion">Falta aclarar un dato</h2>
+          <p>{preguntaAclaracion}</p>
+          <label htmlFor="respuesta-aclaracion">Tu respuesta</label>
+          <input
+            id="respuesta-aclaracion"
+            value={respuestaAclaracion}
+            maxLength={1000}
+            onChange={(evento) => setRespuestaAclaracion(evento.target.value)}
+            placeholder="Escribe la aclaración"
+          />
+          <button type="button" disabled={!respuestaAclaracion.trim() || cargando} onClick={responderAclaracion}>
+            {cargando ? "Revisando..." : "Enviar aclaración"}
+          </button>
+          <small>Aclaración {rondasAclaracion} de {MAX_ACLARACIONES}</small>
+        </section>
+      )}
 
       {pestana === "foto" ? (
         <BotonCamara cargando={cargando} onFotoLista={(imagen) => interpretar({ imagen })} />

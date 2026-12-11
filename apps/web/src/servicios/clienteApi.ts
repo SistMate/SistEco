@@ -3,7 +3,7 @@ import {
   Ejercicio,
   EjercicioSchema,
   ErrorResponseSchema,
-  RespuestaInterpretacion,
+  RespuestaInterpretacion as RespuestaInterpretacionApi,
   RespuestaInterpretacionSchema,
   RespuestaPractica,
   RespuestaPracticaSchema,
@@ -11,7 +11,7 @@ import {
   ResultadoSchema,
 } from "@amortizacion/contratos";
 
-export async function interpretarEjercicio(entrada: unknown): Promise<RespuestaInterpretacion> {
+export async function interpretarEjercicio(entrada: unknown): Promise<RespuestaInterpretacionApi> {
   const entradaValidada = EntradaInterpretacionSchema.parse(entrada);
   const respuesta = await fetch("/api/v1/interpretar", {
     method: "POST",
@@ -79,22 +79,27 @@ export class ErrorApi extends Error {
   }
 }
 
-export type EntradaInterpretacion = { texto: string } | { imagen: string };
-
-export type RespuestaInterpretacion = {
-  ejercicio: Ejercicio;
-  confianza: "alta" | "media" | "baja";
-  enunciado: string | null;
+export type EntradaInterpretacion = {
+  texto: string;
+  aclaracion?: string;
+} | {
+  imagen: string;
+  aclaracion?: string;
 };
 
-/** La IA solo lee: devuelve un Ejercicio para que el estudiante lo confirme. */
-export async function interpretar(entrada: EntradaInterpretacion): Promise<RespuestaInterpretacion> {
+/** La interpretación puede quedar completa o solicitar una aclaración. */
+export async function interpretar(entrada: EntradaInterpretacion): Promise<RespuestaInterpretacionApi> {
+  const entradaValidada = EntradaInterpretacionSchema.safeParse(entrada);
+  if (!entradaValidada.success) {
+    throw new ErrorApi("ENTRADA_INVALIDA", "El texto o la imagen no tiene un formato válido.");
+  }
+
   let respuesta: Response;
   try {
     respuesta = await fetch("/api/v1/interpretar", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(entrada),
+      body: JSON.stringify(entradaValidada.data),
     });
   } catch {
     throw new ErrorApi("SIN_CONEXION", "No hay conexión. Revisa tu internet o usa el formulario.");
@@ -108,15 +113,9 @@ export async function interpretar(entrada: EntradaInterpretacion): Promise<Respu
     throw new ErrorApi("ERROR_INTERNO", `La solicitud falló con el estado HTTP ${respuesta.status}.`);
   }
 
-  const datos = cuerpo as { ejercicio?: unknown; confianza?: unknown; enunciado?: unknown } | null;
-  const ejercicio = EjercicioSchema.safeParse(datos?.ejercicio);
-  if (!ejercicio.success) {
-    throw new ErrorApi("EJERCICIO_INVALIDO", "La respuesta de la interpretación no es válida.");
+  const interpretacion = RespuestaInterpretacionSchema.safeParse(cuerpo);
+  if (!interpretacion.success) {
+    throw new ErrorApi("INTERPRETACION_FALLIDA", "La respuesta de la interpretación no es válida.");
   }
-  const confianza = datos?.confianza === "alta" || datos?.confianza === "baja" ? datos.confianza : "media";
-  return {
-    ejercicio: ejercicio.data,
-    confianza,
-    enunciado: typeof datos?.enunciado === "string" ? datos.enunciado : null,
-  };
+  return interpretacion.data;
 }
