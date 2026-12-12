@@ -470,6 +470,93 @@
           </div>
         </div>
 
+        <!-- ===== Grupo 16: CAUE y VAUE ===== -->
+        <div class="pt-3 px-1">
+          <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-brand-50 text-brand-700 dark:bg-brand-900/50 dark:text-brand-100">
+            Grupo 16 &bull; CAUE y VAUE
+          </span>
+        </div>
+
+        <!-- Tarjeta 6 (Grupo 16): CAUE: Costo Anual Uniforme Equivalente -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+          <button type="button" onclick="toggleAccordion(this)" class="w-full px-5 py-4 text-left flex items-center justify-between gap-3 font-bold text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-slate-800/50 transition">
+            <span class="flex items-center gap-2.5 text-sm sm:text-base">
+              <span class="w-7 h-7 rounded-lg bg-brand-100 dark:bg-brand-900/60 text-brand-700 dark:text-brand-200 flex items-center justify-center text-xs font-extrabold">6</span>
+              CAUE: Costo Anual Uniforme Equivalente
+            </span>
+            <svg class="w-5 h-5 text-slate-400 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+          <div class="accordion-content hidden px-5 pb-5 text-xs sm:text-sm text-slate-600 dark:text-slate-300 space-y-3 leading-relaxed border-t border-slate-100 dark:border-slate-800 pt-3">
+            <p>
+              El <strong>CAUE (Costo Anual Uniforme Equivalente)</strong> convierte todos los costos de una alternativa (inversión inicial, costos anuales de operación y valor residual) en <strong>un único costo anual que se repite igual cada año</strong>. Como todas las alternativas quedan expresadas &quot;por año&quot;, se pueden comparar aunque tengan <strong>vidas útiles distintas</strong>, sin buscar un horizonte común. Se calcula para <strong>un solo ciclo de vida</strong>.
+            </p>
+            <div class="space-y-2 font-mono text-xs">
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                <div class="font-sans font-bold text-brand-700 dark:text-brand-300 mb-1">Fórmula del CAUE:</div>
+                <div class="text-slate-900 dark:text-white">CAUE = Costo anual + P &middot; (A/P) - VR &middot; (A/F)</div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                <div class="font-sans font-bold text-brand-700 dark:text-brand-300 mb-1">Factores:</div>
+                <div class="text-slate-900 dark:text-white">A/P = i / (1 - (1 + i)^-n) &nbsp;&nbsp;|&nbsp;&nbsp; A/F = i / ((1 + i)^n - 1)</div>
+              </div>
+            </div>
+            <p>
+              <strong>Criterio de decisión:</strong> entre dos alternativas conviene la de <strong>menor CAUE</strong>.
+            </p>
+            <p class="text-slate-500 dark:text-slate-400">
+              Ejemplo: inversión de 30.000, costo anual de operación de 8.500, i = 5% anual y 8 años de vida útil. A/P = 0,154722, entonces CAUE = 8.500 + 30.000 &middot; 0,154722 = <strong>13.141,65 por año</strong>. Con dos vidas útiles (16 años, reinvirtiendo 30.000 en el año 8) el resultado es el mismo: por eso basta con analizar un ciclo.
+            </p>
+          </div>
+        </div>
+
+        <!-- Tarjeta 7 (Grupo 16): VAUE: Valor Anual Uniforme Equivalente -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+          <button type="button" onclick="toggleAccordion(this)" class="w-full px-5 py-4 text-left flex items-center justify-between gap-3 font-bold text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-slate-800/50 transition">
+            <span class="flex items-center gap-2.5 text-sm sm:text-base">
+              <span class="w-7 h-7 rounded-lg bg-brand-100 dark:bg-brand-900/60 text-brand-700 dark:text-brand-200 flex items-center justify-center text-xs font-extrabold">7</span>
+              VAUE: Valor Anual Uniforme Equivalente
+            </span>
+            <svg class="w-5 h-5 text-slate-400 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+          <div class="accordion-content hidden px-5 pb-5 text-xs sm:text-sm text-slate-600 dark:text-slate-300 space-y-3 leading-relaxed border-t border-slate-100 dark:border-slate-800 pt-3">
+            <p>
+              El <strong>VAUE (Valor Anual Uniforme Equivalente)</strong> convierte el flujo de caja completo de una alternativa (ingresos, costos, inversión y valor residual) en <strong>una serie anual uniforme</strong>, usando la <strong>TMA</strong> como tasa de corte. Igual que el CAUE, no necesita un horizonte común de planeamiento: por muchas veces que se repita la inversión, el VAUE sigue siendo el mismo.
+            </p>
+            <div class="space-y-2 font-mono text-xs">
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                <div class="font-sans font-bold text-brand-700 dark:text-brand-300 mb-1">Fórmula del VAUE:</div>
+                <div class="text-slate-900 dark:text-white">VAUE = (Ingreso - Costo operativo) - P &middot; (A/P) + VR &middot; (A/F)</div>
+              </div>
+            </div>
+            <p>
+              <strong>Criterio de decisión:</strong> conviene la alternativa con <strong>mayor VAUE</strong>. Si el VAUE es negativo, la alternativa no cumple con la TMA exigida.
+            </p>
+            <p class="text-slate-500 dark:text-slate-400">
+              Ejemplo: con TMA de 8% y 7 años, el equipo A (inversión 15.000, ganancia anual 4.000) da un VAUE de <strong>1.118,91</strong>; el equipo B (inversión 18.000, ganancia anual 5.000) da <strong>1.542,70</strong>. Conviene el equipo B.
+            </p>
+          </div>
+        </div>
+
+        <!-- Tarjeta 8 (Grupo 16): Tips Clave para CAUE y VAUE -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+          <button type="button" onclick="toggleAccordion(this)" class="w-full px-5 py-4 text-left flex items-center justify-between gap-3 font-bold text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-slate-800/50 transition">
+            <span class="flex items-center gap-2.5 text-sm sm:text-base">
+              <span class="w-7 h-7 rounded-lg bg-accent-100 dark:bg-accent-900/60 text-accent-700 dark:text-accent-200 flex items-center justify-center text-xs font-extrabold">8</span>
+              Tips Clave para CAUE y VAUE
+            </span>
+            <svg class="w-5 h-5 text-slate-400 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+          <div class="accordion-content hidden px-5 pb-5 text-xs sm:text-sm text-slate-600 dark:text-slate-300 space-y-3 leading-relaxed border-t border-slate-100 dark:border-slate-800 pt-3">
+            <ul class="list-disc list-inside space-y-2">
+              <li><strong>Usa CAUE o VAUE según el caso:</strong> si el problema solo tiene costos, usa CAUE (gana el menor). Si tiene ingresos y costos, usa VAUE (gana el mayor).</li>
+              <li><strong>Coherencia entre tasa y periodo:</strong> si los flujos son trimestrales, la tasa debe ser trimestral y la vida útil debe estar en trimestres. Si hace falta, convierte primero la tasa con el Conversor de Tasas.</li>
+              <li><strong>Sin horizonte común:</strong> a diferencia del VAN, aquí no hace falta calcular el mínimo común múltiplo de las vidas útiles.</li>
+              <li><strong>Misma conclusión:</strong> CAUE, VAUE, VAN y VFN deben llevar a elegir la misma alternativa, aunque el procedimiento sea distinto.</li>
+              <li><strong>Valor residual:</strong> el VR resta en el CAUE (reduce el costo) y suma en el VAUE (aumenta el beneficio). Si no hay, déjalo en 0.</li>
+            </ul>
+          </div>
+        </div>
+
       </div>
     </section>
 
@@ -643,6 +730,9 @@
   <!-- ======================================================================= -->
   <!-- LÓGICA DE APLICACIÓN, MOTOR FINANCIERO Y PWA                            -->
   <!-- ======================================================================= -->
+  <!-- Grupo 16: factores financieros base (formulas.js). caue.js y vaue.js se agregan aquí cuando se integren. -->
+  <script src="js/formulas.js"></script>
+
   <script>
     // =========================================================================
     // 1. CONFIGURACIÓN PWA DINÁMICA (Manifest + Service Worker Offline)
@@ -1813,9 +1903,34 @@
     }
 
     // =========================================================================
+    // 8. CASOS DEL GRUPO 16: CAUE Y VAUE
+    // Se registran solo si sus archivos (js/caue.js, js/vaue.js) ya están cargados,
+    // así el selector nunca muestra un caso que todavía no funciona.
+    // =========================================================================
+    const CASOS_G16 = [
+      { key: 'g16_caue', config: 'CONFIG_CAUE', label: 'Grupo 16 · CAUE (Costo Anual Uniforme Equivalente)' },
+      { key: 'g16_vaue', config: 'CONFIG_VAUE', label: 'Grupo 16 · VAUE (Valor Anual Uniforme Equivalente)' }
+    ];
+
+    function registrarCasosG16() {
+      if (!window.G16) return;
+      const selector = document.getElementById('case-selector');
+      CASOS_G16.forEach(({ key, config, label }) => {
+        const cfg = window.G16[config];
+        if (!cfg || CASE_CONFIGS[key]) return;
+        CASE_CONFIGS[key] = cfg;
+        const opt = document.createElement('option');
+        opt.value = key;
+        opt.textContent = label;
+        selector.appendChild(opt);
+      });
+    }
+
+    // =========================================================================
     // INICIALIZACIÓN AL CARGAR LA PÁGINA
     // =========================================================================
     window.addEventListener('DOMContentLoaded', () => {
+      registrarCasosG16();
       renderDynamicForm();
       updateHistoryBadges();
     });
