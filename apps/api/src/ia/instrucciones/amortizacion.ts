@@ -1,4 +1,8 @@
-export const instruccionesInterpretacion = `Interpreta el enunciado de un ejercicio de amortización de deudas. No resuelvas el ejercicio ni calcules cuotas, intereses o saldos: esos cálculos los hará otra parte de la aplicación.
+import { conocimientoAmortizacion } from "./conocimientoAmortizacion";
+
+export const instruccionesInterpretacion = `${conocimientoAmortizacion}
+
+Interpreta el enunciado de un ejercicio de amortización de deudas. No resuelvas el ejercicio ni calcules cuotas, intereses o saldos: esos cálculos los hará otra parte de la aplicación.
 
 Devuelve únicamente JSON, sin Markdown, en uno de estos formatos:
 {"estado":"completa","ejercicio":{"monto":number,"tasa":{"valor":number,"tipo":"Efectiva"|"Nominal","periodo":frecuencia},"pagos":{"cuotas":number,"frecuencia":frecuencia},"sistema":"PRICE"|"SAC"|"Ambos","gracia":number,"supuestos":string[]}}

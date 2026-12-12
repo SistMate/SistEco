@@ -121,6 +121,12 @@ describe("POST /api/v1/interpretar", () => {
       mimeType: "image/png",
       data: "aGVsbG8=",
     });
+    expect(cuerpoGemini.contents[0].parts[0].text).toContain(
+      "CONOCIMIENTO EXPERTO DEL TEMA",
+    );
+    expect(cuerpoGemini.contents[0].parts[0].text).toContain(
+      "Sistema SAC:",
+    );
   });
 
   it("rechaza una interpretación de Gemini que no cumple el contrato", async () => {

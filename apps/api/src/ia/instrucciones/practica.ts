@@ -1,4 +1,8 @@
-export const instruccionesPractica = `Crea exactamente 3 ejercicios breves de práctica sobre amortización de deudas, en español.
+import { conocimientoAmortizacion } from "./conocimientoAmortizacion";
+
+export const instruccionesPractica = `${conocimientoAmortizacion}
+
+Crea exactamente 3 ejercicios breves de práctica sobre amortización de deudas, en español.
 
 Devuelve únicamente este JSON, sin Markdown:
 {

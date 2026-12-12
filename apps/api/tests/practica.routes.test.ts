@@ -58,6 +58,14 @@ describe("POST /api/v1/practica", () => {
     expect(resultado.ejercicios[0]).toMatchObject(ejercicios[0]);
     expect(resultado.ejercicios[0]).not.toHaveProperty("resultado");
     expect(solicitudGemini).toHaveBeenCalledOnce();
+    const opcionesSolicitud = solicitudGemini.mock.calls[0][1] as RequestInit;
+    const cuerpoSolicitud = JSON.parse(String(opcionesSolicitud.body));
+    expect(cuerpoSolicitud.contents[0].parts[0].text).toContain(
+      "CONOCIMIENTO EXPERTO DEL TEMA",
+    );
+    expect(cuerpoSolicitud.contents[0].parts[0].text).toContain(
+      "Períodos de gracia:",
+    );
   });
 
   it("rechaza si Gemini no genera exactamente tres ejercicios", async () => {

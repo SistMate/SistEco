@@ -137,8 +137,8 @@ export default function HomePage() {
         <section className={styles.hero}>
           <div className={styles.heroTeoria}>Amortización de deudas</div>
           <h1>Resuelve tu<br />ejercicio paso a paso</h1>
-          <p>Nuestro agente de IA AmortiCore interpreta fotos y enunciados; tú revisas los datos antes de resolver.</p>
-          <button type="button" className={styles.escaneo} onClick={seleccionarFoto}>▣ &nbsp; Escanear foto con AmortiCore</button>
+          <p>Nuestro agente de IA A.D.D. interpreta fotos y enunciados; tú revisas los datos antes de resolver.</p>
+          <button type="button" className={styles.escaneo} onClick={seleccionarFoto}>▣ &nbsp; Escanear foto con A.D.D.</button>
           {errorFoto && <p className={styles.errorFoto} role="alert">{errorFoto}</p>}
           <input
             ref={camaraRef}
@@ -152,7 +152,7 @@ export default function HomePage() {
 
         <section className={styles.accionesEntrada}>
           <button type="button" onClick={() => router.push("/nuevo?modo=texto")}>
-            <span>≡</span><b>Escribir texto</b><small>AmortiCore lee el enunciado</small>
+            <span>≡</span><b>Escribir texto</b><small>A.D.D. lee el enunciado</small>
           </button>
           <button type="button" onClick={() => router.push("/resolver") }>
             <span>▦</span><b>Formulario</b><small>Ingresa los datos</small>
