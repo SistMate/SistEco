@@ -46,7 +46,7 @@ export function CajaTextoEjercicio({ valor, onCambiar, onInterpretar, cargando =
         disabled={vacio || cargando}
         onClick={onInterpretar}
       >
-        {cargando ? "AmortiCore está interpretando..." : "Interpretar con nuestro agente de IA AmortiCore →"}
+        {cargando ? "A.D.D. está resolviendo..." : "Resuelve con el agente A.D.D"}
       </button>
       <button
         type="button"

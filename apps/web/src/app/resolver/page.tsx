@@ -238,7 +238,7 @@ export default function ResolverPage() {
               disabled={!textoEjercicio.trim() || interpretando}
               onClick={() => interpretar({ texto: textoEjercicio })}
             >
-              {interpretando ? "AmortiCore está interpretando..." : "Interpretar con AmortiCore"}
+              {interpretando ? "A.D.D. está resolviendo..." : "Resuelve con el agente A.D.D"}
             </button>
             <p className={styles.ayuda}>La IA extrae los datos; tú puedes revisarlos antes de calcular.</p>
           </section>
@@ -247,14 +247,14 @@ export default function ResolverPage() {
         {modoCaptura === "foto" && fotoEjercicio && (
           <section className={styles.capturaFoto}>
             <img src={fotoEjercicio} alt="Vista previa del ejercicio" />
-            <p>Foto cargada. AmortiCore leerá el enunciado y podrás revisar los datos.</p>
+            <p>Foto cargada. A.D.D. leerá el enunciado y podrás revisar los datos.</p>
             <button
               type="button"
               className={styles.interpretarCaptura}
               disabled={interpretando}
               onClick={() => interpretar({ imagen: fotoEjercicio })}
             >
-              {interpretando ? "AmortiCore está interpretando..." : "Interpretar con AmortiCore"}
+              {interpretando ? "A.D.D. está resolviendo..." : "Resuelve con el agente A.D.D"}
             </button>
           </section>
         )}

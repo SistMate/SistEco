@@ -74,7 +74,7 @@ export function BotonCamara({ onFotoLista, cargando = false }: Props) {
 
       {errorLocal && <p className={styles.errorLocal}>{errorLocal}</p>}
       <p className={styles.nota}>
-        AmortiCore leerá la foto para extraer los datos. Usa buena luz y revisa lo entendido antes de resolver.
+        A.D.D. leerá la foto para extraer los datos. Usa buena luz y revisa lo entendido antes de resolver.
       </p>
     </section>
   );
