@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Calculadora CAUE y VAUE</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e9f3fc;--surf:#fff;--ink:#0b2545;--mute:#4d6a8a;--line:#c6dbee;--accent:#1565c0;--accent2:#2a86d6;--accent-ink:#fff;--brass:#3fb8ef;--good:#0e8a6a;--bad:#c0392b;--soft:#dbeafa;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#071a33;--surf:#0e2747;--ink:#e6f1fc;--mute:#92aecb;--line:#1f406a;--accent:#5aa9ff;--accent2:#7fd0ff;--accent-ink:#04142b;--brass:#7fd0ff;--good:#4fd1ad;--bad:#ff8f84;--soft:#12335c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#071a33;--surf:#0e2747;--ink:#e6f1fc;--mute:#92aecb;--line:#1f406a;--accent:#5aa9ff;--accent2:#7fd0ff;--accent-ink:#04142b;--brass:#7fd0ff;--good:#4fd1ad;--bad:#ff8f84;--soft:#12335c;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,var(--soft) 0,var(--bg) 340px) no-repeat,var(--bg);color:var(--ink);font:400 16px/1.55 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:32px 20px 64px}
+h1{font:400 clamp(34px,6vw,54px)/1.05 "Instrument Serif",Georgia,serif;margin:0 0 10px;letter-spacing:-.01em;color:var(--accent)}
+.lead{color:var(--mute);max-width:62ch;margin:0 0 26px}
+.seg{display:inline-flex;background:var(--soft);border-radius:12px;padding:4px;gap:4px;margin-bottom:8px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;color:var(--ink);font:600 15px Manrope,sans-serif;padding:10px 18px;border-radius:9px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.what{background:var(--surf);border:1px solid var(--line);border-left:4px solid var(--brass);border-radius:10px;padding:14px 16px;margin:12px 0 26px;color:var(--mute)}
+.what b{color:var(--ink)}
+.global{display:flex;gap:16px;flex-wrap:wrap;align-items:end;margin-bottom:22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:20px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 8px 24px -14px rgba(21,101,192,.35)}
+.card h2{font:400 26px "Instrument Serif",Georgia,serif;margin:0 0 4px}
+.sub{color:var(--mute);font-size:14px;margin:0 0 16px}
+.f{display:block;margin-bottom:14px}
+.f span{display:block;font-weight:600;font-size:14px;margin-bottom:2px}
+.f small{display:block;color:var(--mute);font-size:12.5px;margin-bottom:5px}
+.in{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);overflow:hidden}
+.in:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+.in i{font-style:normal;color:var(--mute);padding:0 4px 0 12px;font-weight:600}
+.in b{font-weight:600;color:var(--mute);padding:0 12px 0 0;font-size:13px}
+.in input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:500 16px Manrope,sans-serif;padding:11px 12px;outline:none}
+.in i+input{padding-left:4px}
+.txt{width:100%;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:600 15px Manrope,sans-serif;padding:9px 12px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0 8px;align-items:center}
+.btn{border:1.5px solid var(--line);background:var(--surf);color:var(--ink);font:600 14px Manrope,sans-serif;padding:10px 16px;border-radius:10px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.main{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.chk{display:flex;gap:8px;align-items:center;font-weight:600;font-size:14px;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+#out{margin-top:34px}
+.empty{border:1.5px dashed var(--line);border-radius:16px;padding:30px;text-align:center;color:var(--mute)}
+.verdict{background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--accent-ink);border-radius:16px;padding:22px 24px;margin-bottom:20px}
+.verdict h3{font:400 28px/1.15 "Instrument Serif",Georgia,serif;margin:0 0 6px}
+.verdict p{margin:0;opacity:.92}
+.big{font:400 clamp(38px,7vw,56px)/1 "Instrument Serif",Georgia,serif;margin:6px 0 4px}
+.big.pos{color:var(--good)}.big.neg{color:var(--bad)}
+.tag{display:inline-block;font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--soft);color:var(--ink)}
+.tag.win{background:var(--good);color:#fff}
+table{width:100%;border-collapse:collapse;margin-top:14px;font-size:14.5px}
+td{padding:9px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td:last-child{text-align:right;font-weight:700;white-space:nowrap;padding-left:12px}
+td small{display:block;color:var(--mute);font-size:12.5px}
+tr.tot td{border-bottom:0;border-top:2px solid var(--ink);font-size:16px}
+.bars{background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin-top:20px}
+.bar{display:grid;grid-template-columns:110px 1fr 110px;gap:12px;align-items:center;margin:10px 0;font-size:14px;font-weight:600}
+.bar div.t{height:14px;background:var(--soft);border-radius:99px;overflow:hidden}
+.bar div.t div{height:100%;background:var(--accent);border-radius:99px;transition:width .4s}
+.bar div.t div.b{background:var(--brass)}
+.bar span:last-child{text-align:right}
+.err{color:var(--bad);font-weight:600;font-size:14px}
+.notes{color:var(--mute);font-size:13.5px;margin-top:26px}
+.hide{display:none}
+@media (prefers-reduced-motion:reduce){.bar div.t div{transition:none}}
+@media (max-width:520px){.bar{grid-template-columns:70px 1fr 90px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Calculadora de CAUE y VAUE</h1>
+  <p class="lead">Convierte todos los costos e ingresos de una inversión en un solo monto por año. Llena los datos, y el resultado aparece abajo con su explicación paso a paso.</p>
+
+  <div class="seg" role="group" aria-label="Método de cálculo">
+    <button id="mCaue" aria-pressed="true">CAUE · Costo anual</button>
+    <button id="mVaue" aria-pressed="false">VAUE · Valor anual</button>
+  </div>
+  <div class="what" id="what"></div>
+
+  <div class="global">
+    <label class="f" style="margin:0;min-width:240px"><span>TMA (tasa mínima de atractividad)</span>
+      <small>El rendimiento mínimo que exige la empresa, por año.</small>
+      <div class="in"><input id="tma" inputmode="decimal" placeholder="Ej. 10"><b>% anual</b></div></label>
+  </div>
+
+  <div class="grid">
+    <section class="card" id="cardA"></section>
+    <section class="card hide" id="cardB"></section>
+  </div>
+
+  <div class="tools">
+    <label class="chk"><input type="checkbox" id="cmp"> Comparar con una segunda alternativa</label>
+    <span style="flex:1"></span>
+    <button class="btn" id="ex">Cargar ejemplo del libro</button>
+    <button class="btn" id="clr">Borrar todo</button>
+  </div>
+
+  <div id="out"></div>
+  <p class="notes">Las vidas útiles pueden ser distintas: el CAUE y el VAUE se calculan para un solo ciclo de vida, sin buscar el mínimo común múltiplo. Si un costo tiene varias partes (operación, mantenimiento, energía, impuestos), súmalas en el campo de costo anual.</p>
+</div>
+
+<script>
+(function(){
+  var $ = function(id){return document.getElementById(id)};
+  var mode = 'caue';
+
+  function field(p, k, label, hint, unit, ph, pre){
+    return '<label class="f" data-k="'+k+'"><span>'+label+'</span><small>'+hint+'</small><div class="in">'+(pre?'<i>$</i>':'')+'<input id="'+p+k+'" inputmode="decimal" placeholder="'+ph+'">'+(unit?'<b>'+unit+'</b>':'')+'</div></label>';
+  }
+  function card(p, title){
+    return '<h2>'+title+'</h2><p class="sub">Datos de esta alternativa</p>'+
+      '<label class="f"><span>Nombre</span><input class="txt" id="'+p+'nom" value="'+title+'"></label>'+
+      field(p,'inv','Inversión inicial','Lo que se paga hoy por el activo.','','Ej. 30000',1)+
+      field(p,'vida','Vida útil','Años que durará el activo.','años','Ej. 8')+
+      field(p,'res','Valor residual','Lo que se recupera al vender el activo al final. Si no hay, deja 0.','','Ej. 0',1)+
+      field(p,'cos','Costo anual de operación','Gasto fijo cada año (operación, mantenimiento, etc.).','por año','Ej. 8500',1)+
+      field(p,'gra','Aumento anual del costo (opcional)','Cuánto sube el costo cada año. Si es fijo, deja 0.','por año','Ej. 0',1)+
+      field(p,'ing','Ingreso anual','Dinero que genera el activo cada año.','por año','Ej. 4000',1);
+  }
+  $('cardA').innerHTML = card('a','Alternativa A');
+  $('cardB').innerHTML = card('b','Alternativa B');
+
+  function num(id){var v=$(id).value.trim().replace(/\s/g,'').replace(',','.');if(v==='')return null;var n=Number(v);return isNaN(n)?NaN:n}
+  function money(x){var s=Math.abs(x).toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2});return (x<0?'−':'')+'$ '+s}
+  function fx(x){return x.toLocaleString('es-ES',{minimumFractionDigits:4,maximumFractionDigits:4})}
+
+  function factors(i,n){
+    if(i===0)return {ap:1/n,af:1/n,ag:(n-1)/2};
+    var q=Math.pow(1+i,n);
+    return {ap:i*q/(q-1),af:i/(q-1),ag:1/i-n/(q-1)};
+  }
+
+  function calc(p){
+    var i=num('tma'),inv=num(p+'inv'),n=num(p+'vida');
+    if(i===null||inv===null||n===null)return {need:true};
+    var res=num(p+'res')||0,cos=num(p+'cos')||0,gra=num(p+'gra')||0,ing=mode==='vaue'?(num(p+'ing')||0):0;
+    var all=[i,inv,n,res,cos,gra,ing];
+    if(all.some(isNaN))return {err:'Revisa que todos los campos sean números.'};
+    if(i<0)return {err:'La TMA no puede ser negativa.'};
+    if(n<=0||Math.floor(n)!==n)return {err:'La vida útil debe ser un número entero de años (1 o más).'};
+    if(inv<0||res<0)return {err:'La inversión y el valor residual deben ser positivos o cero.'};
+    i=i/100;
+    var f=factors(i,n);
+    var rec=inv*f.ap, sal=res*f.af, gr=gra*f.ag;
+    var rows=[],total;
+    if(mode==='caue'){
+      rows=[
+        ['Recuperación de la inversión','Inversión × factor (A/P) '+fx(f.ap),rec],
+        ['Ahorro por valor residual','Valor residual × factor (A/F) '+fx(f.af)+' (resta)',-sal],
+        ['Costo anual de operación','Se cuenta tal cual cada año',cos]
+      ];
+      if(gra)rows.push(['Aumento anual del costo','Aumento × factor (A/G) '+fx(f.ag),gr]);
+      total=rec-sal+cos+gr;
+    }else{
+      rows=[
+        ['Ingreso anual','Se cuenta tal cual cada año',ing],
+        ['Recuperación de la inversión','Inversión × factor (A/P) '+fx(f.ap)+' (resta)',-rec],
+        ['Aporte del valor residual','Valor residual × factor (A/F) '+fx(f.af),sal],
+        ['Costo anual de operación','Se cuenta tal cual cada año (resta)',-cos]
+      ];
+      if(gra)rows.push(['Aumento anual del costo','Aumento × factor (A/G) '+fx(f.ag)+' (resta)',-gr]);
+      total=ing-rec+sal-cos-gr;
+    }
+    return {rows:rows,total:total,name:$(p+'nom').value||p.toUpperCase()};
+  }
+
+  function block(r,win){
+    var h='<div class="card"><span class="tag'+(win?' win':'')+'">'+(win?'Mejor opción':'Resultado')+'</span><h2 style="margin-top:10px">'+esc(r.name)+'</h2>';
+    var lbl=mode==='caue'?'CAUE (costo por año)':'VAUE (saldo por año)';
+    var cls=mode==='vaue'?(r.total>=0?'pos':'neg'):'';
+    h+='<div class="big '+cls+'">'+money(r.total)+'</div><div class="sub">'+lbl+'</div><table>';
+    r.rows.forEach(function(x){h+='<tr><td>'+x[0]+'<small>'+x[1]+'</small></td><td>'+money(x[2])+'</td></tr>'});
+    h+='<tr class="tot"><td>'+(mode==='caue'?'CAUE total':'VAUE total')+'</td><td>'+money(r.total)+'</td></tr></table></div>';
+    return h;
+  }
+  function esc(s){return s.replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+
+  function render(){
+    var two=$('cmp').checked,out=$('out');
+    var A=calc('a'),B=two?calc('b'):null;
+    var errs=[A,B].filter(function(x){return x&&x.err});
+    if(errs.length){out.innerHTML='<p class="err">'+errs[0].err+'</p>';return}
+    if(A.need||(two&&B.need)){
+      out.innerHTML='<div class="empty"><b>Aún faltan datos.</b><br>Completa la TMA, la inversión inicial y la vida útil '+(two?'de ambas alternativas ':'')+'para ver el resultado.</div>';return}
+    var h='',win=-1;
+    if(two){
+      var better=mode==='caue'?A.total<B.total:A.total>B.total;
+      var equal=Math.abs(A.total-B.total)<0.005;
+      win=equal?-1:(better?0:1);
+      var W=win===0?A:B,L=win===0?B:A,d=Math.abs(A.total-B.total);
+      h+='<div class="verdict"><h3>'+(equal?'Ambas alternativas son equivalentes':'Conviene la '+esc(W.name))+'</h3><p>'+
+        (equal?'Tienen el mismo '+(mode==='caue'?'costo':'saldo')+' anual.':
+        (mode==='caue'?'Cuesta '+money(d)+' menos por año que '+esc(L.name)+'. En el CAUE gana el menor costo.':
+        'Deja '+money(d)+' más por año que '+esc(L.name)+'. En el VAUE gana el mayor saldo.'))+'</p></div>';
+    }else if(mode==='vaue'){
+      h+='<div class="verdict"><h3>'+(A.total>=0?'La inversión cumple con la TMA':'La inversión no alcanza la TMA')+'</h3><p>'+
+        (A.total>=0?'El saldo anual es positivo: rinde más de lo mínimo exigido.':'El saldo anual es negativo: rinde menos de lo mínimo exigido.')+'</p></div>';
+    }
+    h+='<div class="grid">'+block(A,win===0)+(two?block(B,win===1):'')+'</div>';
+    if(two){
+      var mx=Math.max(Math.abs(A.total),Math.abs(B.total))||1;
+      h+='<div class="bars"><b>Comparación por año</b>'+
+        '<div class="bar"><span>'+esc(A.name)+'</span><div class="t"><div style="width:'+(Math.abs(A.total)/mx*100)+'%"></div></div><span>'+money(A.total)+'</span></div>'+
+        '<div class="bar"><span>'+esc(B.name)+'</span><div class="t"><div class="b" style="width:'+(Math.abs(B.total)/mx*100)+'%"></div></div><span>'+money(B.total)+'</span></div></div>';
+    }
+    out.innerHTML=h;
+  }
+
+  function setMode(m){
+    mode=m;
+    $('mCaue').setAttribute('aria-pressed',m==='caue');
+    $('mVaue').setAttribute('aria-pressed',m==='vaue');
+    document.querySelectorAll('[data-k="ing"]').forEach(function(e){e.classList.toggle('hide',m==='caue')});
+    $('what').innerHTML=m==='caue'
+      ?'<b>CAUE:</b> reparte todos los costos de un activo en un pago igual cada año. Se usa para elegir entre opciones que solo tienen gastos. <b>Gana el menor CAUE.</b>'
+      :'<b>VAUE:</b> reparte ingresos y costos en un saldo igual cada año, usando la TMA como tasa. Si es positivo, la inversión cumple con la TMA. <b>Gana el mayor VAUE.</b>';
+    render();
+  }
+
+  function setVals(p,o){Object.keys(o).forEach(function(k){$(p+k).value=o[k]})}
+  function clear(){document.querySelectorAll('.wrap input').forEach(function(e){if(e.type==='checkbox')return;e.value=''});$('anom')&&($('anom').value='Alternativa A');$('bnom').value='Alternativa B';render()}
+
+  $('mCaue').onclick=function(){setMode('caue')};
+  $('mVaue').onclick=function(){setMode('vaue')};
+  $('cmp').onchange=function(){$('cardB').classList.toggle('hide',!this.checked);render()};
+  document.addEventListener('input',render);
+  $('clr').onclick=clear;
+  $('ex').onclick=function(){
+    clear();
+    if(mode==='caue'){
+      $('tma').value='5';setVals('a',{inv:30000,vida:8,res:0,cos:8500,gra:0});$('anom').value='Activo del ejercicio 1';
+      $('cmp').checked=false;$('cardB').classList.add('hide');
+    }else{
+      $('tma').value='8';
+      setVals('a',{inv:15000,vida:7,res:0,cos:0,gra:0,ing:4000});$('anom').value='Equipo Marca A';
+      setVals('b',{inv:18000,vida:7,res:0,cos:0,gra:0,ing:5000});$('bnom').value='Equipo Marca B';
+      $('cmp').checked=true;$('cardB').classList.remove('hide');
+    }
+    render();
+  };
+  setMode('caue');
+})();
+</script>
+</body>
+</html>
