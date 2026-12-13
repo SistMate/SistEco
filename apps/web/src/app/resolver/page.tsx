@@ -1,5 +1,6 @@
 "use client";
 
+import { CampoNumero } from "../../modulos/revision/CampoNumero";
 import { useRouter } from "next/navigation";
 import { FormEvent, useEffect, useState } from "react";
 import {
@@ -216,7 +217,7 @@ export default function ResolverPage() {
         <header className={styles.encabezado}>
           <button type="button" className={styles.volver} aria-label="Volver al inicio" onClick={() => router.push("/")}>←</button>
           <div>
-            <h1>Formulario</h1>
+            <h1>Calculadora</h1>
             <p>Ingresa los datos del ejercicio</p>
           </div>
         </header>
@@ -291,14 +292,14 @@ export default function ResolverPage() {
           <label htmlFor="monto">Monto del préstamo (P)</label>
           <div className={styles.prefijo}>
             <span>$</span>
-            <input id="monto" type="number" min="0" step="0.01" value={monto} onChange={(e) => setMonto(Number(e.target.value))} />
+            <CampoNumero id="monto" min="0" step="0.01" value={monto} onChange={setMonto} />
           </div>
           <details className={styles.opcionales}>
             <summary>Agregar precio, cuota inicial o bono</summary>
             <div className={styles.datosOpcionales}>
-              <label>Precio<input type="number" min="0" step="0.01" value={precio} onChange={(e) => setPrecio(Number(e.target.value))} /></label>
-              <label>Cuota inicial<input type="number" min="0" step="0.01" value={cuotaInicial} onChange={(e) => setCuotaInicial(Number(e.target.value))} /></label>
-              <label>Bono<input type="number" min="0" step="0.01" value={bono} onChange={(e) => setBono(Number(e.target.value))} /></label>
+              <label>Precio<CampoNumero min="0" step="0.01" value={precio} onChange={setPrecio} /></label>
+              <label>Cuota inicial<CampoNumero min="0" step="0.01" value={cuotaInicial} onChange={setCuotaInicial} /></label>
+              <label>Bono<CampoNumero min="0" step="0.01" value={bono} onChange={setBono} /></label>
             </div>
           </details>
         </section>
@@ -310,7 +311,7 @@ export default function ResolverPage() {
             <label>Tipo</label>
             <label>Período</label>
             <div className={styles.sufijo}>
-              <input type="number" min="0" step="0.01" value={valorTasa} onChange={(e) => setValorTasa(Number(e.target.value))} />
+              <CampoNumero min="0" step="0.01" value={valorTasa} onChange={setValorTasa} />
               <span>%</span>
             </div>
             <select value={tipoTasa} onChange={(e) => setTipoTasa(e.target.value as TipoTasa)}>
@@ -328,7 +329,7 @@ export default function ResolverPage() {
           <div className={styles.dosColumnas}>
             <div>
               <label htmlFor="cuotas">N.º de cuotas</label>
-              <input id="cuotas" type="number" min="1" step="1" value={cuotas} onChange={(e) => setCuotas(Number(e.target.value))} />
+              <CampoNumero id="cuotas" min="1" step="1" value={cuotas} onChange={setCuotas} />
             </div>
             <div>
               <label htmlFor="frecuencia">Frecuencia</label>
@@ -355,7 +356,7 @@ export default function ResolverPage() {
               <h3>Períodos de gracia</h3>
               <p>Solo se pagan intereses</p>
             </div>
-            <input aria-label="Períodos de gracia" type="number" min="0" step="1" value={gracia} onChange={(e) => setGracia(Number(e.target.value))} />
+            <CampoNumero aria-label="Períodos de gracia" min="0" step="1" value={gracia} onChange={setGracia} />
           </div>
         </section>
 
