@@ -1,12 +1,20 @@
 "use client";
 
 
-import { useCallback, useEffect, useRef, useState, type ChangeEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type PointerEvent as ReactPointerEvent,
+  type RefObject,
+} from "react";
 import estilos from "./CamaraEjercicio.module.css";
 
 export type FotoLista = {
   archivo: File; 
-  base64: string;
+  base64: string; 
   mimeType: "image/jpeg";
   bytes: number;
 };
@@ -21,7 +29,13 @@ type Props = {
   maxLado?: number;
 };
 
-type Estado = "abriendo" | "camara" | "procesando" | "vista" | "sinCamara";
+type Estado = "abriendo" | "camara" | "procesando" | "recorte" | "sinCamara";
+
+type Rect = { x: number; y: number; w: number; h: number };
+
+const RECUADRO_INICIAL: Rect = { x: 0.06, y: 0.3, w: 0.88, h: 0.32 };
+const RECUADRO_SUBIDA: Rect = { x: 0.05, y: 0.05, w: 0.9, h: 0.9 };
+const LADO_MAXIMO_ORIGINAL = 2400;
 
 export function CamaraEjercicio({
   onFotoLista,
@@ -33,16 +47,23 @@ export function CamaraEjercicio({
   maxLado = 1600,
 }: Props) {
   const ocupado = ocupadoProp || disabled;
+
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const visorRef = useRef<HTMLDivElement | null>(null);
+  const marcoImagenRef = useRef<HTMLDivElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const solicitudRef = useRef(0); 
   const inputArchivoRef = useRef<HTMLInputElement | null>(null);
+  const fotoCompletaRef = useRef<HTMLCanvasElement | null>(null); 
 
   const [estado, setEstado] = useState<Estado>(autoIniciar ? "abriendo" : "sinCamara");
   const [mensaje, setMensaje] = useState<string | null>(autoIniciar ? null : "Toca «Abrir cámara» para empezar.");
-  const [vistaPrevia, setVistaPrevia] = useState<{ url: string; foto: FotoLista } | null>(null);
+  const [recuadroVivo, setRecuadroVivo] = useState<Rect>(RECUADRO_INICIAL);
+  const [recuadroFoto, setRecuadroFoto] = useState<Rect>(RECUADRO_SUBIDA);
+  const [urlFoto, setUrlFoto] = useState<string | null>(null);
   const [camaras, setCamaras] = useState<MediaDeviceInfo[]>([]);
   const [indiceCamara, setIndiceCamara] = useState(0);
+
 
   const detenerCamara = useCallback(() => {
     solicitudRef.current++; 
@@ -108,31 +129,37 @@ export function CamaraEjercicio({
 
   useEffect(() => {
     return () => {
-      if (vistaPrevia) URL.revokeObjectURL(vistaPrevia.url);
+      if (urlFoto) URL.revokeObjectURL(urlFoto);
     };
-  }, [vistaPrevia]);
+  }, [urlFoto]);
 
-  const mostrarVistaPrevia = useCallback((foto: FotoLista) => {
-    setVistaPrevia({ url: URL.createObjectURL(foto.archivo), foto });
-    setEstado("vista");
+  const mostrarRecorte = useCallback(async (canvas: HTMLCanvasElement, recuadro: Rect) => {
+    const blob = await new Promise<Blob | null>((res) => canvas.toBlob(res, "image/jpeg", 0.92));
+    if (!blob) throw new Error("No se pudo preparar la foto.");
+    fotoCompletaRef.current = canvas;
+    setRecuadroFoto(recuadro);
+    setUrlFoto(URL.createObjectURL(blob));
+    setEstado("recorte");
   }, []);
 
   const tomarFoto = useCallback(async () => {
     const video = videoRef.current;
-    if (!video || !video.videoWidth) {
+    const visor = visorRef.current;
+    if (!video || !visor || !video.videoWidth) {
       setMensaje("La cámara todavía no está lista. Espera un segundo.");
       return;
     }
     setEstado("procesando");
     try {
-      const foto = await comprimirFuente(video, video.videoWidth, video.videoHeight, maxLado, maxBytes);
+      const canvas = dibujarEnCanvas(video, video.videoWidth, video.videoHeight, LADO_MAXIMO_ORIGINAL);
+      const recuadro = recuadroVisorAFoto(recuadroVivo, visor.getBoundingClientRect(), video.videoWidth, video.videoHeight);
       detenerCamara();
-      mostrarVistaPrevia(foto);
+      await mostrarRecorte(canvas, recuadro);
     } catch (e) {
       setEstado("camara");
       setMensaje(e instanceof Error ? e.message : "No se pudo tomar la foto.");
     }
-  }, [detenerCamara, maxBytes, maxLado, mostrarVistaPrevia]);
+  }, [detenerCamara, mostrarRecorte, recuadroVivo]);
 
   const alElegirArchivo = useCallback(
     async (ev: ChangeEvent<HTMLInputElement>) => {
@@ -148,19 +175,40 @@ export function CamaraEjercicio({
       setMensaje(null);
       try {
         const imagen = await decodificarImagen(archivo);
-        const foto = await comprimirFuente(imagen.fuente, imagen.ancho, imagen.alto, maxLado, maxBytes);
+        const canvas = dibujarEnCanvas(imagen.fuente, imagen.ancho, imagen.alto, LADO_MAXIMO_ORIGINAL);
         imagen.liberar();
-        mostrarVistaPrevia(foto);
+        await mostrarRecorte(canvas, RECUADRO_SUBIDA);
       } catch (e) {
         setEstado("sinCamara");
         setMensaje(e instanceof Error ? e.message : "No se pudo leer la imagen.");
       }
     },
-    [detenerCamara, maxBytes, maxLado, mostrarVistaPrevia],
+    [detenerCamara, mostrarRecorte],
   );
 
+  const usarRecorte = useCallback(async () => {
+    const canvas = fotoCompletaRef.current;
+    if (!canvas) return;
+    try {
+      const r = recuadroFoto;
+      const foto = await comprimirRegion(
+        canvas,
+        r.x * canvas.width,
+        r.y * canvas.height,
+        r.w * canvas.width,
+        r.h * canvas.height,
+        maxLado,
+        maxBytes,
+      );
+      onFotoLista(foto);
+    } catch (e) {
+      setMensaje(e instanceof Error ? e.message : "No se pudo recortar la foto.");
+    }
+  }, [maxBytes, maxLado, onFotoLista, recuadroFoto]);
+
   const tomarOtra = useCallback(() => {
-    setVistaPrevia(null);
+    fotoCompletaRef.current = null;
+    setUrlFoto(null);
     void abrirCamara(camaras[indiceCamara]?.deviceId);
   }, [abrirCamara, camaras, indiceCamara]);
 
@@ -171,62 +219,61 @@ export function CamaraEjercicio({
     void abrirCamara(camaras[siguiente].deviceId);
   }, [abrirCamara, camaras, indiceCamara]);
 
-  const usarFoto = useCallback(() => {
-    if (vistaPrevia) onFotoLista(vistaPrevia.foto);
-  }, [onFotoLista, vistaPrevia]);
-
   const subirFoto = () => inputArchivoRef.current?.click();
+
+
+  const enVisor = estado !== "recorte";
 
   return (
     <div className={estilos.contenedor}>
       <input ref={inputArchivoRef} type="file" accept="image/*" hidden onChange={alElegirArchivo} />
 
       <section className={estilos.columnaCamara} aria-label="Cámara">
-        <div className={estilos.visor}>
-          {estado === "camara" && (
-            <video ref={videoRef} className={estilos.video} autoPlay playsInline muted aria-label="Vista de la cámara" />
-          )}
-          {estado === "vista" && vistaPrevia && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={vistaPrevia.url} alt="Foto del ejercicio" className={estilos.foto} />
-          )}
+        {enVisor && (
+          <div ref={visorRef} className={estilos.visor}>
+            {estado === "camara" && (
+              <>
+                <video ref={videoRef} className={estilos.video} autoPlay playsInline muted aria-label="Vista de la cámara" />
+                <Recuadro rect={recuadroVivo} onChange={setRecuadroVivo} contenedorRef={visorRef} />
+                <span className={estilos.guia}>Encuadra un solo ejercicio</span>
+              </>
+            )}
 
-          {estado !== "vista" && (
-            <>
-              <div className={estilos.esquinas} aria-hidden="true">
-                <span />
-                <span />
-                <span />
-                <span />
+            {estado === "abriendo" && (
+              <div className={estilos.mensajeVisor} role="status">
+                <p>Abriendo la cámara… Si el navegador pregunta, toca «Permitir».</p>
               </div>
-              <span className={estilos.guia}>Encuadra todo el enunciado</span>
-            </>
-          )}
+            )}
+            {estado === "procesando" && (
+              <div className={estilos.mensajeVisor} role="status">
+                <p>Preparando la foto…</p>
+              </div>
+            )}
+            {estado === "sinCamara" && (
+              <div className={estilos.mensajeVisor} role="alert">
+                {mensaje && <p>{mensaje}</p>}
+                <div className={estilos.filaBotones} style={{ justifyContent: "center", width: "100%", maxWidth: 420 }}>
+                  <button type="button" className={estilos.boton} onClick={() => void abrirCamara()}>
+                    {autoIniciar ? "Reintentar" : "Abrir cámara"}
+                  </button>
+                  <button type="button" className={estilos.botonSecundario} onClick={subirFoto}>
+                    Subir foto
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
 
-          {estado === "abriendo" && (
-            <div className={estilos.mensajeVisor} role="status">
-              <p>Abriendo la cámara… Si el navegador pregunta, toca «Permitir».</p>
+        {estado === "recorte" && urlFoto && (
+          <div className={estilos.lienzoRecorte}>
+            <div ref={marcoImagenRef} className={estilos.marcoImagen}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={urlFoto} alt="Foto del ejercicio para recortar" className={estilos.imagenRecorte} draggable={false} />
+              <Recuadro rect={recuadroFoto} onChange={setRecuadroFoto} contenedorRef={marcoImagenRef} />
             </div>
-          )}
-          {estado === "procesando" && (
-            <div className={estilos.mensajeVisor} role="status">
-              <p>Preparando la foto…</p>
-            </div>
-          )}
-          {estado === "sinCamara" && (
-            <div className={estilos.mensajeVisor} role="alert">
-              {mensaje && <p>{mensaje}</p>}
-              <div className={estilos.filaBotones} style={{ justifyContent: "center", width: "100%", maxWidth: 420 }}>
-                <button type="button" className={estilos.boton} onClick={() => void abrirCamara()}>
-                  {autoIniciar ? "Reintentar" : "Abrir cámara"}
-                </button>
-                <button type="button" className={estilos.botonSecundario} onClick={subirFoto}>
-                  Subir foto
-                </button>
-              </div>
-            </div>
-          )}
-        </div>
+          </div>
+        )}
 
         {estado === "camara" && (
           <div className={estilos.controles}>
@@ -250,25 +297,42 @@ export function CamaraEjercicio({
           </div>
         )}
 
-        {estado === "vista" && (
-          <div className={estilos.filaBotones}>
-            <button type="button" className={estilos.boton} onClick={usarFoto} disabled={ocupado}>
-              {ocupado ? "Leyendo el ejercicio…" : "Usar esta foto"}
-            </button>
-            <button type="button" className={estilos.botonSecundario} onClick={tomarOtra} disabled={ocupado}>
-              Tomar otra
-            </button>
-          </div>
+        {estado === "recorte" && (
+          <>
+            <p className={estilos.nota}>
+              <b>Ajusta el recuadro a un solo ejercicio.</b> Arrastra las esquinas para cambiar el tamaño o el
+              centro para moverlo.
+            </p>
+            <div className={estilos.filaBotones}>
+              <button type="button" className={estilos.boton} onClick={() => void usarRecorte()} disabled={ocupado}>
+                {ocupado ? "Leyendo el ejercicio…" : "Usar este recorte"}
+              </button>
+              <button type="button" className={estilos.botonSecundario} onClick={tomarOtra} disabled={ocupado}>
+                Tomar otra
+              </button>
+            </div>
+          </>
         )}
 
-        {mensaje && estado === "camara" && (
+        {mensaje && (estado === "camara" || estado === "recorte") && (
           <p className={estilos.nota} role="alert">
             {mensaje}
           </p>
         )}
-        <p className={estilos.nota}>
-          A.D.D. leerá la foto para extraer los datos. La foto no se guarda.
-        </p>
+        {estado === "camara" && (
+          <p className={estilos.nota}>A.D.D. leerá solo lo que esté dentro del recuadro. La foto no se guarda.</p>
+        )}
+
+        {mostrarConsejos && (
+          <details className={estilos.consejosMovil}>
+            <summary>Consejos para una buena foto</summary>
+            <ul>
+              <li>Un solo ejercicio dentro del recuadro, con sus incisos</li>
+              <li>Buena luz, sin sombras ni reflejos</li>
+              <li>Si la cámara no abre, permítela en el candado de la dirección o usa «Subir foto»</li>
+            </ul>
+          </details>
+        )}
       </section>
 
       {mostrarConsejos && (
@@ -276,7 +340,7 @@ export function CamaraEjercicio({
           <div className={estilos.tarjeta}>
             <h2>Para una buena foto</h2>
             <ul>
-              <li><b aria-hidden="true">✓</b>Todo el enunciado dentro del marco, con los incisos</li>
+              <li><b aria-hidden="true">✓</b>Un solo ejercicio dentro del recuadro, con sus incisos</li>
               <li><b aria-hidden="true">✓</b>Buena luz, sin sombras ni reflejos</li>
               <li><b aria-hidden="true">✓</b>La hoja derecha y la cámara quieta</li>
             </ul>
@@ -296,6 +360,107 @@ export function CamaraEjercicio({
 
 export default CamaraEjercicio;
 
+
+type Modo = "mover" | "n" | "s" | "e" | "w" | "nw" | "ne" | "sw" | "se";
+const MINIMO = 0.12; 
+
+function Recuadro({
+  rect,
+  onChange,
+  contenedorRef,
+}: {
+  rect: Rect;
+  onChange: (r: Rect) => void;
+  contenedorRef: RefObject<HTMLDivElement | null>;
+}) {
+  const arrastre = useRef<{ modo: Modo; x0: number; y0: number; inicio: Rect } | null>(null);
+
+  const empezar = (modo: Modo) => (ev: ReactPointerEvent<HTMLElement>) => {
+    ev.preventDefault();
+    ev.stopPropagation();
+    ev.currentTarget.setPointerCapture(ev.pointerId);
+    arrastre.current = { modo, x0: ev.clientX, y0: ev.clientY, inicio: rect };
+  };
+
+  const mover = (ev: ReactPointerEvent<HTMLElement>) => {
+    const a = arrastre.current;
+    const caja = contenedorRef.current?.getBoundingClientRect();
+    if (!a || !caja || !caja.width || !caja.height) return;
+    const dx = (ev.clientX - a.x0) / caja.width;
+    const dy = (ev.clientY - a.y0) / caja.height;
+    onChange(ajustar(a.inicio, a.modo, dx, dy));
+  };
+
+  const terminar = (ev: ReactPointerEvent<HTMLElement>) => {
+    if (ev.currentTarget.hasPointerCapture(ev.pointerId)) ev.currentTarget.releasePointerCapture(ev.pointerId);
+    arrastre.current = null;
+  };
+
+  const eventos = (modo: Modo) => ({
+    onPointerDown: empezar(modo),
+    onPointerMove: mover,
+    onPointerUp: terminar,
+    onPointerCancel: terminar,
+  });
+
+  return (
+    <div
+      className={estilos.recuadro}
+      style={{ left: `${rect.x * 100}%`, top: `${rect.y * 100}%`, width: `${rect.w * 100}%`, height: `${rect.h * 100}%` }}
+      {...eventos("mover")}
+      role="group"
+      aria-label="Recuadro de recorte: arrastra las esquinas para ajustarlo"
+    >
+      <span className={`${estilos.borde} ${estilos.bn}`} {...eventos("n")} />
+      <span className={`${estilos.borde} ${estilos.bs}`} {...eventos("s")} />
+      <span className={`${estilos.borde} ${estilos.bw}`} {...eventos("w")} />
+      <span className={`${estilos.borde} ${estilos.be}`} {...eventos("e")} />
+      <span className={`${estilos.asa} ${estilos.nw}`} {...eventos("nw")} />
+      <span className={`${estilos.asa} ${estilos.ne}`} {...eventos("ne")} />
+      <span className={`${estilos.asa} ${estilos.sw}`} {...eventos("sw")} />
+      <span className={`${estilos.asa} ${estilos.se}`} {...eventos("se")} />
+    </div>
+  );
+}
+
+function ajustar(r: Rect, modo: Modo, dx: number, dy: number): Rect {
+  const limitar = (v: number, min: number, max: number) => Math.min(Math.max(v, min), max);
+  let { x, y, w, h } = r;
+
+  if (modo === "mover") {
+    x = limitar(r.x + dx, 0, 1 - r.w);
+    y = limitar(r.y + dy, 0, 1 - r.h);
+    return { x, y, w, h };
+  }
+  if (modo.includes("w")) {
+    x = limitar(r.x + dx, 0, r.x + r.w - MINIMO);
+    w = r.x + r.w - x;
+  }
+  if (modo.includes("e")) {
+    w = limitar(r.w + dx, MINIMO, 1 - r.x);
+  }
+  if (modo.includes("n")) {
+    y = limitar(r.y + dy, 0, r.y + r.h - MINIMO);
+    h = r.y + r.h - y;
+  }
+  if (modo.includes("s")) {
+    h = limitar(r.h + dy, MINIMO, 1 - r.y);
+  }
+  return { x, y, w, h };
+}
+
+function recuadroVisorAFoto(r: Rect, visor: DOMRect, anchoVideo: number, altoVideo: number): Rect {
+  const escala = Math.max(visor.width / anchoVideo, visor.height / altoVideo);
+  const desplX = (visor.width - anchoVideo * escala) / 2;
+  const desplY = (visor.height - altoVideo * escala) / 2;
+  const aFotoX = (f: number) => (f * visor.width - desplX) / escala / anchoVideo;
+  const aFotoY = (f: number) => (f * visor.height - desplY) / escala / altoVideo;
+  const x1 = Math.max(0, aFotoX(r.x));
+  const y1 = Math.max(0, aFotoY(r.y));
+  const x2 = Math.min(1, aFotoX(r.x + r.w));
+  const y2 = Math.min(1, aFotoY(r.y + r.h));
+  return { x: x1, y: y1, w: Math.max(MINIMO, x2 - x1), h: Math.max(MINIMO, y2 - y1) };
+}
 
 function IconoGaleria() {
   return (
@@ -333,6 +498,19 @@ function mensajeDeError(e: unknown): string {
   }
 }
 
+function dibujarEnCanvas(fuente: CanvasImageSource, ancho: number, alto: number, ladoMaximo: number): HTMLCanvasElement {
+  const escala = Math.min(1, ladoMaximo / Math.max(ancho, alto));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(ancho * escala);
+  canvas.height = Math.round(alto * escala);
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("El navegador no pudo procesar la imagen.");
+  ctx.fillStyle = "#FFFFFF";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(fuente, 0, 0, canvas.width, canvas.height);
+  return canvas;
+}
+
 type ImagenDecodificada = {
   fuente: CanvasImageSource;
   ancho: number;
@@ -368,29 +546,29 @@ async function decodificarImagen(archivo: File): Promise<ImagenDecodificada> {
   }
 }
 
-async function comprimirFuente(
-  fuente: CanvasImageSource,
-  ancho: number,
-  alto: number,
+async function comprimirRegion(
+  fuente: HTMLCanvasElement,
+  sx: number,
+  sy: number,
+  sw: number,
+  sh: number,
   maxLado: number,
   maxBytes: number,
 ): Promise<FotoLista> {
   let lado = maxLado;
-  let calidad = 0.85;
+  let calidad = 0.88;
 
   for (let intento = 0; intento < 8; intento++) {
-    const escala = Math.min(1, lado / Math.max(ancho, alto));
-    const w = Math.round(ancho * escala);
-    const h = Math.round(alto * escala);
+    const escala = Math.min(1, lado / Math.max(sw, sh));
+    const w = Math.max(1, Math.round(sw * escala));
+    const h = Math.max(1, Math.round(sh * escala));
 
     const canvas = document.createElement("canvas");
     canvas.width = w;
     canvas.height = h;
     const ctx = canvas.getContext("2d");
     if (!ctx) throw new Error("El navegador no pudo procesar la imagen.");
-    ctx.fillStyle = "#FFFFFF";
-    ctx.fillRect(0, 0, w, h);
-    ctx.drawImage(fuente, 0, 0, w, h);
+    ctx.drawImage(fuente, sx, sy, sw, sh, 0, 0, w, h);
 
     const blob = await new Promise<Blob | null>((res) => canvas.toBlob(res, "image/jpeg", calidad));
     if (!blob) throw new Error("No se pudo comprimir la foto.");
@@ -402,7 +580,7 @@ async function comprimirFuente(
     if (calidad > 0.6) calidad -= 0.1;
     else lado = Math.round(lado * 0.8);
   }
-  throw new Error("La foto es demasiado pesada. Acércate un poco más al ejercicio e inténtalo de nuevo.");
+  throw new Error("La foto es demasiado pesada. Achica el recuadro o toma otra foto.");
 }
 
 function aBase64(blob: Blob): Promise<string> {

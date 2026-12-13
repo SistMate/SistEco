@@ -1,4 +1,5 @@
-/* CamaraEjercicio — paleta Durazno. Computadora: visor + panel al costado. Celular/tablet: todo apilado. */
+/* CamaraEjercicio — paleta Durazno.
+   Computadora: visor + consejos al costado. Celular: visor compacto, consejos plegados. */
 
 .contenedor {
   display: grid;
@@ -21,77 +22,54 @@
   min-width: 0;
 }
 
-/* ---------- Visor ---------- */
+/* ---------- Visor (cámara en vivo) ---------- */
 .visor {
   position: relative;
   width: 100%;
   aspect-ratio: 4 / 3;
-  max-height: 72vh;
-  background: #541c25;
+  max-height: 70vh;
+  background: #3a1418;
   border-radius: 24px;
   overflow: hidden;
 }
 
-/* En celular el visor es vertical, como la hoja del cuaderno */
 @media (max-width: 599px) {
   .visor {
     aspect-ratio: 3 / 4;
-    max-height: 64vh;
+    max-height: 58vh;
     border-radius: 20px;
   }
 }
 
-.video,
-.foto {
+.video {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   display: block;
-}
-.video {
   object-fit: cover;
 }
-.foto {
-  object-fit: contain;
-  background: #3a1418;
-}
-
-.esquinas {
-  position: absolute;
-  inset: 16px;
-  pointer-events: none;
-}
-.esquinas span {
-  position: absolute;
-  width: 30px;
-  height: 30px;
-  border-color: #ffffff;
-  border-style: solid;
-  border-width: 0;
-}
-.esquinas span:nth-child(1) { left: 0; top: 0; border-left-width: 3px; border-top-width: 3px; border-top-left-radius: 8px; }
-.esquinas span:nth-child(2) { right: 0; top: 0; border-right-width: 3px; border-top-width: 3px; border-top-right-radius: 8px; }
-.esquinas span:nth-child(3) { left: 0; bottom: 0; border-left-width: 3px; border-bottom-width: 3px; border-bottom-left-radius: 8px; }
-.esquinas span:nth-child(4) { right: 0; bottom: 0; border-right-width: 3px; border-bottom-width: 3px; border-bottom-right-radius: 8px; }
 
 .guia {
   position: absolute;
-  top: 18px;
+  top: 14px;
   left: 50%;
   transform: translateX(-50%);
-  background: rgba(0, 0, 0, 0.55);
+  z-index: 3;
+  background: rgba(0, 0, 0, 0.6);
   color: #ffffff;
   font-size: 13px;
-  font-weight: 600;
-  padding: 6px 14px;
+  font-weight: 700;
+  padding: 7px 14px;
   border-radius: 999px;
   white-space: nowrap;
+  pointer-events: none;
 }
 
 .mensajeVisor {
   position: absolute;
   inset: 0;
+  z-index: 4;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -100,6 +78,7 @@
   padding: 24px;
   text-align: center;
   color: #fee2cc;
+  background: #3a1418;
   font-size: 15px;
   line-height: 1.5;
 }
@@ -107,6 +86,87 @@
   margin: 0;
   max-width: 420px;
 }
+
+/* ---------- Editor de recorte (después de la foto) ---------- */
+.lienzoRecorte {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  background: #3a1418;
+  border-radius: 24px;
+  min-height: 240px;
+}
+@media (max-width: 599px) {
+  .lienzoRecorte {
+    padding: 10px;
+    border-radius: 20px;
+  }
+}
+
+.marcoImagen {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  border-radius: 8px;
+  line-height: 0;
+  touch-action: none;
+  user-select: none;
+}
+.imagenRecorte {
+  display: block;
+  max-width: 100%;
+  max-height: 66vh;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+@media (max-width: 599px) {
+  .imagenRecorte {
+    max-height: 58vh;
+  }
+}
+
+/* ---------- Recuadro ajustable (en vivo y en el recorte) ---------- */
+.recuadro {
+  position: absolute;
+  z-index: 2;
+  border: 2px solid #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 0 0 9999px rgba(20, 6, 8, 0.55);
+  cursor: move;
+  touch-action: none;
+}
+
+.asa {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  touch-action: none;
+}
+.asa::before {
+  content: "";
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border: 0 solid #fdac97;
+}
+.nw { left: -14px; top: -14px; cursor: nwse-resize; }
+.ne { right: -14px; top: -14px; cursor: nesw-resize; }
+.sw { left: -14px; bottom: -14px; cursor: nesw-resize; }
+.se { right: -14px; bottom: -14px; cursor: nwse-resize; }
+.nw::before { left: 12px; top: 12px; border-left-width: 5px; border-top-width: 5px; border-top-left-radius: 12px; }
+.ne::before { right: 12px; top: 12px; border-right-width: 5px; border-top-width: 5px; border-top-right-radius: 12px; }
+.sw::before { left: 12px; bottom: 12px; border-left-width: 5px; border-bottom-width: 5px; border-bottom-left-radius: 12px; }
+.se::before { right: 12px; bottom: 12px; border-right-width: 5px; border-bottom-width: 5px; border-bottom-right-radius: 12px; }
+
+.borde {
+  position: absolute;
+  touch-action: none;
+}
+.bn { top: -12px; left: 30px; right: 30px; height: 24px; cursor: ns-resize; }
+.bs { bottom: -12px; left: 30px; right: 30px; height: 24px; cursor: ns-resize; }
+.bw { left: -12px; top: 30px; bottom: 30px; width: 24px; cursor: ew-resize; }
+.be { right: -12px; top: 30px; bottom: 30px; width: 24px; cursor: ew-resize; }
 
 /* ---------- Controles ---------- */
 .controles {
@@ -167,6 +227,8 @@
 }
 .boton { background: #fdac97; color: #541c25; border: none; }
 .botonSecundario { background: #ffffff; color: #541c25; border: 1.5px solid #f5bca9; font-weight: 700; }
+.boton:disabled,
+.botonSecundario:disabled { opacity: 0.6; cursor: default; }
 
 .nota {
   margin: 0;
@@ -175,7 +237,7 @@
   color: #7a4b45;
 }
 
-/* ---------- Panel lateral ---------- */
+/* ---------- Consejos ---------- */
 .panel {
   display: flex;
   flex-direction: column;
@@ -196,3 +258,27 @@
 .tarjeta ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
 .tarjeta li { display: flex; gap: 10px; font-size: 14px; line-height: 1.45; color: #541c25; }
 .tarjetaAviso p { margin: 0; font-size: 14px; line-height: 1.5; color: #541c25; }
+
+/* En celular los consejos se pliegan para que la cámara quede arriba, como en Photomath */
+.consejosMovil { display: none; }
+@media (max-width: 599px) {
+  .panel { display: none; }
+  .consejosMovil {
+    display: block;
+    background: #ffffff;
+    border: 1px solid #f0d9c8;
+    border-radius: 16px;
+    padding: 0 16px;
+    color: #541c25;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  .consejosMovil summary {
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .consejosMovil ul { margin: 0 0 14px; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+}
