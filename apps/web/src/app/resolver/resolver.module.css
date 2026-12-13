@@ -84,5 +84,7 @@
   .pagina { padding: 28px var(--margen) 56px; }
   .formulario { width: min(1360px, 100%); padding: 0; background: transparent; box-shadow: none; border-radius: 0; gap: 20px; }
   .seccion { background: #fff; padding: 22px 24px; border-radius: 16px; }
+  .encabezado { grid-template-columns: 54px 1fr; margin-bottom: 32px; }
   .encabezado h1 { font-size: 2rem; }
+  .volver { width: 42px; height: 42px; }
 }

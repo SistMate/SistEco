@@ -120,6 +120,10 @@
 
 /* Laptop: sin tarjeta flotante; contenido centrado y cómodo de leer. */
 @media (min-width: 1024px) {
-  .pantalla { width: min(100% - 2 * var(--margen), 900px); margin: 0 auto; padding: 28px 0 56px; background: transparent; box-shadow: none; border-radius: 0; }
-  .titulo { font-size: 2rem; }
+  .pantalla { width: min(100% - 2 * var(--margen), 1360px); margin: 0 auto; padding: 28px 0 56px; background: transparent; box-shadow: none; border-radius: 0; }
+  .encabezado { gap: 0; margin-bottom: 32px; }
+  .volver { margin-right: 12px; }
+  .volver { width: 42px; height: 42px; border: 0; border-radius: 50%; background: #F4F2F1; font-size: 1.25rem; }
+  .titulo { font-size: 2rem; line-height: 1; }
+  .subtitulo { margin-top: 7px; font-size: 0.8125rem; }
 }

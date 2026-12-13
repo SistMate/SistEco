@@ -1,23 +1,92 @@
 import type { PuntoGrafico } from "@amortizacion/contratos";
-import { formatoNumero } from "../../utilidades/formatoNumeros";
+import { aNumero, formatoNumero } from "../../utilidades/formatoNumeros";
 import styles from "./resultado.module.css";
 
+type Props = {
+  puntos: PuntoGrafico[];
+  sistema: "PRICE" | "SAC";
+  /** Monto financiado tal como lo entrega el motor (p. ej. "$ 19700.00"). */
+  monto: string;
+  gracia: number;
+};
+
+const SUB = "₀₁₂₃₄₅₆₇₈₉";
+const subindice = (n: number) => String(n).replace(/\d/g, (d) => SUB[Number(d)]);
+
 /**
- * Barras apiladas interés / capital por período, dibujadas con CSS (sin librerías).
- * Cada barra mide lo mismo que su cuota; la parte clara es interés y la oscura capital.
+ * Diagrama de flujo como en el documento de ejercicios: línea de tiempo 0, 1, 2 … n con
+ * una flecha por pago. Solo dibuja los datos del motor; no calcula nada.
  */
-export function GraficoSaldo({ puntos }: { puntos: PuntoGrafico[] }) {
-  const maximo = Math.max(...puntos.map((p) => p.interes + p.capital), 1);
+function DiagramaFlujo({ n, sistema, monto, gracia }: { n: number; sistema: "PRICE" | "SAC"; monto: string; gracia: number }) {
+  // Si son pocos períodos se dibujan todos; si no, 0, 1, 2, …, n-1, n.
+  const marcas: Array<number | "…"> = n <= 6 ? Array.from({ length: n + 1 }, (_, i) => i) : [0, 1, 2, "…", n - 1, n];
+
+  const etiqueta = (k: number): string => {
+    if (k <= gracia) return `I${subindice(k)}`;
+    return sistema === "PRICE" ? "A" : `C${subindice(k)}`;
+  };
+
+  const x0 = 100;
+  const x1 = 900;
+  const paso = (x1 - x0) / (marcas.length - 1);
+  const id = `flecha-${sistema}`;
 
   return (
-    <section className={styles.grafico} aria-label="Evolución de interés y capital por período">
-      <h3 className={styles.graficoTitulo}>Cada cuota paga más capital y menos interés</h3>
+    <figure className={styles.figura}>
+      <svg viewBox="0 -26 1000 246" role="img" aria-label="Diagrama de flujo de la deuda" className={styles.diagrama}>
+        <defs>
+          <marker id={id} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+            <path d="M0 0 L10 5 L0 10 Z" fill="currentColor" />
+          </marker>
+        </defs>
+        <line x1={x0 - 50} y1="48" x2={x1 + 50} y2="48" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+        {marcas.map((k, i) => {
+          const x = x0 + i * paso;
+          if (k === "…") {
+            return <text key="puntos" x={x} y="60" textAnchor="middle" className={styles.svgTexto}>…</text>;
+          }
+          return (
+            <g key={k}>
+              <text x={x} y="28" textAnchor="middle" className={styles.svgTexto}>{k}</text>
+              <line x1={x} y1="48" x2={x} y2="104" stroke="currentColor" strokeWidth="3" markerEnd={`url(#${id})`} />
+              {k === 0 ? (
+                <text x={x} y="152" textAnchor="middle" className={`${styles.svgTexto} ${styles.svgPrestamo}`}>
+                  <tspan x={x}>P =</tspan>
+                  <tspan x={x} dy="54">{formatoNumero(aNumero(monto), 0)}</tspan>
+                </text>
+              ) : (
+                <text x={x} y="152" textAnchor="middle" className={styles.svgTexto}>{etiqueta(k)}</text>
+              )}
+            </g>
+          );
+        })}
+      </svg>
+      <figcaption>El préstamo entra en 0 y se paga en cada período.</figcaption>
+    </figure>
+  );
+}
+
+/**
+ * Diagrama de flujo + barras finas de interés y capital por período.
+ * Cada barra mide lo mismo que su cuota; la parte clara es interés y la oscura capital.
+ */
+export function GraficoSaldo({ puntos, sistema, monto, gracia }: Props) {
+  const maximo = Math.max(...puntos.map((p) => p.interes + p.capital), 1);
+  // Con muchos períodos solo se rotulan algunos para que quepan en pantalla.
+  const salto = puntos.length <= 16 ? 1 : Math.ceil(puntos.length / 12);
+
+  return (
+    <section className={styles.grafico} aria-label="Diagrama de flujo y composición de las cuotas">
+      <h3 className={styles.graficoTitulo}>Diagrama de flujo</h3>
+      <DiagramaFlujo n={puntos.length} sistema={sistema} monto={monto} gracia={gracia} />
+
+      <h3 className={styles.graficoTitulo}>Composición de cada cuota</h3>
       <div className={styles.leyenda}>
         <span><i className={styles.puntoInteres} /> Interés</span>
         <span><i className={styles.puntoCapital} /> Capital</span>
       </div>
 
-      <div className={styles.barras}>
+      <div className={styles.barras} style={{ gap: puntos.length > 24 ? 1 : undefined }} role="img" aria-label="Interés y capital por período">
         {puntos.map((p) => (
           <div key={p.periodo} className={styles.columna}>
             <div
@@ -28,7 +97,7 @@ export function GraficoSaldo({ puntos }: { puntos: PuntoGrafico[] }) {
               <div className={styles.segmentoInteres} style={{ flexGrow: p.interes }} />
               <div className={styles.segmentoCapital} style={{ flexGrow: p.capital }} />
             </div>
-            <span className={styles.periodo}>{p.periodo}</span>
+            <span className={styles.periodo}>{salto === 1 || p.periodo === 1 || p.periodo % salto === 0 ? p.periodo : ""}</span>
           </div>
         ))}
       </div>

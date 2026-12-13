@@ -119,20 +119,30 @@
 }
 .tabla td { padding: 9px 12px; text-align: right; white-space: nowrap; border-top: 1px solid var(--arena); }
 .tabla th:first-child, .tabla td:first-child { text-align: center; }
+.tabla th small { display: block; margin-top: 2px; font-size: 0.6875rem; font-weight: 400; color: var(--texto-secundario); }
+.tabla tfoot td { font-weight: 800; border-top: 2px solid var(--texto); }
+.filaGracia td { background: var(--crema); }
+.notaGracia { margin: 0; padding: 8px 12px; font-size: 0.75rem; color: var(--texto-secundario); border-top: 1px solid var(--arena); }
 
 /* Gráfico */
 .grafico { padding: 14px 16px; background: var(--tarjeta); border-radius: 16px; }
 .graficoTitulo { margin: 0 0 8px; font-size: 0.9375rem; }
+.graficoTitulo + .figura { margin-top: 0; }
+.figura { margin: 0 0 22px; }
+.figura figcaption { margin-top: 2px; font-size: 0.75rem; color: var(--texto-secundario); }
+.diagrama { display: block; width: 100%; height: auto; color: var(--texto); }
+.svgTexto { fill: currentColor; font-size: 26px; font-family: inherit; font-variant-numeric: tabular-nums; }
+.svgPrestamo { font-weight: 700; }
 .leyenda { display: flex; gap: 16px; margin-bottom: 12px; font-size: 0.8125rem; color: var(--texto-secundario); }
 .leyenda i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 3px; }
 .puntoInteres { background: var(--primario); }
 .puntoCapital { background: var(--texto); }
-.barras { display: flex; align-items: flex-end; gap: 6px; height: 220px; }
-.columna { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; }
-.barra { width: 100%; display: flex; flex-direction: column; border-radius: 6px 6px 0 0; overflow: hidden; }
+.barras { display: flex; align-items: flex-end; justify-content: center; gap: 6px; height: 200px; padding-bottom: 1.4rem; border-bottom: 2px solid var(--arena); }
+.columna { flex: 1; min-width: 0; max-width: 34px; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; }
+.barra { width: 100%; display: flex; flex-direction: column; border-radius: 5px 5px 0 0; overflow: hidden; }
 .segmentoInteres { background: var(--primario); min-height: 0; }
 .segmentoCapital { background: var(--texto); min-height: 0; }
-.periodo { font-size: 0.7812rem; color: var(--texto-secundario); font-variant-numeric: tabular-nums; }
+.periodo { height: 0; overflow: visible; transform: translateY(1.2rem); white-space: nowrap; font-size: 0.7812rem; color: var(--texto-secundario); font-variant-numeric: tabular-nums; }
 
 /* Botones */
 .acciones { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 18px; }
@@ -167,4 +177,9 @@
 /* Laptop: aprovecha todo el ancho disponible. */
 @media (min-width: 1024px) {
   .pantalla { max-width: 1360px; padding: 28px var(--margen) 56px; }
+}
+
+/* Celular: el diagrama de flujo cabe completo, con letra más grande para que se lea. */
+@media (max-width: 600px) {
+  .svgTexto { font-size: 46px; }
 }

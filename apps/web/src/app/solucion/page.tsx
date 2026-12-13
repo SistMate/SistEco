@@ -7,6 +7,7 @@ import { BotonesExportar } from "../../modulos/resultado/BotonesExportar";
 import { GraficoSaldo } from "../../modulos/resultado/GraficoSaldo";
 import { PasoAPaso } from "../../modulos/resultado/PasoAPaso";
 import { TablaAmortizacion } from "../../modulos/resultado/TablaAmortizacion";
+import { pasosDocx } from "../../modulos/resultado/pasosDocx";
 import { TarjetaResumen } from "../../modulos/resultado/TarjetaResumen";
 import { Resolucion, leerResolucion, limpiarEjercicio, marcarEdicion } from "../../estado/ejercicioActual";
 import { formatoDinero } from "../../utilidades/formatoNumeros";
@@ -134,14 +135,14 @@ export default function SolucionPage() {
             ))}
           </div>
 
-          {pestana === "pasos" && <PasoAPaso pasos={actual.pasos} />}
+          {pestana === "pasos" && <PasoAPaso pasos={pasosDocx(actual, ejercicio)} />}
           {pestana === "tabla" && (
             <>
-              <TablaAmortizacion filas={actual.tabla} />
+              <TablaAmortizacion filas={actual.tabla} metricas={actual.metricas} sistema={actual.sistema} frecuencia={ejercicio.pagos.frecuencia} gracia={ejercicio.gracia} />
               <p className={styles.notaRedondeo}>Los totales pueden diferir en ±0,01 por redondeo.</p>
             </>
           )}
-          {pestana === "grafico" && <GraficoSaldo puntos={actual.grafico} />}
+          {pestana === "grafico" && <GraficoSaldo puntos={actual.grafico} sistema={actual.sistema} monto={actual.metricas.monto} gracia={ejercicio.gracia} />}
         </section>
       </div>
 
