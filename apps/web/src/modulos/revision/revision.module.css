@@ -1,19 +1,19 @@
-.supuestos { margin-bottom: 14px; padding: 12px 14px; font-size: 13px; background: var(--crema); border: 1px solid var(--salmon); border-radius: 14px; }
+.supuestos { margin-bottom: 14px; padding: 12px 14px; font-size: 0.875rem; background: var(--crema); border: 1px solid var(--salmon); border-radius: 14px; }
 .supuestos strong { display: block; margin-bottom: 4px; }
 .supuestos p { margin: 2px 0; color: var(--texto); }
 .supuestoAyuda { color: var(--texto-secundario) !important; }
 
 .seccion { display: grid; gap: 8px; margin-bottom: 14px; padding: 14px; background: var(--tarjeta); border: 1px solid var(--arena); border-radius: 16px; }
-.seccion h2 { margin: 0; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--texto-secundario); }
-.seccion label, .etiquetaSuelta { display: grid; gap: 4px; font-size: 12px; font-weight: 700; }
-.seccion input, .seccion select { width: 100%; padding: 11px 12px; font: inherit; font-size: 15px; color: var(--texto); background: var(--tarjeta); border: 1px solid var(--borde-campo, #E2B9A3); border-radius: 12px; }
+.seccion h2 { margin: 0; font-size: 0.7812rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--texto-secundario); }
+.seccion label, .etiquetaSuelta { display: grid; gap: 4px; font-size: 0.8125rem; font-weight: 700; }
+.seccion input, .seccion select { width: 100%; padding: 11px 12px; font: inherit; font-size: 0.9375rem; color: var(--texto); background: var(--tarjeta); border: 1px solid var(--borde-campo, #E2B9A3); border-radius: 12px; }
 .seccion input:focus, .seccion select:focus { outline: 2px solid var(--primario); outline-offset: 1px; }
 
 .prefijo, .sufijo { display: flex; align-items: center; gap: 6px; }
 .prefijo span, .sufijo span { font-weight: 700; color: var(--texto-secundario); }
 .tresColumnas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .dosColumnas { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.opcionales summary { cursor: pointer; font-size: 13px; font-weight: 700; }
+.opcionales summary { cursor: pointer; font-size: 0.875rem; font-weight: 700; }
 .opcionales .tresColumnas { margin-top: 10px; }
 
 .segmentado { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; background: var(--crema); border-radius: 14px; }
@@ -22,5 +22,11 @@
 
 .gracia { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .gracia div { display: grid; }
-.gracia span { font-size: 11px; color: var(--texto-secundario); }
+.gracia span { font-size: 0.7812rem; color: var(--texto-secundario); }
 .gracia input { width: 84px; text-align: center; font-weight: 800; }
+
+/* Celulares de 400 px o menos: el primer campo ocupa toda la fila para que nada se corte */
+@media (max-width: 400px) {
+  .tresColumnas { grid-template-columns: 1fr 1fr; }
+  .tresColumnas > :first-child { grid-column: 1 / -1; }
+}

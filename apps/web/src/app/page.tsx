@@ -3,10 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import styles from "./inicio.module.css";
+import BarraEscritorio from "../componentes/comunes/BarraEscritorio";
 
 const ejemplos = [
   { etiqueta: "Ej. 1", descripcion: "15 000 en 10 cuotas", datos: { monto: 15000, tasa: { valor: 15, tipo: "Efectiva", periodo: "Anual" }, pagos: { cuotas: 10, frecuencia: "Semestral" }, sistema: "PRICE", gracia: 0, supuestos: [] } },
-  { etiqueta: "Ej. 3", descripcion: "$1. 15 000 a 6 meses", datos: { monto: 15000, tasa: { valor: 15, tipo: "Efectiva", periodo: "Mensual" }, pagos: { cuotas: 6, frecuencia: "Mensual" }, sistema: "SAC", gracia: 0, supuestos: [] } },
+  { etiqueta: "Ej. 3", descripcion: "$15 000 a 6 meses", datos: { monto: 15000, tasa: { valor: 19, tipo: "Nominal", periodo: "Anual" }, pagos: { cuotas: 6, frecuencia: "Mensual" }, sistema: "SAC", gracia: 0, supuestos: [] } },
   { etiqueta: "Ej. 6", descripcion: "$900 a 7 meses", datos: { monto: 900, tasa: { valor: 1.5, tipo: "Efectiva", periodo: "Mensual" }, pagos: { cuotas: 7, frecuencia: "Mensual" }, sistema: "PRICE", gracia: 1, supuestos: ["Se paga interés durante el período de gracia."] } },
 ];
 
@@ -112,6 +113,7 @@ export default function HomePage() {
           <div className={styles.portadaSistemas} aria-label="Sistemas disponibles">
             <span>PRICE</span>
             <span>SAC</span>
+            <span>AMERICANO</span>
           </div>
 
           <button type="button" className={styles.entrar} onClick={entrarAlProyecto}>
@@ -126,6 +128,8 @@ export default function HomePage() {
   }
 
   return (
+    <>
+    <BarraEscritorio forzar />
     <main className={styles.pagina}>
       <article className={styles.panel}>
         <header className={styles.logoRow}>
@@ -177,5 +181,6 @@ export default function HomePage() {
         </nav>
       </article>
     </main>
+    </>
   );
 }

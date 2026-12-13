@@ -1,23 +1,43 @@
-.pantalla { max-width: 1200px; width: 100%; margin: 0 auto; padding: clamp(16px, 3vw, 40px); padding-bottom: 110px; min-height: 100vh; background: var(--fondo); color: var(--texto); }
-.encabezado { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
-.titulos { flex: 1; }
-.volver { display: grid; place-items: center; width: 40px; height: 40px; background: var(--tarjeta); border: 1px solid var(--arena); border-radius: 12px; color: var(--texto); text-decoration: none; }
-.titulo { margin: 0; font-size: 26px; line-height: 1.1; font-weight: 800; }
-.subtitulo { margin: 2px 0 0; font-size: 11px; color: var(--texto-secundario); }
+.pantalla { width: min(100%, 520px); margin: 0 auto; padding: 20px var(--espacio-pagina) calc(110px + env(safe-area-inset-bottom)); min-height: 100vh; min-height: 100dvh; background: var(--fondo); color: var(--texto); }
+.encabezado { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 16px; }
+.titulos { flex: 1 1 11.5rem; min-width: 0; }
+.volver { display: grid; place-items: center; width: 44px; height: 44px; background: var(--tarjeta); border: 1px solid var(--arena); border-radius: 12px; color: var(--texto); text-decoration: none; }
+.titulo { margin: 0; font-size: 1.625rem; line-height: 1.1; font-weight: 800; }
+.subtitulo { margin: 2px 0 0; font-size: 0.7812rem; color: var(--texto-secundario); }
 
-.confianza { padding: 5px 10px; font-size: 11px; font-weight: 700; border-radius: 999px; background: var(--crema); }
+.confianza { padding: 5px 10px; font-size: 0.7812rem; font-weight: 700; border-radius: 999px; background: var(--crema); }
 .confianza_alta { background: var(--rosa-claro); border: 1px solid var(--salmon); }
 .confianza_media { background: var(--crema); }
 .confianza_baja { background: var(--salmon); }
 
-.errores { margin-bottom: 12px; padding: 12px 14px; font-size: 13px; color: var(--error, #A1332A); background: var(--rosa-claro); border: 1px solid var(--salmon); border-radius: 14px; }
+.errores { margin-bottom: 12px; padding: 12px 14px; font-size: 0.875rem; color: var(--error, #A1332A); background: var(--rosa-claro); border: 1px solid var(--salmon); border-radius: 14px; }
 .errores p { margin: 2px 0; }
 
-.barraAccion { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 16px 18px; background: linear-gradient(to top, var(--fondo) 70%, transparent); }
-.resolver { display: block; width: 100%; max-width: 448px; margin: 0 auto; padding: 15px; font: inherit; font-size: 16px; font-weight: 800; color: var(--texto); background: var(--primario); border: 0; border-radius: 14px; cursor: pointer; }
+.barraAccion { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px var(--espacio-pagina) calc(18px + env(safe-area-inset-bottom)); background: linear-gradient(to top, var(--fondo) 70%, transparent); }
+.resolver { display: block; width: 100%; max-width: 448px; margin: 0 auto; padding: 15px; font: inherit; font-size: 1rem; font-weight: 800; color: var(--texto); background: var(--primario); border: 0; border-radius: 14px; cursor: pointer; }
 .resolver:disabled { opacity: 0.6; cursor: wait; }
 
-.vacio { display: grid; gap: 10px; padding: 20px 16px; text-align: center; background: var(--tarjeta); border: 1px solid var(--arena); border-radius: 16px; }
+.vacio { grid-column: 1 / -1; display: grid; gap: 10px; padding: 20px 16px; text-align: center; background: var(--tarjeta); border: 1px solid var(--arena); border-radius: 16px; }
 .enlacePrimario, .enlaceSecundario { display: block; padding: 13px; font-weight: 700; text-decoration: none; color: var(--texto); border-radius: 14px; }
 .enlacePrimario { background: var(--primario); }
 .enlaceSecundario { background: var(--fondo); border: 1px solid var(--arena); }
+
+/* Tablet: tarjeta centrada y botón dentro de la tarjeta */
+@media (min-width: 768px) {
+  .pantalla { width: min(100% - 48px, 640px); min-height: 0; margin-block: 40px; padding: 32px 36px 36px; background: var(--tarjeta); border-radius: 28px; box-shadow: var(--sombra-tarjeta); }
+  .barraAccion { position: static; padding: 6px 0 0; background: none; }
+  .resolver { max-width: none; }
+}
+
+/* Laptop: dos columnas (préstamo | tasa) y pagos a todo el ancho */
+@media (min-width: 1024px) {
+  .pantalla { width: min(100% - 64px, 960px); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20px; align-content: start; }
+  .pantalla > header, .pantalla > aside, .pantalla > .errores, .pantalla > .barraAccion { grid-column: 1 / -1; }
+  .pantalla > section:nth-of-type(3) { grid-column: 1 / -1; }
+}
+
+/* Laptop: pantalla a todo el ancho, sin tarjeta flotante. */
+@media (min-width: 1024px) {
+  .pantalla { width: min(100% - 2 * var(--margen), 1360px); margin: 0 auto; padding: 28px 0 56px; background: transparent; box-shadow: none; border-radius: 0; column-gap: 20px; }
+  .titulo { font-size: 2rem; }
+}

@@ -1,6 +1,6 @@
 .panel { display: flex; flex-direction: column; gap: 12px; }
 
-.etiqueta { font-size: 11px; font-weight: 700; color: var(--texto); }
+.etiqueta { font-size: 0.7812rem; font-weight: 700; color: var(--texto); }
 
 .areaTexto {
   width: 100%;
@@ -8,7 +8,7 @@
   min-height: 190px;
   padding: 14px;
   font: inherit;
-  font-size: 15px;
+  font-size: 0.9375rem;
   line-height: 1.5;
   color: var(--texto);
   background: var(--tarjeta);
@@ -20,7 +20,7 @@
 .pie {
   display: flex;
   justify-content: space-between;
-  font-size: 11px;
+  font-size: 0.7812rem;
   color: var(--texto-secundario);
 }
 .contador { font-variant-numeric: tabular-nums; }
@@ -29,7 +29,7 @@
   padding: 12px 14px;
   background: var(--crema);
   border-radius: 14px;
-  font-size: 13px;
+  font-size: 0.875rem;
   color: var(--texto);
 }
 .consejo p { margin: 4px 0 0; color: var(--texto-secundario); }
@@ -38,7 +38,7 @@
   width: 100%;
   padding: 14px;
   font: inherit;
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 700;
   color: var(--texto);
   border-radius: 14px;
@@ -62,7 +62,7 @@
   top: 14px; left: 50%;
   transform: translateX(-50%);
   padding: 6px 12px;
-  font-size: 12px;
+  font-size: 0.8125rem;
   color: #fff;
   background: rgba(0, 0, 0, 0.45);
   border-radius: 999px;
@@ -78,7 +78,7 @@
 .controles { display: flex; align-items: center; justify-content: space-around; }
 .botonIcono {
   width: 48px; height: 48px;
-  font-size: 20px;
+  font-size: 1.25rem;
   background: var(--tarjeta);
   border: 1px solid var(--arena);
   border-radius: 14px;
@@ -95,5 +95,5 @@
 }
 .botonCaptura:disabled { opacity: 0.5; cursor: not-allowed; }
 
-.nota { margin: 0; font-size: 12px; text-align: center; color: var(--texto-secundario); }
-.errorLocal { margin: 0; font-size: 13px; text-align: center; color: #9b2c2c; }
+.nota { margin: 0; font-size: 0.8125rem; text-align: center; color: var(--texto-secundario); }
+.errorLocal { margin: 0; font-size: 0.875rem; text-align: center; color: #9b2c2c; }

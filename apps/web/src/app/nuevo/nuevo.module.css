@@ -1,32 +1,42 @@
 .pantalla {
-  max-width: 1200px;
-  width: 100%;
+  width: min(100%, 520px);
   margin: 0 auto;
-  padding: clamp(16px, 3vw, 40px);
+  padding: 20px var(--espacio-pagina) calc(32px + env(safe-area-inset-bottom));
   min-height: 100vh;
+  min-height: 100dvh;
   background: var(--fondo);
   color: var(--texto);
+}
+
+/* Tablet y laptop: la pantalla se muestra como una tarjeta centrada */
+@media (min-width: 768px) {
+  .pantalla {
+    width: min(100% - 48px, 640px);
+    min-height: 0;
+    margin-block: 40px;
+    padding: 32px 36px 36px;
+    background: var(--tarjeta);
+    border-radius: 28px;
+    box-shadow: var(--sombra-tarjeta);
+  }
 }
 
 .encabezado { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
 .volver {
   display: grid; place-items: center;
-  width: 44px; height: 44px;
-  min-width: 44px; min-height: 44px;
+  width: 40px; height: 40px;
   background: var(--tarjeta);
   border: 1px solid var(--arena);
   border-radius: 12px;
   color: var(--texto);
   text-decoration: none;
 }
-.titulo { margin: 0; font-size: 29px; line-height: 1.1; font-weight: 800; }
-.subtitulo { margin: 2px 0 0; font-size: 11px; color: var(--texto-secundario); }
+.titulo { margin: 0; font-size: 1.8125rem; line-height: 1.1; font-weight: 800; }
+.subtitulo { margin: 2px 0 0; font-size: 0.7812rem; color: var(--texto-secundario); }
 
 .pestanas {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  width: 100%;
-  max-width: 420px;
   gap: 4px;
   padding: 4px;
   margin-bottom: 16px;
@@ -34,7 +44,6 @@
   border-radius: 14px;
 }
 .pestana, .activa {
-  min-height: 44px;
   padding: 10px;
   font: inherit;
   font-weight: 700;
@@ -49,27 +58,11 @@
 .error {
   margin: 0 0 12px;
   padding: 12px 14px;
-  font-size: 13px;
+  font-size: 0.875rem;
   color: var(--error, #A1332A);
   background: var(--rosa-claro);
   border: 1px solid var(--salmon);
   border-radius: 14px;
-}
-
-.capturaFoto {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(240px, 320px);
-  align-items: start;
-  gap: 24px;
-}
-
-.consejosFoto {
-  padding: 20px;
-  color: var(--texto);
-  background: var(--crema);
-  border-radius: 16px;
-  font-size: 14px;
-  line-height: 1.6;
 }
 
 .aclaracion {
@@ -88,13 +81,13 @@
 }
 
 .aclaracion h2 {
-  font-size: 17px;
+  font-size: 1.0625rem;
 }
 
 .aclaracion p,
 .aclaracion small {
   color: var(--texto-secundario);
-  font-size: 13px;
+  font-size: 0.875rem;
 }
 
 .aclaracion input {
@@ -125,9 +118,8 @@
   opacity: 0.6;
 }
 
-@media (max-width: 700px) {
-  .capturaFoto {
-    grid-template-columns: 1fr;
-    gap: 16px;
-  }
+/* Laptop: sin tarjeta flotante; contenido centrado y cómodo de leer. */
+@media (min-width: 1024px) {
+  .pantalla { width: min(100% - 2 * var(--margen), 900px); margin: 0 auto; padding: 28px 0 56px; background: transparent; box-shadow: none; border-radius: 0; }
+  .titulo { font-size: 2rem; }
 }
