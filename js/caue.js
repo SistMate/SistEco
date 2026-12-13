@@ -1,15 +1,15 @@
 
 /* ==========================================================================
-   caue.js | Grupo 16 | CAUE (Persona 2)
+   caue.js | Grupo 8 | CAUE (Persona 2)
    --------------------------------------------------------------------------
    Calcula el Costo Anual Uniforme Equivalente.
    Depende de los factores definidos en formulas.js.
-   Todo vive dentro del objeto global G16.
+   Todo vive dentro del objeto global G8.
    La tasa i siempre entra como decimal (10 % = 0.10).
    ========================================================================== */
 
 (function (global) {
-  const G16 = global.G16 || {};
+  const G8 = global.G8 || {};
 
   // ---------------------------------------------------------
   // 1. VALIDACIONES
@@ -68,8 +68,8 @@
 
   function obtenerFactores(i, n) {
     if (
-      typeof G16.factorAP !== 'function' ||
-      typeof G16.factorAF !== 'function'
+      typeof G8.factorAP !== 'function' ||
+      typeof G8.factorAF !== 'function'
     ) {
       throw new Error(
         'No se encontraron los factores financieros. Cargue formulas.js primero.'
@@ -77,8 +77,8 @@
     }
 
     return {
-      ap: G16.factorAP(i, n),
-      af: G16.factorAF(i, n)
+      ap: G8.factorAP(i, n),
+      af: G8.factorAF(i, n)
     };
   }
 
@@ -160,7 +160,7 @@
         datos.valorResidual * Math.pow(1 + i, -fin);
     }
 
-    const factorAPTotal = G16.factorAP(i, vidaTotal);
+    const factorAPTotal = G8.factorAP(i, vidaTotal);
 
     return valorPresenteTotal * factorAPTotal;
   }
@@ -202,7 +202,7 @@
   // ---------------------------------------------------------
 
   const CONFIG_CAUE = {
-    title: 'Grupo 16 · CAUE (Costo Anual Uniforme Equivalente)',
+    title: 'Grupo 8 · CAUE (Costo Anual Uniforme Equivalente)',
 
     desc:
       'Compara dos alternativas de inversión mediante el Costo Anual Uniforme Equivalente. La alternativa con el menor CAUE representa el menor costo anual.',
@@ -770,15 +770,15 @@
   }
 
   // ---------------------------------------------------------
-  // 8. EXPORTACIÓN AL OBJETO GLOBAL G16
+  // 8. EXPORTACIÓN AL OBJETO GLOBAL G8
   // ---------------------------------------------------------
 
-  G16.caue = caue;
-  G16.caueCiclos = caueCiclos;
-  G16.compararCaue = compararCaue;
-  G16.CONFIG_CAUE = CONFIG_CAUE;
-  G16.htmlResultadoCaue = htmlResultadoCaue;
+  G8.caue = caue;
+  G8.caueCiclos = caueCiclos;
+  G8.compararCaue = compararCaue;
+  G8.CONFIG_CAUE = CONFIG_CAUE;
+  G8.htmlResultadoCaue = htmlResultadoCaue;
 
-  global.G16 = G16;
+  global.G8 = G8;
 
 })(globalThis);

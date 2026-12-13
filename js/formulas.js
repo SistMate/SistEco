@@ -1,12 +1,12 @@
 /* ==========================================================================
-   formulas.js  |  Grupo 16  |  Factores financieros base (Persona 1)
+   formulas.js  |  Grupo 8  |  Factores financieros base (Persona 1)
    --------------------------------------------------------------------------
-   Todo vive dentro del objeto global G16. No usa import/export.
+   Todo vive dentro del objeto global G8. No usa import/export.
    La tasa i entra SIEMPRE como decimal (10 % = 0.10) y n como entero >= 1.
    Estas funciones no tocan la página: solo calculan.
    ========================================================================== */
 (function (global) {
-  const G16 = global.G16 || {};
+  const G8 = global.G8 || {};
 
   // Valida tasa y periodos. Lanza un Error con mensaje claro si algo está mal.
   function validarTasaYPeriodos(i, n) {
@@ -36,10 +36,10 @@
     return Math.pow(1 + i, -n);
   }
 
-  G16.validarTasaYPeriodos = validarTasaYPeriodos; // extra: la pueden reusar caue.js y vaue.js
-  G16.factorAP = factorAP;
-  G16.factorAF = factorAF;
-  G16.factorPF = factorPF;
+  G8.validarTasaYPeriodos = validarTasaYPeriodos; // extra: la pueden reusar caue.js y vaue.js
+  G8.factorAP = factorAP;
+  G8.factorAF = factorAF;
+  G8.factorPF = factorPF;
 
-  global.G16 = G16;
+  global.G8 = G8;
 })(globalThis);

@@ -1,14 +1,14 @@
 /* ==========================================================================
-   vaue.js  |  Grupo 16  |  VAUE (Persona 3)
+   vaue.js  |  Grupo 8  |  VAUE (Persona 3)
    --------------------------------------------------------------------------
    Calcula el Valor Anual Uniforme Equivalente.
    Depende de los factores definidos en formulas.js.
-   Todo vive dentro del objeto global G16. No usa import/export.
+   Todo vive dentro del objeto global G8. No usa import/export.
    La tasa i siempre entra como decimal (10 % = 0.10).
    ========================================================================== */
 
 (function (global) {
-    const G16 = global.G16 || {};
+    const G8 = global.G8 || {};
 
     // ---------------------------------------------------------
     // 1. VALIDACIONES Y FACTORES
@@ -69,8 +69,8 @@
 
     function obtenerFactores(i, n) {
         if (
-            typeof G16.factorAP !== 'function' ||
-            typeof G16.factorAF !== 'function'
+            typeof G8.factorAP !== 'function' ||
+            typeof G8.factorAF !== 'function'
         ) {
             throw new Error(
                 'No se encontraron los factores financieros. Cargue formulas.js primero.'
@@ -78,8 +78,8 @@
         }
 
         return {
-            ap: G16.factorAP(i, n),
-            af: G16.factorAF(i, n)
+            ap: G8.factorAP(i, n),
+            af: G8.factorAF(i, n)
         };
     }
 
@@ -148,7 +148,7 @@
     // ---------------------------------------------------------
 
     const CONFIG_VAUE = {
-        title: 'Grupo 16 · VAUE (Valor Anual Uniforme Equivalente)',
+        title: 'Grupo 8 · VAUE (Valor Anual Uniforme Equivalente)',
 
         desc:
             'Compara dos alternativas mediante el Valor Anual Uniforme Equivalente. Conviene la alternativa con el mayor VAUE, siempre que sea mayor o igual a cero (cumpla con la TMA).',
@@ -742,13 +742,13 @@
     }
 
     // ---------------------------------------------------------
-    // 8. EXPORTACIÓN AL OBJETO GLOBAL G16
+    // 8. EXPORTACIÓN AL OBJETO GLOBAL G8
     // ---------------------------------------------------------
 
-    G16.vaue = vaue;
-    G16.compararVaue = compararVaue;
-    G16.CONFIG_VAUE = CONFIG_VAUE;
-    G16.htmlResultadoVaue = htmlResultadoVaue;
+    G8.vaue = vaue;
+    G8.compararVaue = compararVaue;
+    G8.CONFIG_VAUE = CONFIG_VAUE;
+    G8.htmlResultadoVaue = htmlResultadoVaue;
 
-    global.G16 = G16;
+    global.G8 = G8;
 })(globalThis);

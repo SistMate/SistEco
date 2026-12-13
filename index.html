@@ -470,14 +470,14 @@
           </div>
         </div>
 
-        <!-- ===== Grupo 16: CAUE y VAUE ===== -->
+        <!-- ===== Grupo 8: CAUE y VAUE ===== -->
         <div class="pt-3 px-1">
           <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-brand-50 text-brand-700 dark:bg-brand-900/50 dark:text-brand-100">
-            Grupo 16 &bull; CAUE y VAUE
+            Grupo 8 &bull; CAUE y VAUE
           </span>
         </div>
 
-        <!-- Tarjeta 6 (Grupo 16): CAUE: Costo Anual Uniforme Equivalente -->
+        <!-- Tarjeta 6 (Grupo 8): CAUE: Costo Anual Uniforme Equivalente -->
         <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
           <button type="button" onclick="toggleAccordion(this)" class="w-full px-5 py-4 text-left flex items-center justify-between gap-3 font-bold text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-slate-800/50 transition">
             <span class="flex items-center gap-2.5 text-sm sm:text-base">
@@ -509,7 +509,7 @@
           </div>
         </div>
 
-        <!-- Tarjeta 7 (Grupo 16): VAUE: Valor Anual Uniforme Equivalente -->
+        <!-- Tarjeta 7 (Grupo 8): VAUE: Valor Anual Uniforme Equivalente -->
         <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
           <button type="button" onclick="toggleAccordion(this)" class="w-full px-5 py-4 text-left flex items-center justify-between gap-3 font-bold text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-slate-800/50 transition">
             <span class="flex items-center gap-2.5 text-sm sm:text-base">
@@ -537,7 +537,7 @@
           </div>
         </div>
 
-        <!-- Tarjeta 8 (Grupo 16): Tips Clave para CAUE y VAUE -->
+        <!-- Tarjeta 8 (Grupo 8): Tips Clave para CAUE y VAUE -->
         <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
           <button type="button" onclick="toggleAccordion(this)" class="w-full px-5 py-4 text-left flex items-center justify-between gap-3 font-bold text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-slate-800/50 transition">
             <span class="flex items-center gap-2.5 text-sm sm:text-base">
@@ -831,7 +831,7 @@
   <!-- ======================================================================= -->
   <!-- LÓGICA DE APLICACIÓN, MOTOR FINANCIERO Y PWA                            -->
   <!-- ======================================================================= -->
-  <!-- Grupo 16: factores financieros (formulas.js), CAUE (caue.js) y VAUE (vaue.js). El orden importa: formulas.js va primero. -->
+  <!-- Grupo 8: factores financieros (formulas.js), CAUE (caue.js) y VAUE (vaue.js). El orden importa: formulas.js va primero. -->
   <script src="js/formulas.js"></script>
   <script src="js/caue.js"></script>
   <script src="js/vaue.js"></script>
@@ -1875,9 +1875,9 @@
       }
 
       // -----------------------------------------------------------------------
-      // GRUPO 16 · CAUE (js/caue.js)
+      // GRUPO 8 · CAUE (js/caue.js)
       // -----------------------------------------------------------------------
-      else if (caseKey === 'g16_caue') {
+      else if (caseKey === 'g8_caue') {
         const iPct = getValidatedNumber('i', { positive: true });
         const inversionA = getValidatedNumber('inversionA', { nonNegative: true });
         const costoA = getValidatedNumber('costoA', { nonNegative: true });
@@ -1890,12 +1890,12 @@
         if ([iPct, inversionA, costoA, vrA, vidaA, inversionB, costoB, vrB, vidaB].some(isNaN)) return;
 
         try {
-          const resultado = G16.compararCaue(
+          const resultado = G8.compararCaue(
             { inversion: inversionA, costoAnual: costoA, valorResidual: vrA, vida: vidaA },
             { inversion: inversionB, costoAnual: costoB, valorResidual: vrB, vida: vidaB },
             iPct / 100
           );
-          html = G16.htmlResultadoCaue(resultado);
+          html = G8.htmlResultadoCaue(resultado);
 
           const g = resultado.ganadora;
           historyRecord = {
@@ -1914,9 +1914,9 @@
       }
 
       // -----------------------------------------------------------------------
-      // GRUPO 16 · VAUE (js/vaue.js)
+      // GRUPO 8 · VAUE (js/vaue.js)
       // -----------------------------------------------------------------------
-      else if (caseKey === 'g16_vaue') {
+      else if (caseKey === 'g8_vaue') {
         const iPct = getValidatedNumber('i', { positive: true });
         const ingresoA = getValidatedNumber('ingresoA', { nonNegative: true });
         const costoA = getValidatedNumber('costoA', { nonNegative: true });
@@ -1931,12 +1931,12 @@
         if ([iPct, ingresoA, costoA, inversionA, vrA, vidaA, ingresoB, costoB, inversionB, vrB, vidaB].some(isNaN)) return;
 
         try {
-          const resultado = G16.compararVaue(
+          const resultado = G8.compararVaue(
             { ingreso: ingresoA, costoOperativo: costoA, inversion: inversionA, valorResidual: vrA, vida: vidaA },
             { ingreso: ingresoB, costoOperativo: costoB, inversion: inversionB, valorResidual: vrB, vida: vidaB },
             iPct / 100
           );
-          html = G16.htmlResultadoVaue(resultado);
+          html = G8.htmlResultadoVaue(resultado);
 
           const g = resultado.ganadora;
           historyRecord = {
@@ -2086,20 +2086,20 @@
     }
 
     // =========================================================================
-    // 8. CASOS DEL GRUPO 16: CAUE Y VAUE
+    // 8. CASOS DEL GRUPO 8: CAUE Y VAUE
     // Se registran solo si sus archivos (js/caue.js, js/vaue.js) ya están cargados,
     // así el selector nunca muestra un caso que todavía no funciona.
     // =========================================================================
-    const CASOS_G16 = [
-      { key: 'g16_caue', config: 'CONFIG_CAUE', label: 'Grupo 16 · CAUE (Costo Anual Uniforme Equivalente)' },
-      { key: 'g16_vaue', config: 'CONFIG_VAUE', label: 'Grupo 16 · VAUE (Valor Anual Uniforme Equivalente)' }
+    const CASOS_G8 = [
+      { key: 'g8_caue', config: 'CONFIG_CAUE', label: 'Grupo 8 · CAUE (Costo Anual Uniforme Equivalente)' },
+      { key: 'g8_vaue', config: 'CONFIG_VAUE', label: 'Grupo 8 · VAUE (Valor Anual Uniforme Equivalente)' }
     ];
 
-    function registrarCasosG16() {
-      if (!window.G16) return;
+    function registrarCasosG8() {
+      if (!window.G8) return;
       const selector = document.getElementById('case-selector');
-      CASOS_G16.forEach(({ key, config, label }) => {
-        const cfg = window.G16[config];
+      CASOS_G8.forEach(({ key, config, label }) => {
+        const cfg = window.G8[config];
         if (!cfg || CASE_CONFIGS[key]) return;
         CASE_CONFIGS[key] = cfg;
         const opt = document.createElement('option');
@@ -2113,7 +2113,7 @@
     // INICIALIZACIÓN AL CARGAR LA PÁGINA
     // =========================================================================
     window.addEventListener('DOMContentLoaded', () => {
-      registrarCasosG16();
+      registrarCasosG8();
       renderDynamicForm();
       updateHistoryBadges();
     });
