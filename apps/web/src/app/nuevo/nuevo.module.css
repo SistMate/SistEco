@@ -1,10 +1,24 @@
 .pantalla {
-  max-width: 480px;
+  width: min(100%, 520px);
   margin: 0 auto;
-  padding: 20px 16px 32px;
+  padding: 20px var(--espacio-pagina) calc(32px + env(safe-area-inset-bottom));
   min-height: 100vh;
+  min-height: 100dvh;
   background: var(--fondo);
   color: var(--texto);
+}
+
+/* Tablet y laptop: la pantalla se muestra como una tarjeta centrada */
+@media (min-width: 768px) {
+  .pantalla {
+    width: min(100% - 48px, 640px);
+    min-height: 0;
+    margin-block: 40px;
+    padding: 32px 36px 36px;
+    background: var(--tarjeta);
+    border-radius: 28px;
+    box-shadow: var(--sombra-tarjeta);
+  }
 }
 
 .encabezado { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
@@ -17,8 +31,8 @@
   color: var(--texto);
   text-decoration: none;
 }
-.titulo { margin: 0; font-size: 29px; line-height: 1.1; font-weight: 800; }
-.subtitulo { margin: 2px 0 0; font-size: 11px; color: var(--texto-secundario); }
+.titulo { margin: 0; font-size: 1.8125rem; line-height: 1.1; font-weight: 800; }
+.subtitulo { margin: 2px 0 0; font-size: 0.7812rem; color: var(--texto-secundario); }
 
 .pestanas {
   display: grid;
@@ -44,7 +58,7 @@
 .error {
   margin: 0 0 12px;
   padding: 12px 14px;
-  font-size: 13px;
+  font-size: 0.875rem;
   color: var(--error, #A1332A);
   background: var(--rosa-claro);
   border: 1px solid var(--salmon);
@@ -67,13 +81,13 @@
 }
 
 .aclaracion h2 {
-  font-size: 17px;
+  font-size: 1.0625rem;
 }
 
 .aclaracion p,
 .aclaracion small {
   color: var(--texto-secundario);
-  font-size: 13px;
+  font-size: 0.875rem;
 }
 
 .aclaracion input {
@@ -102,4 +116,10 @@
 .aclaracion button:disabled {
   cursor: not-allowed;
   opacity: 0.6;
+}
+
+/* Laptop: sin tarjeta flotante; contenido centrado y cómodo de leer. */
+@media (min-width: 1024px) {
+  .pantalla { width: min(100% - 2 * var(--margen), 900px); margin: 0 auto; padding: 28px 0 56px; background: transparent; box-shadow: none; border-radius: 0; }
+  .titulo { font-size: 2rem; }
 }
