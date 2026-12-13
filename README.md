@@ -63,12 +63,5 @@ Los componentes de componentes/ui los instala shadcn.
 
 5. Deploy: un solo proyecto en Vercel
 
-Se despliega un solo proyecto de Vercel, con Root Directory apps/web.
-
-La API de Hono se monta dentro de Next.js (ruta app/api/...), así que web y API comparten dominio. 
-Las rutas de la API quedan bajo /api (por ejemplo GET /api/v1/salud).
-Las claves van como variables de entorno en Vercel (GEMINI_API_KEY y, cuando se integre Groq, GROQ_API_KEY). Nunca se suben al repo; solo se versionan archivos `.env.example` sin claves.
-Revisar en la configuración del proyecto que esté activada la opción de incluir archivos fuera del Root Directory, porque la web usa packages/.
-Si configuras manualmente el Build Command, usa `cd ../.. && pnpm exec turbo build --filter=web`. Turbo construye los paquetes workspace requeridos y cachea `dist/` y `.next/` para restaurarlos en builds posteriores.
-
+https://amortizacionde-deudas.vercel.app/
 
