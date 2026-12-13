@@ -61,40 +61,7 @@ El único lugar de la web que llama a la API es servicios/clienteApi.ts.
 motor-amortizacion no depende de la web, de la API ni de la IA. Debe poder probarse solo con vitest.
 Los componentes de componentes/ui los instala shadcn.
 
-5. Contratos compartidos
-
-El paquete packages/contratos es la fuente única de validación y tipos para el
-ejercicio, los errores y los resultados. Sus esquemas Zod se importan desde
-@amortizacion/contratos en la API, el motor y la web.
-
-EjercicioSchema valida préstamo, tasa, frecuencia de pagos, sistema y gracia;
-también acepta precio, cuota inicial y bono como datos opcionales, y conserva
-los supuestos de la interpretación. ResultadoSchema valida métricas, pasos,
-filas de amortización y puntos del gráfico. Para el sistema Ambos, la respuesta
-incluye resultados separados y explícitos para PRICE y SAC.
-
-Las respuestas de error usan ErrorResponseSchema, con código, mensaje y detalles
-por campo cuando corresponde. La web vuelve a validar tanto las solicitudes como
-las respuestas de la API antes de utilizarlas.
-
-El motor calcula PRICE, SAC y Ambos con decimal.js. La gracia paga intereses sin
-amortizar capital. El ejercicio puede incluir precio, cuota inicial y bono para
-calcular el monto efectivo financiado. También puede solicitar una incógnita
-distinta de la cuota regular: interés total, composición de la primera cuota,
-total pagado, número de cuotas, tasa o monto.
-
-La página /teoria presenta las fórmulas de PRICE, SAC y gracia. El resultado
-incluye los pasos numéricos, la tabla completa y un gráfico de interés/capital.
-La tabla puede exportarse como archivo CSV compatible con Excel.
-
-La pantalla principal permite acceder al escaneo de una foto, escribir texto,
-abrir el formulario o cargar casos precargados. /ejemplos reúne ejercicios de
-PRICE, SAC, gracia y comparación Ambos, y permite generar tres casos nuevos con
-A.D.D. Los ejemplos escriben el ejercicio inicial
-en sessionStorage y el formulario mantiene los datos entre pantallas. Volver al
-inicio o cambiar de sección limpia la navegación sin recargar datos obsoletos.
-
-6. Deploy: un solo proyecto en Vercel
+5. Deploy: un solo proyecto en Vercel
 
 Se despliega un solo proyecto de Vercel, con Root Directory apps/web.
 
@@ -103,42 +70,5 @@ Las rutas de la API quedan bajo /api (por ejemplo GET /api/v1/salud).
 Las claves van como variables de entorno en Vercel (GEMINI_API_KEY y, cuando se integre Groq, GROQ_API_KEY). Nunca se suben al repo; solo se versionan archivos `.env.example` sin claves.
 Revisar en la configuración del proyecto que esté activada la opción de incluir archivos fuera del Root Directory, porque la web usa packages/.
 Si configuras manualmente el Build Command, usa `cd ../.. && pnpm exec turbo build --filter=web`. Turbo construye los paquetes workspace requeridos y cachea `dist/` y `.next/` para restaurarlos en builds posteriores.
-7. Diseño visual
 
-Colores
-
-Rol	                 Hex	                        Dónde se usa
-Fondo	             #F6F0EA	                   Fondo de todas las pantallas
-Tarjetas	         #FFFFFF	                   Tarjetas y paneles
-Texto principal	     #541C25	                   Títulos y texto general
-Texto secundario	 #7A4B45	                   Etiquetas y texto de apoyo
-Primario	         #FDAC97	                   Botones y la cuota
-Crema	             #FEE2CC	                   Accesos, pestañas y tabla
-Rosa claro	         #FFF2F3	                   Recuadros de resultado
-Salmón	             #F5BCA9	                   Avisos
-Arena	             #F6E9D9	                   Separadores
-
-Además hay colores de apoyo (bordes, interés, error y visor de cámara) 
-
-Variables CSS para globals.css (con los colores de la tabla de arriba):
-
-css
-:root {
-  --fondo: #F6F0EA;
-  --tarjeta: #FFFFFF;
-  --texto: #541C25;
-  --texto-secundario: #7A4B45;
-  --primario: #FDAC97;
-  --crema: #FEE2CC;
-  --rosa-claro: #FFF2F3;
-  --salmon: #F5BCA9;
-  --arena: #F6E9D9;
-}
-
-Tipografía
-
-Fuente: Plus Jakarta Sans 
-Los números van alineados en columnas (font-variant-numeric: tabular-nums), sobre todo en la tabla de amortización.
-Tamaños: título de 29 px, cifra destacada de 34 px, botones de 16 px y etiquetas de 11 px. La tabla completa de tamaños por uso está en el documento de diseño.
-Las fórmulas se dibujan con KaTeX (componentes/comunes/Formula.tsx).
 
