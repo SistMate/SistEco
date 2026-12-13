@@ -3,7 +3,7 @@ Proyecto Sistemas economicos
 
 1. Qué es
 
-Calculadora de amortización de deudas para la exposición. La persona elige un ejercicio (foto, texto o formulario), la app muestra "esto entendí" con los datos editables y entrega la solución paso a paso con su tabla de amortización.
+Calculadora de amortización de deudas para la exposición. La persona elige un ejercicio (foto, texto o calculadora), la app muestra "esto entendí" con los datos editables y entrega la solución paso a paso con su tabla de amortización.
 
 Sistemas a cubrir: PRICE (francés), SAC, americano, tasas, periodos de gracia, gradientes, saldo insoluto y búsqueda de incógnitas (cuota, n, tasa o monto).
 
