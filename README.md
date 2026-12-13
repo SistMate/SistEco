@@ -20,7 +20,7 @@ Pruebas	                    vitest
 Monorepo	                pnpm + Turborepo
 Deploy	                    Vercel
 3. Cómo fluyen los datos
-La persona sube una foto, escribe el enunciado o llena el formulario.
+La persona sube una foto, escribe el enunciado o llena la calculadora.
 La web llama a la API (interpretar): A.D.D. lee el enunciado y devuelve un Ejercicio validado con zod, o pregunta por un dato ambiguo o faltante.
 La pantalla /resolver muestra los datos interpretados en campos editables para que la persona los corrija.
 La web llama a la API (resolver): el motor calcula y devuelve un Resultado con la tabla y los pasos.
