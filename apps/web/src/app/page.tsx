@@ -158,7 +158,7 @@ export default function HomePage() {
             <span>≡</span><b>Escribir texto</b><small>A.D.D. lee el enunciado</small>
           </button>
           <button type="button" onClick={() => router.push("/resolver") }>
-            <span>▦</span><b>Formulario</b><small>Ingresa los datos</small>
+            <span>▦</span><b>Calculadora</b><small>Ingresa los datos</small>
           </button>
         </section>
 

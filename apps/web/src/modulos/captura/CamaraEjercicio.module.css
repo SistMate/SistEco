@@ -282,3 +282,17 @@
   }
   .consejosMovil ul { margin: 0 0 14px; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
 }
+
+/* Visor más compacto en computadora y tablet. */
+@media (min-width: 600px) {
+  .columnaCamara { width: 100%; max-width: 520px; }
+  .visor { max-height: 54vh; }
+}
+
+@media (min-width: 900px) {
+  .contenedor { grid-template-columns: minmax(0, 520px) minmax(280px, 1fr); }
+}
+
+@media (max-width: 599px) {
+  .visor { max-height: 48vh; }
+}

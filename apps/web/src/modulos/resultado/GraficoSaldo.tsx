@@ -66,12 +66,23 @@ function DiagramaFlujo({ n, sistema, monto, gracia }: { n: number; sistema: "PRI
   );
 }
 
+/** Máximo "redondo" del eje vertical y paso entre marcas (4 intervalos). */
+function escalaEje(maximo: number) {
+  const bruto = maximo / 4;
+  const potencia = 10 ** Math.floor(Math.log10(bruto));
+  const f = bruto / potencia;
+  const paso = (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * potencia;
+  return { paso, tope: paso * 4 };
+}
+
 /**
- * Diagrama de flujo + barras finas de interés y capital por período.
- * Cada barra mide lo mismo que su cuota; la parte clara es interés y la oscura capital.
+ * Diagrama de flujo + composición de cada cuota: barra apilada por período (interés + capital)
+ * con eje vertical de valores y líneas guía horizontales.
  */
 export function GraficoSaldo({ puntos, sistema, monto, gracia }: Props) {
   const maximo = Math.max(...puntos.map((p) => p.interes + p.capital), 1);
+  const { paso, tope } = escalaEje(maximo);
+  const marcas = [0, 1, 2, 3, 4].map((k) => k * paso);
   // Con muchos períodos solo se rotulan algunos para que quepan en pantalla.
   const salto = puntos.length <= 16 ? 1 : Math.ceil(puntos.length / 12);
 
@@ -82,24 +93,36 @@ export function GraficoSaldo({ puntos, sistema, monto, gracia }: Props) {
 
       <h3 className={styles.graficoTitulo}>Composición de cada cuota</h3>
       <div className={styles.leyenda}>
-        <span><i className={styles.puntoInteres} /> Interés</span>
         <span><i className={styles.puntoCapital} /> Capital</span>
+        <span><i className={styles.puntoInteres} /> Interés</span>
       </div>
 
-      <div className={styles.barras} style={{ gap: puntos.length > 24 ? 1 : undefined }} role="img" aria-label="Interés y capital por período">
-        {puntos.map((p) => (
-          <div key={p.periodo} className={styles.columna}>
-            <div
-              className={styles.barra}
-              style={{ height: `${((p.interes + p.capital) / maximo) * 100}%` }}
-              title={`Período ${p.periodo}: interés ${formatoNumero(p.interes)} · capital ${formatoNumero(p.capital)}`}
-            >
-              <div className={styles.segmentoInteres} style={{ flexGrow: p.interes }} />
-              <div className={styles.segmentoCapital} style={{ flexGrow: p.capital }} />
-            </div>
-            <span className={styles.periodo}>{salto === 1 || p.periodo === 1 || p.periodo % salto === 0 ? p.periodo : ""}</span>
+      <div className={styles.ejeGrafico}>
+        <div className={styles.ejeY} aria-hidden="true">
+          {marcas.map((m) => (
+            <span key={m} style={{ bottom: `${(m / tope) * 100}%` }}>{formatoNumero(m, 0)}</span>
+          ))}
+        </div>
+        <div className={styles.plano}>
+          {marcas.map((m) => (
+            <div key={m} className={styles.guia} style={{ bottom: `${(m / tope) * 100}%` }} />
+          ))}
+          <div className={styles.barras} style={{ gap: puntos.length > 24 ? 1 : undefined }} role="img" aria-label="Interés y capital por período">
+            {puntos.map((p) => (
+              <div key={p.periodo} className={styles.columna}>
+                <div
+                  className={styles.barra}
+                  style={{ height: `${((p.interes + p.capital) / tope) * 100}%` }}
+                  title={`Período ${p.periodo}: interés ${formatoNumero(p.interes)} · capital ${formatoNumero(p.capital)}`}
+                >
+                  <div className={styles.segmentoInteres} style={{ flexGrow: p.interes }} />
+                  <div className={styles.segmentoCapital} style={{ flexGrow: p.capital }} />
+                </div>
+                <span className={styles.periodo}>{salto === 1 || p.periodo === 1 || p.periodo % salto === 0 ? p.periodo : ""}</span>
+              </div>
+            ))}
           </div>
-        ))}
+        </div>
       </div>
     </section>
   );

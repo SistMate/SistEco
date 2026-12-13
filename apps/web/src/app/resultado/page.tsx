@@ -1,42 +1,19 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import {
   Resultado,
   ResultadoSchema,
   ResultadoSistema,
 } from "@amortizacion/contratos";
+import { BotonesExportar } from "../../modulos/resultado/BotonesExportar";
 import { GraficoSaldo } from "../../modulos/resultado/GraficoSaldo";
 import { TablaAmortizacion } from "../../modulos/resultado/TablaAmortizacion";
 import { pasosDocx } from "../../modulos/resultado/pasosDocx";
 import { formatoDinero } from "../../utilidades/formatoNumeros";
 import styles from "./resultado.module.css";
 
-function exportarCsv(resultado: ResultadoSistema) {
-  const filas = [
-    ["Periodo", "Saldo inicial", "Interes", "Amortizacion", "Cuota", "Saldo final"],
-    ...resultado.tabla.map((fila) => [
-      fila.periodo,
-      fila.saldoInicial,
-      fila.interes,
-      fila.amortizacion,
-      fila.cuota,
-      fila.saldoFinal,
-    ]),
-  ];
-  const csv = filas.map((fila) => fila.map((celda) => `"${String(celda).replace(/"/g, '""')}"`).join(",")).join("\n");
-  const blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const enlace = document.createElement("a");
-  enlace.href = url;
-  enlace.download = `tabla-amortizacion-${resultado.sistema.toLowerCase()}.csv`;
-  enlace.click();
-  URL.revokeObjectURL(url);
-}
-
 export default function ResultadoPage() {
-  const router = useRouter();
   const [resultado, setResultado] = useState<Resultado | null>(null);
   const [resultadoInvalido, setResultadoInvalido] = useState(false);
   const [sistemaSeleccionado, setSistemaSeleccionado] = useState<"PRICE" | "SAC">("PRICE");
@@ -134,18 +111,16 @@ export default function ResultadoPage() {
           <GraficoSaldo puntos={resultadoActual.grafico} sistema={resultadoActual.sistema} monto={resultadoActual.metricas.monto} gracia={resultado.ejercicio.gracia} />
         </section>
 
-        <footer className={styles.acciones}>
-          <button onClick={() => exportarCsv(resultadoActual)}>Excel (CSV)</button>
-          <button onClick={() => {
-            sessionStorage.setItem("editar-ejercicio", "true");
-            router.push("/resolver");
-          }}>Editar datos</button>
-          <button onClick={() => {
+        <BotonesExportar
+          filas={resultadoActual.tabla}
+          rutaEditar="/resolver"
+          rutaNuevo="/resolver"
+          alEditar={() => sessionStorage.setItem("editar-ejercicio", "true")}
+          alNuevo={() => {
             sessionStorage.removeItem("ejercicio-amortizacion");
             sessionStorage.removeItem("resultado-amortizacion");
-            router.push("/resolver");
-          }}>Nuevo</button>
-        </footer>
+          }}
+        />
       </article>
     </main>
   );

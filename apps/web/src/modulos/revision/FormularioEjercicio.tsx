@@ -2,6 +2,7 @@
 
 import type { Ejercicio, Frecuencia, SistemaAmortizacion, TipoTasa } from "@amortizacion/contratos";
 import styles from "./revision.module.css";
+import { CampoNumero } from "./CampoNumero";
 
 const FRECUENCIAS: Frecuencia[] = ["Mensual", "Bimensual", "Trimestral", "Cuatrimestral", "Semestral", "Anual"];
 const SISTEMAS: SistemaAmortizacion[] = ["PRICE", "SAC", "Ambos"];
@@ -42,7 +43,6 @@ type Props = { datos: DatosEditables; onCambiar: (datos: DatosEditables) => void
 export function FormularioEjercicio({ datos, onCambiar }: Props) {
   const cambiar = <K extends keyof DatosEditables>(campo: K, valor: DatosEditables[K]) =>
     onCambiar({ ...datos, [campo]: valor });
-  const numero = (texto: string) => (texto === "" ? 0 : Number(texto));
 
   return (
     <>
@@ -51,15 +51,14 @@ export function FormularioEjercicio({ datos, onCambiar }: Props) {
         <label htmlFor="rev-monto">Monto del préstamo (P)</label>
         <div className={styles.prefijo}>
           <span>$</span>
-          <input id="rev-monto" type="number" min="0" step="0.01" value={datos.monto}
-            onChange={(e) => cambiar("monto", numero(e.target.value))} />
+          <CampoNumero id="rev-monto" min="0" step="0.01" value={datos.monto} onChange={(v) => cambiar("monto", v)} />
         </div>
         <details className={styles.opcionales} open={datos.precio > 0}>
           <summary>+ Agregar precio, cuota inicial o bono</summary>
           <div className={styles.tresColumnas}>
-            <label>Precio<input type="number" min="0" step="0.01" value={datos.precio} onChange={(e) => cambiar("precio", numero(e.target.value))} /></label>
-            <label>Cuota inicial<input type="number" min="0" step="0.01" value={datos.cuotaInicial} onChange={(e) => cambiar("cuotaInicial", numero(e.target.value))} /></label>
-            <label>Bono<input type="number" min="0" step="0.01" value={datos.bono} onChange={(e) => cambiar("bono", numero(e.target.value))} /></label>
+            <label>Precio<CampoNumero min="0" step="0.01" value={datos.precio} onChange={(v) => cambiar("precio", v)} /></label>
+            <label>Cuota inicial<CampoNumero min="0" step="0.01" value={datos.cuotaInicial} onChange={(v) => cambiar("cuotaInicial", v)} /></label>
+            <label>Bono<CampoNumero min="0" step="0.01" value={datos.bono} onChange={(v) => cambiar("bono", v)} /></label>
           </div>
         </details>
       </section>
@@ -69,7 +68,7 @@ export function FormularioEjercicio({ datos, onCambiar }: Props) {
         <div className={styles.tresColumnas}>
           <label>Valor
             <div className={styles.sufijo}>
-              <input type="number" min="0" step="0.01" value={datos.valorTasa} onChange={(e) => cambiar("valorTasa", numero(e.target.value))} />
+              <CampoNumero min="0" step="0.01" value={datos.valorTasa} onChange={(v) => cambiar("valorTasa", v)} />
               <span>%</span>
             </div>
           </label>
@@ -91,7 +90,7 @@ export function FormularioEjercicio({ datos, onCambiar }: Props) {
         <h2>Pagos</h2>
         <div className={styles.dosColumnas}>
           <label>N.º de cuotas (n)
-            <input type="number" min="1" step="1" value={datos.cuotas} onChange={(e) => cambiar("cuotas", numero(e.target.value))} />
+            <CampoNumero min="1" step="1" value={datos.cuotas} onChange={(v) => cambiar("cuotas", v)} />
           </label>
           <label>Frecuencia
             <select value={datos.frecuencia} onChange={(e) => cambiar("frecuencia", e.target.value as Frecuencia)}>
@@ -114,8 +113,7 @@ export function FormularioEjercicio({ datos, onCambiar }: Props) {
             <strong>Períodos de gracia</strong>
             <span>Solo se pagan intereses</span>
           </div>
-          <input aria-label="Períodos de gracia" type="number" min="0" step="1" value={datos.gracia}
-            onChange={(e) => cambiar("gracia", numero(e.target.value))} />
+          <CampoNumero aria-label="Períodos de gracia" min="0" step="1" value={datos.gracia} onChange={(v) => cambiar("gracia", v)} />
         </div>
       </section>
     </>
