@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora VAN y VFN – Grupo 17</title>
+<style>
+:root{--bg:#eef2f6;--card:#fff;--ink:#14213d;--mute:#5b6678;--line:#cfd8e3;--acc:#1b6ca8;--ok:#17734f;--bad:#b3261e;--okbg:#e1f4ea;--badbg:#fbe6e4}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1724;--card:#182235;--ink:#e8eef7;--mute:#9aa8bd;--line:#2c3a52;--acc:#6ab0e8;--ok:#5fd0a0;--bad:#ff8a80;--okbg:#12342a;--badbg:#3d1d1b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,sans-serif;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:28px 28px;background-position:-1px -1px}
+main{max-width:760px;margin:0 auto;padding:24px 16px 48px}
+h1{font:700 1.9rem/1.2 Georgia,serif;margin:8px 0 4px}
+.sub{color:var(--mute);margin:0 0 20px}
+.tabs{display:flex;gap:0;margin-bottom:-1px;position:relative;z-index:1}
+.tabs button{font:inherit;font-weight:600;padding:10px 22px;border:1px solid var(--line);border-bottom:none;background:var(--bg);color:var(--mute);cursor:pointer;border-radius:8px 8px 0 0}
+.tabs button[aria-selected=true]{background:var(--card);color:var(--ink);border-bottom:1px solid var(--card)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:0 10px 10px 10px;padding:22px}
+.formula{font:italic 1.05rem Georgia,serif;background:var(--bg);border-left:4px solid var(--acc);padding:10px 14px;margin:0 0 18px;overflow-x:auto;white-space:nowrap}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+label{display:block;font-weight:600;font-size:.92rem;margin-bottom:4px}
+input{width:100%;font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+input:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+h2{font-size:1.05rem;margin:22px 0 8px}
+.fc{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;margin-bottom:8px}
+.fc span{color:var(--mute);min-width:70px;font-size:.92rem}
+.btn{font:inherit;font-weight:600;padding:9px 16px;border-radius:6px;border:1px solid var(--acc);background:transparent;color:var(--acc);cursor:pointer}
+.btn.main{background:var(--acc);color:#fff}
+.dark .btn.main{color:#0f1724}
+@media (prefers-color-scheme:dark){.btn.main{color:#0f1724}}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.x{border:none;background:none;color:var(--bad);font-size:1.2rem;cursor:pointer;padding:4px 8px}
+#out{margin-top:22px}
+.res{padding:16px;border-radius:8px;font-weight:600}
+.res.ok{background:var(--okbg);color:var(--ok)}.res.bad{background:var(--badbg);color:var(--bad)}.res.eq{background:var(--bg);color:var(--ink)}
+.big{display:block;font:700 2rem Georgia,serif}
+.tw{overflow-x:auto;margin-top:14px}
+table{border-collapse:collapse;width:100%;font-size:.92rem;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:right}
+th:first-child,td:first-child{text-align:left}
+tfoot td{font-weight:700}
+.err{color:var(--bad);font-weight:600}
+.note{color:var(--mute);font-size:.88rem;margin-top:12px}
+@media (max-width:520px){.row{grid-template-columns:1fr}}
+.team{margin-top:28px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 22px}
+.team h2{margin-top:0}
+.team ul{margin:0;padding-left:20px;columns:2}
+@media (max-width:520px){.team ul{columns:1}}
+</style>
+</head>
+<body>
+<main>
+<h1>Calculadora de VAN y VFN</h1>
+<p class="sub">Sistemas Económicos · Grupo 17</p>
+
+<div class="tabs" role="tablist">
+<button role="tab" id="t-van" aria-selected="true" onclick="setMode('van')">VAN</button>
+<button role="tab" id="t-vfn" aria-selected="false" onclick="setMode('vfn')">VFN</button>
+</div>
+
+<section class="panel">
+<p class="formula" id="formula"></p>
+<div class="row">
+<div><label for="i0">Inversión inicial (I₀)</label><input id="i0" type="number" step="any" min="0" placeholder="Ej: 10000"></div>
+<div><label for="r">Tasa de descuento (r, en %)</label><input id="r" type="number" step="any" placeholder="Ej: 10"></div>
+</div>
+<h2>Flujos de caja por periodo</h2>
+<div id="flows"></div>
+<div class="btns">
+<button class="btn" onclick="addFlow()">+ Agregar periodo</button>
+<button class="btn main" onclick="calc()">Calcular</button>
+<button class="btn" onclick="example()">Cargar ejemplo</button>
+<button class="btn" onclick="clearAll()">Limpiar</button>
+</div>
+<div id="out" aria-live="polite"></div>
+</section>
+
+<section class="team">
+<h2>Integrantes · Grupo 17</h2>
+<ul>
+<li>Monserrat Moscoso Pierola</li>
+<li>Miguel Garcia Castellon</li>
+<li>Adriana Ismena Reyes Avila</li>
+<li>Estefani Rocha</li>
+<li>Fabio Esteban Carrillo Veizaga</li>
+<li>Alberto Quispe Ramirez</li>
+</ul>
+<p class="note">Tema: VAN y VFN · Sistemas Económicos · Universidad Mayor de San Simón</p>
+</section>
+</main>
+
+<script>
+var mode='van';
+var F={van:'VAN = −I₀ + Σ FCₜ / (1 + r)ᵗ',vfn:'VFN = −I₀(1 + r)ⁿ + Σ FCₜ(1 + r)ⁿ⁻ᵗ'};
+var $=function(id){return document.getElementById(id)};
+function fmt(x){if(Math.abs(x)<0.005)x=0;return x.toLocaleString('es-BO',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function fmt4(x){if(Math.abs(x)<0.00005)x=0;return x.toLocaleString('es-BO',{minimumFractionDigits:4,maximumFractionDigits:4})}
+
+function setMode(m){
+  mode=m;
+  $('t-van').setAttribute('aria-selected',m==='van');
+  $('t-vfn').setAttribute('aria-selected',m==='vfn');
+  $('formula').textContent=F[m];
+  $('out').innerHTML='';
+}
+function addFlow(v){
+  var n=$('flows').children.length+1;
+  var d=document.createElement('div');d.className='fc';
+  d.innerHTML='<span></span><input type="number" step="any" placeholder="Flujo de caja"><button class="x" title="Quitar periodo" aria-label="Quitar periodo">×</button>';
+  d.querySelector('input').value=(v===undefined?'':v);
+  d.querySelector('button').onclick=function(){if($('flows').children.length>1){d.remove();renum()}};
+  $('flows').appendChild(d);renum();
+}
+function renum(){[].forEach.call($('flows').children,function(d,i){d.firstChild.textContent='Periodo '+(i+1)})}
+function example(){
+  $('i0').value=10000;$('r').value=10;$('flows').innerHTML='';
+  [3000,4000,5000,6000].forEach(function(v){addFlow(v)});calc();
+}
+function clearAll(){$('i0').value='';$('r').value='';$('flows').innerHTML='';addFlow();addFlow();$('out').innerHTML=''}
+
+function calc(){
+  var i0=parseFloat($('i0').value),rp=parseFloat($('r').value);
+  var fl=[].map.call($('flows').querySelectorAll('input'),function(e){return parseFloat(e.value)});
+  if(isNaN(i0)||isNaN(rp)||fl.some(isNaN)){
+    $('out').innerHTML='<p class="err">Completa la inversión inicial, la tasa y todos los flujos de caja con números.</p>';return;
+  }
+  var r=rp/100,n=fl.length,rows='',van=-i0,vfn=-i0*Math.pow(1+r,n);
+  rows+='<tr><td>0 (inversión)</td><td>'+fmt(-i0)+'</td><td>'+fmt4(1)+'</td><td>'+fmt(-i0)+'</td><td>'+fmt4(Math.pow(1+r,n))+'</td><td>'+fmt(-i0*Math.pow(1+r,n))+'</td></tr>';
+  fl.forEach(function(fc,i){
+    var t=i+1,d=1/Math.pow(1+r,t),c=Math.pow(1+r,n-t);
+    van+=fc*d;vfn+=fc*c;
+    rows+='<tr><td>'+t+'</td><td>'+fmt(fc)+'</td><td>'+fmt4(d)+'</td><td>'+fmt(fc*d)+'</td><td>'+fmt4(c)+'</td><td>'+fmt(fc*c)+'</td></tr>';
+  });
+  var v=mode==='van'?van:vfn,name=mode.toUpperCase(),eps=0.005;
+  var cls=v>eps?'ok':(v<-eps?'bad':'eq');
+  var txt=mode==='van'
+    ? (v>eps?'VAN > 0: el proyecto es rentable, genera valor por encima de la tasa exigida.':v<-eps?'VAN < 0: el proyecto no es rentable, genera pérdidas frente al costo de oportunidad.':'VAN = 0: el proyecto recupera la inversión y la tasa mínima exigida; es indiferente.')
+    : (v>eps?'VFN > 0: la inversión genera un excedente positivo al final del periodo.':v<-eps?'VFN < 0: el capital final será menor al esperado según la tasa de referencia.':'VFN = 0: se recupera el capital más los intereses exigidos al final del plazo.');
+  var cols=mode==='van'?[3,2]:[5,4];
+  $('out').innerHTML='<div class="res '+cls+'"><span class="big">'+name+' = '+fmt(v)+'</span>'+txt+'</div>'
+   +'<div class="tw"><table><thead><tr><th>Periodo</th><th>Flujo</th><th>1/(1+r)ᵗ</th><th>Valor presente</th><th>(1+r)ⁿ⁻ᵗ</th><th>Valor futuro</th></tr></thead><tbody>'+rows+'</tbody>'
+   +'<tfoot><tr><td colspan="3">Suma = VAN</td><td>'+fmt(van)+'</td><td>Suma = VFN</td><td>'+fmt(vfn)+'</td></tr></tfoot></table></div>'
+   +'<p class="note">Comprobación: VAN × (1 + r)ⁿ = '+fmt(van*Math.pow(1+r,n))+' = VFN.</p>';
+}
+setMode('van');addFlow();addFlow();
+</script>
+</body>
+</html>
