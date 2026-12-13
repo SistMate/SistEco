@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TIR+ | Calculadora de Tasa Interna de Retorno</title>
+<link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/favicon.svg') }}">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="navbar">
+    <div class="navbar__brand">
+      <img class="navbar__logo" src="{{ url_for('static', filename='img/tir-logo.svg') }}" alt="TIR+">
+    </div>
+    <nav class="navbar__tabs" aria-label="Navegación principal">
+      <button class="tab-btn is-active" data-tab="inicio" type="button">
+        <svg class="icon icon--nav" aria-hidden="true"><use href="{{ url_for('static', filename='img/icons.svg') }}#icon-home"></use></svg>
+        Inicio
+      </button>
+      <button class="tab-btn" data-tab="resolucion" type="button">
+        <svg class="icon icon--nav" aria-hidden="true"><use href="{{ url_for('static', filename='img/icons.svg') }}#icon-input"></use></svg>
+        Ingreso de datos
+      </button>
+      <button class="tab-btn" data-tab="avanzadas" type="button">
+        <svg class="icon icon--nav" aria-hidden="true"><use href="{{ url_for('static', filename='img/icons.svg') }}#icon-sparkles"></use></svg>
+        Funciones avanzadas
+      </button>
+      <button class="tab-btn" data-tab="ayuda" type="button">
+        <svg class="icon icon--nav" aria-hidden="true"><use href="{{ url_for('static', filename='img/icons.svg') }}#icon-help"></use></svg>
+        Guía de ayuda
+      </button>
+      <button class="tab-btn" data-tab="solucion" type="button">
+        <svg class="icon icon--nav" aria-hidden="true"><use href="{{ url_for('static', filename='img/icons.svg') }}#icon-document"></use></svg>
+        Solución
+      </button>
+      <button class="tab-btn" data-tab="graficos" type="button">
+        <svg class="icon icon--nav" aria-hidden="true"><use href="{{ url_for('static', filename='img/icons.svg') }}#icon-chart"></use></svg>
+        Gráficos
+      </button>
+    </nav>
+    <details class="theme-picker" id="theme-picker"
+      data-icon-sprite="{{ url_for('static', filename='img/icons.svg') }}">
+      <summary class="theme-trigger" aria-label="Cambiar tema" title="Cambiar tema">
+        <svg class="icon" aria-hidden="true"><use id="theme-current-icon" href="{{ url_for('static', filename='img/icons.svg') }}#icon-monitor"></use></svg>
+      </summary>
+      <div class="theme-menu" role="group" aria-label="Seleccionar tema">
+        <button class="theme-option" type="button" data-theme-choice="sistema"
+          aria-label="Tema del sistema" title="Sistema" aria-pressed="true">
+          <svg class="icon" aria-hidden="true"><use href="{{ url_for('static', filename='img/icons.svg') }}#icon-monitor"></use></svg>
+        </button>
+        <button class="theme-option" type="button" data-theme-choice="claro"
+          aria-label="Tema claro" title="Claro" aria-pressed="false">
+          <svg class="icon" aria-hidden="true"><use href="{{ url_for('static', filename='img/icons.svg') }}#icon-sun"></use></svg>
+        </button>
+        <button class="theme-option" type="button" data-theme-choice="oscuro"
+          aria-label="Tema oscuro" title="Oscuro" aria-pressed="false">
+          <svg class="icon" aria-hidden="true"><use href="{{ url_for('static', filename='img/icons.svg') }}#icon-moon"></use></svg>
+        </button>
+      </div>
+    </details>
+  </header>
+
+  <main>
+    <section id="tab-inicio" class="tab-panel is-active">
+      <div class="hero">
+        <div class="hero__text">
+          <h1>Calculadora de<br>Tasa Interna de Retorno</h1>
+          <p>
+            Resuelve con flujos ingresados manualmente o usa el asistente
+            inteligente para leer un enunciado o una imagen. El asistente solo
+            organiza los datos; Python calcula la TIR, el VAN y los gráficos.
+          </p>
+          <button class="btn btn--primary" id="btn-comenzar" type="button">
+            Comenzar a resolver
+            <svg class="icon" aria-hidden="true"><use href="{{ url_for('static', filename='img/icons.svg') }}#icon-arrow-right"></use></svg>
+          </button>
+        </div>
+        <div class="hero__visual">
+          <img class="hero__banner" src="{{ url_for('static', filename='img/hero-cashflows.webp') }}"
+            alt="Ejemplo de flujo de caja: egreso inicial negativo en el periodo cero e ingresos netos positivos en los periodos siguientes.">
+          <p class="hero__caption">Una inversión inicial puede generar ingresos netos en periodos posteriores.</p>
+        </div>
+      </div>
+
+      <div class="info-cards">
+        <article class="info-card">
+          <h3>1. Elige cómo ingresar</h3>
+          <p>Usa la entrada manual o solicita al asistente inteligente que extraiga los flujos desde texto o una imagen.</p>
+        </article>
+        <article class="info-card">
+          <h3>2. Cálculo local</h3>
+          <p>La TIR y el VAN se calculan con Python; el asistente no decide ni calcula los resultados financieros.</p>
+        </article>
+        <article class="info-card">
+          <h3>3. Revisa el desarrollo</h3>
+          <p>Consulta la ecuación, los pasos de resolución, la comparación con TMAR y los gráficos.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="tab-resolucion" class="tab-panel">
+      <h2>Ingreso de datos</h2>
+      <p class="section-subtitle">
+        Puedes escribir los flujos directamente o usar los asistentes para inversión, flujos repetidos,
+        gradientes y salvamento. Todos los periodos son regulares: meses o años, según el ejercicio.
+      </p>
+
+      <div class="analysis-controls">
+        <div class="control-field">
+          <label for="tipo-analisis">Tipo de ejercicio</label>
+          <select id="tipo-analisis">
+            <option value="simple">TIR de un proyecto</option>
+            <option value="incremental">Comparar varias alternativas (incremental)</option>
+          </select>
+        </div>
+        <div class="control-field">
+          <label for="unidad-periodo">Unidad de cada periodo</label>
+          <select id="unidad-periodo">
+            <option value="anios">Años</option>
+            <option value="meses">Meses</option>
+            <option value="otro">Otra / no especificada</option>
+          </select>
+        </div>
+        <div class="control-field">
+          <label for="input-tmar">TMAR (%) <span class="hint" id="tmar-hint">escribe la tasa anual</span></label>
+          <input type="number" id="input-tmar" step="any" placeholder="Ej. 13">
+        </div>
+      </div>
+
+      <div class="entry-note" role="note">
+        <strong>Cómo leer el enunciado:</strong> el periodo 0 es la inversión y se ingresa negativa.
+        Los periodos siguientes son cobros (positivos) o costos (negativos). Los asistentes permiten
+        repetir un monto, crear un gradiente aritmético opcional y sumar el salvamento al último
+        periodo. La tabla muestra el flujo total que se usará para calcular. Si una alternativa no
+        tiene flujo en un periodo, ingresa 0; no dejes celdas vacías.
+      </div>
+
+      <div id="proyectos-entrada" class="project-list"></div>
+      <p id="datos-ia-importados" class="success-msg" role="status" hidden></p>
+      <p id="periodos-resumen" class="period-summary"></p>
+      <div class="entry-actions">
+        <button class="btn btn--ghost" id="btn-agregar-periodo" type="button">
+          <svg class="icon" aria-hidden="true"><use href="{{ url_for('static', filename='img/icons.svg') }}#icon-plus"></use></svg>
+          Agregar periodo
+        </button>
+        <button class="btn btn--ghost" id="btn-quitar-periodo" type="button">
+          <svg class="icon" aria-hidden="true"><use href="{{ url_for('static', filename='img/icons.svg') }}#icon-minus"></use></svg>
+          Quitar último periodo
+        </button>
+        <button class="btn btn--ghost" id="btn-agregar-proyecto" type="button" hidden>
+          <svg class="icon" aria-hidden="true"><use href="{{ url_for('static', filename='img/icons.svg') }}#icon-plus"></use></svg>
+          Agregar alternativa
+        </button>
+      </div>
+      <p class="hint period-hint">Se mantienen los mismos periodos para todas las alternativas. Puedes quitar periodos solo hasta dejar al menos dos.</p>
+
+      <button class="btn btn--primary btn--wide" id="btn-resolver" type="button">
+        <svg class="icon" aria-hidden="true"><use href="{{ url_for('static', filename='img/icons.svg') }}#icon-calculator"></use></svg>
+        <span data-button-label>Resolver ejercicio</span>
+      </button>
+      <p id="analizar-error" class="error-msg" hidden></p>
+    </section>
+
+    <section id="tab-avanzadas" class="tab-panel">
+      <h2>Funciones avanzadas</h2>
+      <p class="section-subtitle">
+        Escribe el enunciado, adjunta una foto o combina ambos. El asistente inteligente propone los flujos;
+        después podrás revisarlos y corregirlos en la entrada manual antes de calcular.
+        Esta función requiere que el servicio de análisis esté configurado en el servidor.
+        La entrada manual no depende de ese servicio.
+      </p>
+      <div class="advanced-grid">
+        <div class="card advanced-input">
+          <label for="input-texto-avanzado">Enunciado del problema</label>
+          <textarea id="input-texto-avanzado" rows="9"
+            placeholder="Ej. Se invierten 1000 hoy y se reciben 600 al final de cada uno de los próximos dos años."></textarea>
+        </div>
+        <div class="card advanced-input">
+          <label for="input-imagen-avanzada">Imagen o fotografía</label>
+          <input id="input-imagen-avanzada" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
+          <p class="hint">Formatos JPG, PNG, WEBP o GIF. Tamaño máximo: 4 MB.</p>
+          <div id="placeholder-imagen-avanzada" class="image-preview-placeholder" aria-hidden="true">
+            <svg class="icon" aria-hidden="true"><use href="{{ url_for('static', filename='img/icons.svg') }}#icon-image"></use></svg>
+          </div>
+          <img id="preview-imagen-avanzada" class="image-preview" alt="Vista previa del problema" hidden>
+        </div>
+      </div>
+      <button class="btn btn--primary btn--wide" id="btn-analizar-avanzado" type="button">
+        <svg class="icon" aria-hidden="true"><use href="{{ url_for('static', filename='img/icons.svg') }}#icon-sparkles"></use></svg>
+        <span data-button-label>Analizar con asistente inteligente</span>
+      </button>
+      <p id="error-avanzado" class="error-msg" role="alert" hidden></p>
+      <p id="estado-avanzado" class="success-msg" role="status" hidden></p>
+      <p class="entry-note">
+        <strong>Importante:</strong> El asistente puede interpretar mal un número. La aplicación no
+        calculará hasta que revises los flujos en «Ingreso de datos» y pulses «Resolver ejercicio».
+      </p>
+    </section>
+
+    <section id="tab-ayuda" class="tab-panel">
+      <h2>Guía paso a paso</h2>
+      <p class="section-subtitle">Cómo traducir un ejercicio de VAN/TIR a flujos de caja correctos.</p>
+      <div class="guide-grid">
+        <article class="guide-card">
+          <h3>1. Define la unidad y duración</h3>
+          <p>Identifica si cada periodo representa un año, un mes u otro intervalo. Un flujo mensual de tres años tiene periodo 0 y luego los meses 1 a 36.</p>
+        </article>
+        <article class="guide-card">
+          <h3>2. Registra el periodo 0</h3>
+          <p>La inversión inicial se escribe como salida, es decir, con signo negativo. El asistente manual acepta el costo positivo y lo convierte automáticamente.</p>
+        </article>
+        <article class="guide-card">
+          <h3>3. Ingresa cada flujo neto</h3>
+          <p>En cada periodo suma ingresos y resta costos. Ingresos son positivos; costos y gastos son negativos. Si un periodo no tiene flujo, escribe cero.</p>
+        </article>
+        <article class="guide-card">
+          <h3>4. Registra un incremento o gradiente</h3>
+          <p>Si el ingreso cambia en una cantidad fija por periodo, abre los asistentes y usa «Ingreso con gradiente aritmético». Indica A (flujo del periodo 1), G (incremento o decremento) y N (último periodo). Se generan A, A + G, A + 2G…; G puede ser negativo. Es opcional: úsalo solo si el enunciado incluye ese cambio y asegúrate de que la unidad del periodo coincida con la del incremento.</p>
+        </article>
+        <article class="guide-card">
+          <h3>5. Incluye la venta o salvamento</h3>
+          <p>Ingresa el monto de venta o, si el enunciado lo expresa como porcentaje de la inversión inicial, ese porcentaje. Completa solo una opción; se suma al flujo regular del último periodo. No agregues otro periodo solo para colocar el salvamento ni lo registres dos veces.</p>
+        </article>
+        <article class="guide-card">
+          <h3>6. Compara alternativas, si corresponde</h3>
+          <p>Selecciona análisis incremental, agrega un proyecto por alternativa y conserva la misma unidad y duración. La TMAR es obligatoria para comparar.</p>
+        </article>
+        <article class="guide-card">
+          <h3>7. Revisa la TMAR</h3>
+          <p>Escribe porcentajes como 13 para representar 13 %. Con periodos en meses, ingresa la TMAR anual; la aplicación la convierte a su equivalente mensual.</p>
+        </article>
+        <article class="guide-card guide-card--example">
+          <h3>Ejemplo de gradiente aritmético</h3>
+          <p>Inversión de 35 000, ingreso inicial anual de 7 800, incremento de 600 por año durante 5 años y salvamento de 6 000:</p>
+          <p><code>Periodo: 0, 1, 2, 3, 4, 5</code><br><code>Flujo: -35000, 7800, 8400, 9000, 9600, 16200</code></p>
+          <p>El periodo 5 es 10 200 + 6 000 de salvamento. Con TMAR de 8 %, la TIR es aproximadamente 12,37 % y el VAN es $4 650,09.</p>
+        </article>
+        <article class="guide-card guide-card--example">
+          <h3>Ejemplo de entrada manual</h3>
+          <p>Inversión de 1000, ingresos de 600 al final de los años 1 y 2:</p>
+          <p><code>Periodo: 0, 1, 2</code><br><code>Flujo: -1000, 600, 600</code></p>
+          <p>En «Ingreso de datos», usa el asistente de inversión para el periodo 0 y escribe los otros dos flujos en la tabla.</p>
+        </article>
+        <article class="guide-card guide-card--example">
+          <h3>Usar las funciones avanzadas</h3>
+          <p>Describe el problema o adjunta una imagen legible. Verifica los montos extraídos en la tabla manual, corrige lo necesario y recién entonces resuelve.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="tab-solucion" class="tab-panel">
+      <h2>Datos del ejercicio</h2>
+      <div id="datos-extraidos" class="card">
+        <p class="empty-state">Ingresa los flujos en la pestaña «Ingreso de datos» y resuelve el ejercicio.</p>
+      </div>
+
+      <h2>Solución detallada</h2>
+      <div id="solucion-detallada" class="card">
+        <p class="empty-state">Aquí aparecerá el fundamento, el desarrollo paso a paso y la respuesta final.</p>
+      </div>
+    </section>
+
+    <section id="tab-graficos" class="tab-panel">
+      <h2>Visualización gráfica</h2>
+      <div class="graficos-grid">
+        <div class="card">
+          <h3>Diagrama de flujo de caja</h3>
+          <canvas id="chart-flujo"></canvas>
+        </div>
+        <div class="card">
+          <h3>Curva del VAN vs. tasa de descuento</h3>
+          <canvas id="chart-van"></canvas>
+        </div>
+      </div>
+      <p id="graficos-empty" class="empty-state">Resuelve un problema para ver sus gráficos aquí.</p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>TIR+ · Proyecto académico — Sistemas Económicos, Ing. de Sistemas, UMSS</p>
+  </footer>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+  <script defer src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
