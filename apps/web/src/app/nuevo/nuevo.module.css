@@ -1,7 +1,8 @@
 .pantalla {
-  max-width: 480px;
+  max-width: 1200px;
+  width: 100%;
   margin: 0 auto;
-  padding: 20px 16px 32px;
+  padding: clamp(16px, 3vw, 40px);
   min-height: 100vh;
   background: var(--fondo);
   color: var(--texto);
@@ -10,7 +11,8 @@
 .encabezado { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
 .volver {
   display: grid; place-items: center;
-  width: 40px; height: 40px;
+  width: 44px; height: 44px;
+  min-width: 44px; min-height: 44px;
   background: var(--tarjeta);
   border: 1px solid var(--arena);
   border-radius: 12px;
@@ -23,6 +25,8 @@
 .pestanas {
   display: grid;
   grid-template-columns: 1fr 1fr;
+  width: 100%;
+  max-width: 420px;
   gap: 4px;
   padding: 4px;
   margin-bottom: 16px;
@@ -30,6 +34,7 @@
   border-radius: 14px;
 }
 .pestana, .activa {
+  min-height: 44px;
   padding: 10px;
   font: inherit;
   font-weight: 700;
@@ -49,6 +54,22 @@
   background: var(--rosa-claro);
   border: 1px solid var(--salmon);
   border-radius: 14px;
+}
+
+.capturaFoto {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 320px);
+  align-items: start;
+  gap: 24px;
+}
+
+.consejosFoto {
+  padding: 20px;
+  color: var(--texto);
+  background: var(--crema);
+  border-radius: 16px;
+  font-size: 14px;
+  line-height: 1.6;
 }
 
 .aclaracion {
@@ -102,4 +123,11 @@
 .aclaracion button:disabled {
   cursor: not-allowed;
   opacity: 0.6;
+}
+
+@media (max-width: 700px) {
+  .capturaFoto {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
 }

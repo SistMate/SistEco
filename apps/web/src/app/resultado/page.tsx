@@ -7,7 +7,12 @@ import {
   ResultadoSchema,
   ResultadoSistema,
 } from "@amortizacion/contratos";
+import { formatoDinero } from "../../utilidades/formatoNumeros";
 import styles from "./resultado.module.css";
+
+function formatearMontos(texto: string): string {
+  return texto.replace(/\$\s*-?[\d,]+(?:\.\d+)?/g, (monto) => formatoDinero(monto));
+}
 
 function exportarCsv(resultado: ResultadoSistema) {
   const filas = [
@@ -91,11 +96,11 @@ export default function ResultadoPage() {
 
         <section className={styles.cuota}>
           <p>Cuota del sistema {resultadoActual.sistema}</p>
-          <strong>{resultadoActual.metricas.cuota}</strong>
+          <strong>{formatoDinero(resultadoActual.metricas.cuota)}</strong>
           <div>
             <span><b>Tasa periódica</b>{resultadoActual.metricas.tasaPeriodica}%</span>
-            <span><b>Interés total</b>{resultadoActual.metricas.interesTotal}</span>
-            <span><b>Total pagado</b>{resultadoActual.metricas.totalPagado}</span>
+            <span><b>Interés total</b>{formatoDinero(resultadoActual.metricas.interesTotal)}</span>
+            <span><b>Total pagado</b>{formatoDinero(resultadoActual.metricas.totalPagado)}</span>
           </div>
         </section>
 
@@ -111,10 +116,10 @@ export default function ResultadoPage() {
             <article className={styles.paso} key={paso.id}>
               <h2>{paso.titulo}</h2>
               <p>{paso.formula}</p>
-              {paso.datos.map((dato) => <p className={styles.dato} key={dato}>{dato}</p>)}
-              <div className={styles.formula}>{paso.reemplazo}</div>
+              {paso.datos.map((dato) => <p className={styles.dato} key={dato}>{formatearMontos(dato)}</p>)}
+              <div className={styles.formula}>{formatearMontos(paso.reemplazo)}</div>
               <span className={styles.resultadoLabel}>Resultado</span>
-              <b className={styles.resultado}>{paso.resultado}</b>
+              <b className={styles.resultado}>{formatearMontos(paso.resultado)}</b>
             </article>
           ))}
         </section>
@@ -127,15 +132,16 @@ export default function ResultadoPage() {
               <tbody>{resultadoActual.tabla.map((fila) => (
                 <tr key={fila.periodo}>
                   <td>{fila.periodo}</td>
-                  <td>{fila.saldoInicial}</td>
-                  <td>{fila.interes}</td>
-                  <td>{fila.amortizacion}</td>
-                  <td>{fila.cuota}</td>
-                  <td>{fila.saldoFinal}</td>
+                  <td>{formatoDinero(fila.saldoInicial)}</td>
+                  <td>{formatoDinero(fila.interes)}</td>
+                  <td>{formatoDinero(fila.amortizacion)}</td>
+                  <td>{formatoDinero(fila.cuota)}</td>
+                  <td>{formatoDinero(fila.saldoFinal)}</td>
                 </tr>
               ))}</tbody>
             </table>
           </div>
+          <p className={styles.notaRedondeo}>Los totales pueden diferir en ±0,01 por redondeo.</p>
         </section>
 
         <section className={styles.graficoSeccion}>
@@ -146,7 +152,7 @@ export default function ResultadoPage() {
               const interesAltura = total > 0 ? (punto.interes / total) * 100 : 0;
               const capitalAltura = total > 0 ? (punto.capital / total) * 100 : 0;
               return (
-                <div className={styles.graficoColumna} key={punto.periodo} title={`Período ${punto.periodo}: interés ${punto.interes.toFixed(2)}, capital ${punto.capital.toFixed(2)}`}>
+                <div className={styles.graficoColumna} key={punto.periodo} title={`Período ${punto.periodo}: interés ${formatoDinero(punto.interes.toFixed(2))}, capital ${formatoDinero(punto.capital.toFixed(2))}`}>
                   <div className={styles.barraInteres} style={{ height: `${interesAltura}%` }} />
                   <div className={styles.barraCapital} style={{ height: `${capitalAltura}%` }} />
                   <span>{punto.periodo}</span>

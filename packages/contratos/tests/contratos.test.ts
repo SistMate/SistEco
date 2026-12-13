@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   EjercicioSchema,
   ErrorResponseSchema,
+  EntradaInterpretacionSchema,
   ResultadoSchema,
 } from "../src";
 
@@ -52,6 +53,15 @@ describe("contratos compartidos", () => {
         detalles: [{ campo: "tasa.valor", mensaje: "La tasa no puede ser negativa." }],
       },
     }).error.codigo).toBe("EJERCICIO_INVALIDO");
+  });
+
+  it("acepta imágenes base64 bajo el límite y rechaza las que lo superan", () => {
+    const prefijo = "data:image/png;base64,";
+    const imagenDebajo = `${prefijo}${"A".repeat(1_999_999 - prefijo.length)}`;
+    const imagenEncima = `${prefijo}${"A".repeat(2_000_001 - prefijo.length)}`;
+
+    expect(EntradaInterpretacionSchema.safeParse({ imagen: imagenDebajo }).success).toBe(true);
+    expect(EntradaInterpretacionSchema.safeParse({ imagen: imagenEncima }).success).toBe(false);
   });
 
   it("representa ambos sistemas con resultados identificables", () => {

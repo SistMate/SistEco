@@ -16,7 +16,7 @@ export const interpretarRutas = new Hono();
 
 interpretarRutas.post("/interpretar", async (contexto) => {
   const longitud = Number(contexto.req.header("content-length"));
-  if (Number.isFinite(longitud) && longitud > 7_500_000) {
+  if (Number.isFinite(longitud) && longitud > 2_100_000) {
     return contexto.json(crearError("ENTRADA_INVALIDA", "La solicitud supera el tamaño máximo permitido."), 413);
   }
 

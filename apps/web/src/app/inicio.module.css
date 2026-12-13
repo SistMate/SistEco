@@ -12,7 +12,7 @@
   display: grid;
   place-items: center;
   overflow-x: hidden;
-  padding: 24px;
+  padding: clamp(16px, 3vw, 40px);
   background:
     radial-gradient(circle at 85% 12%, rgba(253, 172, 151, .38), transparent 23rem),
     linear-gradient(145deg, #FFF8F3 0%, var(--fondo) 62%, #F4D8C8 100%);
@@ -43,12 +43,14 @@
 .portadaContenido {
   position: relative;
   z-index: 1;
-  width: min(440px, 100%);
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
   min-height: max(620px, calc(100svh - 48px));
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  padding: 30px 26px 24px;
+  padding: clamp(16px, 3vw, 40px);
   border: 1px solid rgba(84, 28, 37, .08);
   border-radius: 24px;
   background: rgba(255, 255, 255, .82);
@@ -218,7 +220,7 @@
 
 @media (min-width: 800px) {
   .portada {
-    padding: 32px;
+    padding: clamp(16px, 3vw, 40px);
   }
 
   .portadaContenido {
@@ -228,9 +230,10 @@
     align-items: center;
     column-gap: clamp(42px, 7vw, 100px);
     row-gap: 0;
-    width: min(1000px, 100%);
+    width: 100%;
+    max-width: 1200px;
     min-height: min(640px, calc(100svh - 64px));
-    padding: 54px 64px;
+    padding: clamp(16px, 3vw, 40px);
   }
 
   .portadaDecoracion {
@@ -285,9 +288,12 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  width: min(440px, 100%);
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
   min-height: 100vh;
-  padding: 22px 20px calc(88px + env(safe-area-inset-bottom));
+  padding: clamp(16px, 3vw, 40px);
+  padding-bottom: calc(88px + env(safe-area-inset-bottom));
   overflow: hidden;
   background: var(--tarjeta);
   box-shadow: 0 8px 36px rgba(84, 28, 37, .06);
@@ -606,9 +612,10 @@
     align-content: start;
     align-items: start;
     gap: 17px 22px;
-    width: min(1000px, 100%);
+    width: 100%;
+    max-width: 1200px;
     min-height: 0;
-    padding: 30px 34px 32px;
+    padding: clamp(16px, 3vw, 40px);
     overflow: visible;
     border-radius: 20px;
     box-shadow: 0 15px 48px rgba(84, 28, 37, .08);

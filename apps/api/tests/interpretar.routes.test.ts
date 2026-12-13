@@ -16,6 +16,41 @@ afterEach(() => {
 });
 
 describe("POST /api/v1/interpretar", () => {
+  it("permite content-length hasta 2_100_000 y valida el cuerpo", async () => {
+    const respuesta = await app.request("/api/v1/interpretar", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Content-Length": "2100000",
+      },
+      body: JSON.stringify({ desconocido: true }),
+    });
+
+    expect(respuesta.status).toBe(400);
+    expect((await respuesta.json()).error.mensaje).toBe(
+      "Envía un texto o una imagen compatible para interpretar.",
+    );
+  });
+
+  it("rechaza content-length mayor a 2_100_000 con error estructurado", async () => {
+    const respuesta = await app.request("/api/v1/interpretar", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Content-Length": "2100001",
+      },
+      body: JSON.stringify({ texto: "Ejercicio" }),
+    });
+
+    expect(respuesta.status).toBe(413);
+    expect(await respuesta.json()).toEqual({
+      error: {
+        codigo: "ENTRADA_INVALIDA",
+        mensaje: "La solicitud supera el tamaño máximo permitido.",
+      },
+    });
+  });
+
   it("interpreta texto con Gemini y devuelve un ejercicio validado", async () => {
     vi.stubEnv("GEMINI_API_KEY", "test-key");
     const solicitudGemini = vi.fn().mockResolvedValue(new Response(JSON.stringify({

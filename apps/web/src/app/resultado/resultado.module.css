@@ -15,11 +15,11 @@
 }
 
 .encabezado { display: flex; align-items: center; gap: 12px; margin-bottom: 22px; }
-.encabezado a { display: grid; place-items: center; width: 42px; height: 42px; flex: 0 0 42px; border-radius: 50%; background: #F4F2F1; text-decoration: none; color: var(--texto); font-size: 20px; }
+.encabezado a { display: grid; place-items: center; width: 44px; height: 44px; min-width: 44px; min-height: 44px; flex: 0 0 44px; border-radius: 50%; background: #F4F2F1; text-decoration: none; color: var(--texto); font-size: 20px; }
 .encabezado h1 { margin: 0; font-size: 24px; }
 .encabezado p { margin: 4px 0 0; color: var(--texto-secundario); font-size: 12px; }
 .selectorSistema { display: flex; gap: 8px; margin: 0 0 14px; padding: 5px; background: var(--crema); border-radius: 10px; }
-.selectorSistema button { flex: 1; min-height: 38px; border: 0; border-radius: 7px; color: var(--texto-secundario); background: transparent; font-weight: 700; }
+.selectorSistema button { flex: 1; min-height: 44px; border: 0; border-radius: 7px; color: var(--texto-secundario); background: transparent; font-weight: 700; }
 .selectorSistema .sistemaActivo { background: #fff; color: var(--texto); box-shadow: 0 2px 6px rgba(84, 28, 37, .08); }
 
 .cuota { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, .7fr); align-items: center; gap: 20px; padding: 20px 24px; background: var(--rosa-claro); border: 1px solid #F3E2E2; border-radius: 14px; }
@@ -43,6 +43,7 @@
 
 .tablaSeccion { margin-top: 24px; }
 .tablaSeccion h2 { margin: 0 0 12px; font-size: 17px; }
+.notaRedondeo { margin: 8px 0 0; color: var(--texto-secundario); font-size: 12px; }
 .tablaWrap { max-height: 520px; overflow: auto; border: 1px solid #EEE4DE; border-radius: 9px; }
 .tablaWrap table { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
 .tablaWrap th { position: sticky; top: 0; background: var(--crema); text-align: right; padding: 11px 12px; }
@@ -58,7 +59,7 @@
 .barraInteres { background: #A98A84; width: 100%; min-height: 2px; }.barraCapital { background: var(--texto); width: 100%; min-height: 2px; }
 .leyenda { display: flex; justify-content: flex-end; gap: 14px; margin-top: 8px; color: var(--texto-secundario); font-size: 10px; }.leyenda span { display: flex; align-items: center; gap: 5px; }.leyenda i { width: 9px; height: 9px; border-radius: 2px; }.puntoInteres { background: #A98A84; }.puntoCapital { background: var(--texto); }
 .acciones { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
-.acciones button { min-width: 120px; height: 44px; border: 0; border-radius: 8px; background: #F5ECE6; }
+.acciones button { min-width: 120px; min-height: 44px; height: 44px; border: 0; border-radius: 8px; background: #F5ECE6; }
 .acciones button:last-child { background: var(--texto); }
 .acciones a { color: var(--texto); text-decoration: none; }
 .acciones button:last-child a { color: #fff; }

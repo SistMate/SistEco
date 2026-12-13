@@ -1,14 +1,15 @@
 ﻿.pagina {
   min-height: 100vh;
-  padding: 36px 5vw;
+  padding: clamp(16px, 3vw, 40px);
   background: var(--fondo);
 }
 
 .panel {
-  width: min(900px, 100%);
+  width: 100%;
+  max-width: 1200px;
   min-height: calc(100vh - 72px);
   margin: 0 auto;
-  padding: 32px;
+  padding: clamp(16px, 3vw, 40px);
   background: var(--tarjeta);
   border-radius: 16px;
   box-shadow: 0 12px 40px rgba(84, 28, 37, .06);

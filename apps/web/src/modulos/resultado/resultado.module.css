@@ -1,7 +1,8 @@
 .pantalla {
-  max-width: 1080px;
+  max-width: 1200px;
+  width: 100%;
   margin: 0 auto;
-  padding: 20px 16px 40px;
+  padding: clamp(16px, 3vw, 40px);
   min-height: 100vh;
   background: var(--fondo);
   color: var(--texto);

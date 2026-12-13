@@ -1,4 +1,4 @@
-.pantalla { max-width: 480px; margin: 0 auto; padding: 20px 16px 110px; min-height: 100vh; background: var(--fondo); color: var(--texto); }
+.pantalla { max-width: 1200px; width: 100%; margin: 0 auto; padding: clamp(16px, 3vw, 40px); padding-bottom: 110px; min-height: 100vh; background: var(--fondo); color: var(--texto); }
 .encabezado { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
 .titulos { flex: 1; }
 .volver { display: grid; place-items: center; width: 40px; height: 40px; background: var(--tarjeta); border: 1px solid var(--arena); border-radius: 12px; color: var(--texto); text-decoration: none; }
