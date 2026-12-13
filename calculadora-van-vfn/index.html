@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculadora VAN y VFN - Grupo 9</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="container header-inner">
+      <div class="brand-block">
+        <span class="brand-eyebrow">Evaluación de Proyectos de Inversión</span>
+        <h1>Calculadora VAN y VFN - Grupo 9</h1>
+        <p class="subtitle">
+          Análisis financiero completo: VAN, VFN, TIR, IR, B/C, Recuperación, VAE, Tasas, Inversos y Comparación
+        </p>
+      </div>
+      <div class="header-actions no-print">
+        <button type="button" id="btn-ejemplo-control" class="btn btn-header-ghost" title="Inversión 1000, tasa 10%, flujos 500, 500, 500">
+          Ejemplo de control
+        </button>
+        <button type="button" id="btn-ejemplo-mixto" class="btn btn-header-ghost desktop-only-action" title="Proyecto con flujos negativos y valor de rescate">
+          Ejemplo flujos mixtos
+        </button>
+        <button type="button" id="btn-limpiar" class="btn btn-header-ghost">
+          Limpiar
+        </button>
+        <button type="button" id="btn-exportar-csv" class="btn btn-header-ghost desktop-only-action">
+          Exportar CSV
+        </button>
+        <button type="button" id="btn-imprimir" class="btn btn-header-solid desktop-only-action">
+          Imprimir / PDF
+        </button>
+
+        <details class="mobile-actions-menu" id="mobile-actions-menu">
+          <summary class="btn btn-header-solid mobile-menu-trigger">Más ▾</summary>
+          <div class="mobile-menu-dropdown" role="menu">
+            <button type="button" class="mobile-menu-item" data-action="ejemplo-mixto">Ejemplo flujos mixtos</button>
+            <button type="button" class="mobile-menu-item" data-action="exportar-csv">Exportar CSV</button>
+            <button type="button" class="mobile-menu-item" data-action="imprimir">Imprimir / PDF</button>
+          </div>
+        </details>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs-bar no-print" aria-label="Secciones de la calculadora">
+    <div class="container tabs-inner">
+      <button type="button" class="tab-btn active" data-tab="tab-principal">
+        Evaluación Principal
+      </button>
+      <button type="button" class="tab-btn" data-tab="tab-tasas">
+        Convertidor de Tasas
+      </button>
+      <button type="button" class="tab-btn" data-tab="tab-inversos">
+        Cálculos Inversos
+      </button>
+      <button type="button" class="tab-btn" data-tab="tab-comparador">
+        Comparar Proyectos
+      </button>
+    </div>
+  </nav>
+
+  <main class="container main-content">
+    <!-- ==================== PESTAÑA 1: EVALUACIÓN PRINCIPAL ==================== -->
+    <section id="tab-principal" class="tab-panel active">
+      <div class="grid-principal">
+        <!-- Panel de entrada agrupado -->
+        <aside class="card input-card no-print">
+          <div class="panel-heading">
+            <h2>Datos de Entrada</h2>
+            <p class="panel-lead">Completa los bloques en orden y presiona Calcular.</p>
+          </div>
+
+          <div id="errores-principal" class="alert alert-error hidden" role="alert" aria-live="polite"></div>
+
+          <form id="form-principal" novalidate>
+            <!-- Grupo 1: Capital y horizonte -->
+            <fieldset class="input-group-box">
+              <legend>1. Capital inicial y horizonte</legend>
+
+              <div class="form-group">
+                <label for="inversion-inicial">Inversión inicial (I₀)</label>
+                <input
+                  type="number"
+                  id="inversion-inicial"
+                  step="any"
+                  min="0"
+                  inputmode="decimal"
+                  placeholder="Ej. 1000"
+                  required
+                />
+                <small class="help-text">Monto positivo desembolsado hoy (t = 0); se resta automáticamente.</small>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="tipo-periodo">Tipo de periodo</label>
+                  <select id="tipo-periodo">
+                    <option value="anual" selected>Anual</option>
+                    <option value="semestral">Semestral</option>
+                    <option value="trimestral">Trimestral</option>
+                    <option value="mensual">Mensual</option>
+                  </select>
+                  <small class="help-text">Frecuencia de cada flujo.</small>
+                </div>
+
+                <div class="form-group">
+                  <label for="valor-rescate">Valor de rescate</label>
+                  <input
+                    type="number"
+                    id="valor-rescate"
+                    step="any"
+                    placeholder="Opcional (0)"
+                  />
+                  <small class="help-text">Ingreso extra al final (t = n).</small>
+                </div>
+              </div>
+            </fieldset>
+
+            <!-- Grupo 2: Tasa de descuento -->
+            <fieldset class="input-group-box">
+              <legend>2. Tasa de interés / descuento</legend>
+
+              <div class="subpanel-header">
+                <span class="subpanel-label">Modalidad de tasa (%)</span>
+                <label class="switch-label">
+                  <input type="checkbox" id="chk-tasa-variable" />
+                  <span>Tasa distinta por periodo</span>
+                </label>
+              </div>
+
+              <div id="grupo-tasa-constante" class="form-group" style="margin-bottom:0;">
+                <label for="tasa-constante">Tasa por periodo (%)</label>
+                <div class="input-with-btn">
+                  <input
+                    type="number"
+                    id="tasa-constante"
+                    step="any"
+                    placeholder="Ej. 10"
+                    required
+                  />
+                  <button type="button" id="btn-ir-convertidor" class="btn btn-small btn-secondary" title="Abrir convertidor de tasas">
+                    Convertir
+                  </button>
+                </div>
+                <small class="help-text">Costo de oportunidad por periodo; debe ser mayor a -100%.</small>
+              </div>
+
+              <p id="nota-tasa-variable" class="help-text hidden">
+                Modo variable activo: ingresa la tasa (%) de cada periodo en la tabla inferior.
+              </p>
+            </fieldset>
+
+            <!-- Grupo 3: Flujos de caja -->
+            <fieldset class="input-group-box">
+              <legend>3. Flujos de caja por periodo (FCₜ)</legend>
+
+              <div class="subpanel-header">
+                <span class="subpanel-label">Tabla de periodos</span>
+                <label class="switch-label">
+                  <input type="checkbox" id="chk-flujo-constante" />
+                  <span>Flujo constante</span>
+                </label>
+              </div>
+
+              <div id="grupo-flujo-constante" class="constante-box hidden">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="flujo-constante-valor">Flujo constante</label>
+                    <input type="number" id="flujo-constante-valor" step="any" placeholder="Ej. 500" />
+                    <small class="help-text">Mismo monto en cada periodo.</small>
+                  </div>
+                  <div class="form-group">
+                    <label for="flujo-constante-periodos">N.º de periodos</label>
+                    <input type="number" id="flujo-constante-periodos" min="1" max="120" step="1" inputmode="numeric" value="3" />
+                    <small class="help-text">Entre 1 y 120 periodos.</small>
+                  </div>
+                </div>
+                <button type="button" id="btn-aplicar-flujo-constante" class="btn btn-small btn-secondary full-width">
+                  Aplicar flujo constante a la tabla
+                </button>
+              </div>
+
+              <div class="tabla-entrada-wrapper">
+                <table class="tabla-entrada" id="tabla-flujos-entrada">
+                  <thead>
+                    <tr>
+                      <th>Periodo</th>
+                      <th>Flujo (FCₜ)</th>
+                      <th class="col-tasa-var hidden">Tasa (%)</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody id="tbody-flujos-entrada"></tbody>
+                </table>
+              </div>
+
+              <div class="tabla-acciones">
+                <button type="button" id="btn-agregar-periodo" class="btn btn-small btn-secondary">
+                  + Agregar periodo
+                </button>
+                <button type="button" id="btn-quitar-ultimo" class="btn btn-small btn-outline">
+                  - Quitar último
+                </button>
+              </div>
+              <small class="help-text">Ingresa montos positivos (ingresos) o negativos (egresos).</small>
+            </fieldset>
+
+            <button type="submit" id="btn-calcular" class="btn btn-primary btn-calculate full-width">
+              Calcular
+            </button>
+          </form>
+        </aside>
+
+        <!-- Panel de resultados -->
+        <div class="results-column">
+          <div id="resultados-vacio" class="card empty-state">
+            <div class="empty-icon" aria-hidden="true">∑</div>
+            <h3>Listo para evaluar tu proyecto</h3>
+            <p>
+              Ingresa los datos en el panel izquierdo y haz clic en <strong>Calcular</strong>, o carga el
+              <strong>Ejemplo de control</strong> para validar <code>VAN = 243,43</code> y <code>VFN = 324,00</code>.
+            </p>
+          </div>
+
+          <div id="resultados-contenido" class="hidden">
+            <!-- Banner de decisión -->
+            <div id="banner-decision" class="decision-banner">
+              <div class="decision-badge" id="decision-badge"></div>
+              <div>
+                <h2 id="decision-titulo"></h2>
+                <p id="decision-detalle"></p>
+              </div>
+            </div>
+
+            <!-- Tarjetas destacadas: VAN, VFN y TIR -->
+            <div class="kpi-hero-grid">
+              <div class="kpi-card kpi-hero" id="card-hero-van">
+                <span class="kpi-label">VAN · Valor Actual Neto</span>
+                <strong class="kpi-value" id="res-van">—</strong>
+                <small class="kpi-sub" id="res-van-nota">Criterio: VAN &gt; 0 conviene</small>
+              </div>
+              <div class="kpi-card kpi-hero" id="card-hero-vfn">
+                <span class="kpi-label">VFN · Valor Futuro Neto</span>
+                <strong class="kpi-value" id="res-vfn">—</strong>
+                <small class="kpi-sub">Valor neto capitalizado al final</small>
+              </div>
+              <div class="kpi-card kpi-hero" id="card-hero-tir">
+                <span class="kpi-label">TIR · Tasa Interna de Retorno</span>
+                <strong class="kpi-value" id="res-tir">—</strong>
+                <small class="kpi-sub" id="res-tir-nota"></small>
+              </div>
+            </div>
+
+            <!-- Indicadores complementarios -->
+            <div class="kpi-secondary-grid">
+              <div class="kpi-card">
+                <span class="kpi-label">Índice de Rentabilidad (IR)</span>
+                <strong class="kpi-value" id="res-ir">—</strong>
+                <small class="kpi-sub">Criterio: IR &gt; 1 conviene</small>
+              </div>
+              <div class="kpi-card">
+                <span class="kpi-label">Relación Beneficio / Costo</span>
+                <strong class="kpi-value" id="res-bc">—</strong>
+                <small class="kpi-sub">VA(Ingresos) / VA(Costos)</small>
+              </div>
+              <div class="kpi-card">
+                <span class="kpi-label">Recuperación Simple (PRI)</span>
+                <strong class="kpi-value" id="res-pri">—</strong>
+                <small class="kpi-sub" id="res-pri-nota"></small>
+              </div>
+              <div class="kpi-card">
+                <span class="kpi-label">Recuperación Descontada (PRD)</span>
+                <strong class="kpi-value" id="res-prd">—</strong>
+                <small class="kpi-sub" id="res-prd-nota"></small>
+              </div>
+              <div class="kpi-card">
+                <span class="kpi-label" id="label-vae">Valor Anual Equivalente (VAE)</span>
+                <strong class="kpi-value" id="res-vae">—</strong>
+                <small class="kpi-sub" id="res-vae-nota"></small>
+              </div>
+            </div>
+
+            <!-- Gráficos claros con etiquetas -->
+            <div class="charts-grid">
+              <div class="card chart-card">
+                <div class="chart-header">
+                  <h3>Flujos de Caja y Acumulado Descontado</h3>
+                  <p class="chart-desc">Barras etiquetadas por periodo y trayectoria del saldo descontado.</p>
+                </div>
+                <div class="canvas-wrapper">
+                  <canvas id="canvas-flujos" width="600" height="330"></canvas>
+                </div>
+              </div>
+              <div class="card chart-card">
+                <div class="chart-header">
+                  <h3>Perfil del VAN según la Tasa (%)</h3>
+                  <p class="chart-desc">Curva de sensibilidad con tasa actual y puntos de corte (TIR).</p>
+                </div>
+                <div class="canvas-wrapper">
+                  <canvas id="canvas-van-tasa" width="600" height="330"></canvas>
+                </div>
+              </div>
+            </div>
+
+            <!-- Sección colapsable: Tabla por periodo -->
+            <details class="card collapsible-card" id="sec-tabla-periodos">
+              <summary class="collapsible-summary">
+                <div>
+                  <h3>Tabla Detallada por Periodo</h3>
+                  <span class="summary-hint">Flujos, factores de descuento y capitalización, VA, VF y acumulados</span>
+                </div>
+                <span class="chevron" aria-hidden="true"></span>
+              </summary>
+              <div class="collapsible-body">
+                <div class="table-scroll">
+                  <table class="data-table" id="tabla-resultados">
+                    <thead>
+                      <tr>
+                        <th>Periodo</th>
+                        <th>Tasa (%)</th>
+                        <th>Flujo (FCₜ)</th>
+                        <th>Factor Desc. (1/Fₜ)</th>
+                        <th>Factor Fut. (Fₙ/Fₜ)</th>
+                        <th>Valor Actual (VAₜ)</th>
+                        <th>Valor Futuro (VFₜ)</th>
+                        <th>Acum. Simple</th>
+                        <th>Acum. Descontado</th>
+                      </tr>
+                    </thead>
+                    <tbody id="tbody-resultados"></tbody>
+                  </table>
+                </div>
+              </div>
+            </details>
+
+            <!-- Sección colapsable: Fórmulas y procedimiento paso a paso -->
+            <details class="card collapsible-card" id="sec-procedimiento">
+              <summary class="collapsible-summary">
+                <div>
+                  <h3>Fórmulas Usadas y Procedimiento Paso a Paso</h3>
+                  <span class="summary-hint">Desarrollo algebraico y sustitución numérica de cada indicador</span>
+                </div>
+                <span class="chevron" aria-hidden="true"></span>
+              </summary>
+              <div class="collapsible-body">
+                <div id="nota-rescate-box" class="alert alert-info hidden"></div>
+                <div class="steps-grid">
+                  <div class="step-box">
+                    <h4>1. Valor Actual Neto (VAN)</h4>
+                    <code class="formula-tag" id="proc-van-formula"></code>
+                    <pre class="step-pre" id="proc-van-pasos"></pre>
+                  </div>
+                  <div class="step-box">
+                    <h4>2. Valor Futuro Neto (VFN)</h4>
+                    <code class="formula-tag" id="proc-vfn-formula"></code>
+                    <pre class="step-pre" id="proc-vfn-pasos"></pre>
+                  </div>
+                  <div class="step-box">
+                    <h4>3. TIR, Índice de Rentabilidad y B/C</h4>
+                    <pre class="step-pre" id="proc-indicadores-pasos"></pre>
+                  </div>
+                  <div class="step-box">
+                    <h4>4. Valor Anual / Periódico Equivalente (VAE)</h4>
+                    <pre class="step-pre" id="proc-vae-pasos"></pre>
+                  </div>
+                </div>
+              </div>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PESTAÑA 2: CONVERTIDOR DE TASAS ==================== -->
+    <section id="tab-tasas" class="tab-panel">
+      <div class="two-col-grid">
+        <div class="card">
+          <h2>Convertidor de Tasas Nominales y Efectivas</h2>
+          <p class="panel-lead">
+            Calcula equivalencias entre tasas nominales anuales y tasas efectivas para el periodo de tu proyecto.
+          </p>
+
+          <div id="errores-tasas" class="alert alert-error hidden" role="alert"></div>
+
+          <form id="form-tasas" novalidate>
+            <fieldset class="input-group-box">
+              <legend>Datos de la tasa origen</legend>
+
+              <div class="form-group">
+                <label for="conv-modo">Tipo de conversión</label>
+                <select id="conv-modo">
+                  <option value="nominal_a_efectiva">Nominal anual → Efectiva</option>
+                  <option value="efectiva_a_nominal">Efectiva → Nominal anual</option>
+                </select>
+                <small class="help-text">Elige el sentido de la conversión financiera.</small>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="conv-tasa" id="label-conv-tasa">Tasa nominal anual j (%)</label>
+                  <input type="number" id="conv-tasa" step="any" value="12" required />
+                  <small class="help-text">Porcentaje de interés sin el símbolo %.</small>
+                </div>
+                <div class="form-group hidden" id="grupo-conv-origen">
+                  <label for="conv-periodo-origen">Periodo de la tasa origen</label>
+                  <select id="conv-periodo-origen">
+                    <option value="anual" selected>Anual</option>
+                    <option value="semestral">Semestral</option>
+                    <option value="trimestral">Trimestral</option>
+                    <option value="mensual">Mensual</option>
+                  </select>
+                  <small class="help-text">Frecuencia de la tasa efectiva ingresada.</small>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="conv-m">Capitalizaciones por año (m)</label>
+                  <input type="number" id="conv-m" step="any" min="0.0001" inputmode="decimal" value="12" required />
+                  <small class="help-text">Veces al año que capitaliza (ej. 12 mensual).</small>
+                </div>
+                <div class="form-group">
+                  <label for="conv-periodo-destino">Periodo equivalente deseado</label>
+                  <select id="conv-periodo-destino">
+                    <option value="anual" selected>Anual</option>
+                    <option value="semestral">Semestral</option>
+                    <option value="trimestral">Trimestral</option>
+                    <option value="mensual">Mensual</option>
+                  </select>
+                  <small class="help-text">Periodo al que deseas llevar la tasa.</small>
+                </div>
+              </div>
+
+              <div class="preset-chips">
+                <span>Presets m:</span>
+                <button type="button" class="chip-btn" data-m="1">Anual (1)</button>
+                <button type="button" class="chip-btn" data-m="2">Semestral (2)</button>
+                <button type="button" class="chip-btn" data-m="4">Trimestral (4)</button>
+                <button type="button" class="chip-btn" data-m="12">Mensual (12)</button>
+                <button type="button" class="chip-btn" data-m="365">Diaria (365)</button>
+              </div>
+            </fieldset>
+
+            <button type="submit" class="btn btn-primary btn-calculate full-width">Convertir tasa</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>Resultado de la Conversión</h3>
+          <div id="conv-resultados-vacio" class="empty-state">
+            <p>Completa los datos y presiona <strong>"Convertir tasa"</strong> para ver las equivalencias y el procedimiento.</p>
+          </div>
+          <div id="conv-resultados-contenido" class="hidden">
+            <div class="kpi-secondary-grid kpi-grid-2col">
+              <div class="kpi-card kpi-hero kpi-conviene">
+                <span class="kpi-label" id="conv-res-principal-label">Tasa Efectiva Destino</span>
+                <strong class="kpi-value" id="conv-res-principal">—</strong>
+              </div>
+              <div class="kpi-card">
+                <span class="kpi-label">Tasa Efectiva Anual (TEA)</span>
+                <strong class="kpi-value" id="conv-res-tea">—</strong>
+              </div>
+              <div class="kpi-card">
+                <span class="kpi-label">Tasa Nominal Anual (j)</span>
+                <strong class="kpi-value" id="conv-res-nominal">—</strong>
+              </div>
+              <div class="kpi-card">
+                <span class="kpi-label">Tasa por Capitalización (j/m)</span>
+                <strong class="kpi-value" id="conv-res-cap">—</strong>
+              </div>
+            </div>
+
+            <details class="collapsible-inner" open>
+              <summary class="collapsible-summary-sm">
+                <span>Procedimiento paso a paso</span>
+                <span class="chevron" aria-hidden="true"></span>
+              </summary>
+              <pre class="step-pre" id="conv-procedimiento"></pre>
+            </details>
+
+            <button type="button" id="btn-usar-tasa-convertida" class="btn btn-secondary full-width" style="margin-top:12px;">
+              Usar tasa efectiva resultante en la calculadora principal
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PESTAÑA 3: CÁLCULOS INVERSOS ==================== -->
+    <section id="tab-inversos" class="tab-panel">
+      <div class="two-col-grid">
+        <div class="card">
+          <div class="card-header-flex">
+            <div>
+              <h2>Cálculos Inversos (VAN / VFN Objetivo)</h2>
+              <p class="panel-lead">Despeja la variable necesaria para alcanzar una meta financiera.</p>
+            </div>
+            <button type="button" id="btn-copiar-actual-inverso" class="btn btn-small btn-secondary">
+              Copiar datos actuales
+            </button>
+          </div>
+
+          <div id="errores-inversos" class="alert alert-error hidden" role="alert"></div>
+
+          <form id="form-inversos" novalidate>
+            <fieldset class="input-group-box">
+              <legend>Meta e incógnita</legend>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="inv-incognita">¿Qué deseas hallar?</label>
+                  <select id="inv-incognita">
+                    <option value="inversion">Inversión inicial necesaria (I₀)</option>
+                    <option value="flujo_constante">Flujo constante por periodo (FC)</option>
+                    <option value="tasa">Tasa de interés necesaria (%)</option>
+                  </select>
+                  <small class="help-text">Variable que despejará la calculadora.</small>
+                </div>
+                <div class="form-group">
+                  <label for="inv-objetivo-tipo">Métrica objetivo</label>
+                  <select id="inv-objetivo-tipo">
+                    <option value="van">VAN objetivo</option>
+                    <option value="vfn">VFN objetivo</option>
+                  </select>
+                  <small class="help-text">Valor presente o valor futuro deseado.</small>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="inv-valor-objetivo">Valor objetivo</label>
+                  <input type="number" id="inv-valor-objetivo" step="any" value="0" required />
+                  <small class="help-text">Usa 0 para hallar el punto de equilibrio.</small>
+                </div>
+                <div class="form-group">
+                  <label for="inv-rescate">Valor de rescate (opcional)</label>
+                  <input type="number" id="inv-rescate" step="any" placeholder="0" />
+                  <small class="help-text">Monto residual al final del horizonte.</small>
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset class="input-group-box">
+              <legend>Parámetros conocidos</legend>
+              <div class="form-row" id="inv-grupo-inversion-tasa">
+                <div class="form-group" id="inv-wrap-inversion">
+                  <label for="inv-inversion">Inversión inicial conocida (I₀)</label>
+                  <input type="number" id="inv-inversion" step="any" min="0" inputmode="decimal" value="1000" />
+                  <small class="help-text">Desembolso inicial positivo en t = 0.</small>
+                </div>
+                <div class="form-group" id="inv-wrap-tasa">
+                  <label for="inv-tasa">Tasa constante por periodo (%)</label>
+                  <input type="number" id="inv-tasa" step="any" value="10" />
+                  <small class="help-text">Tasa de descuento mayor a -100%.</small>
+                </div>
+              </div>
+
+              <div class="form-group hidden" id="inv-wrap-num-periodos">
+                <label for="inv-num-periodos">Número de periodos (n)</label>
+                <input type="number" id="inv-num-periodos" min="1" max="240" step="1" inputmode="numeric" value="3" />
+                <small class="help-text">Cantidad de periodos iguales del flujo.</small>
+              </div>
+
+              <div class="form-group" id="inv-wrap-flujos" style="margin-bottom:0;">
+                <label for="inv-flujos-texto">Flujos de caja por periodo (separados por coma)</label>
+                <input type="text" id="inv-flujos-texto" value="500, 500, 500" placeholder="Ej. 500, 500, 500" />
+                <small class="help-text">Lista de flujos de t = 1..n; admite valores negativos.</small>
+              </div>
+            </fieldset>
+
+            <button type="submit" class="btn btn-primary btn-calculate full-width">Calcular incógnita</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>Resultado del Cálculo Inverso</h3>
+          <div id="inv-resultados-vacio" class="empty-state">
+            <p>Selecciona la incógnita, define el VAN o VFN objetivo y presiona <strong>"Calcular incógnita"</strong>.</p>
+          </div>
+          <div id="inv-resultados-contenido" class="hidden">
+            <div class="kpi-card kpi-hero kpi-conviene">
+              <span class="kpi-label" id="inv-res-label">Valor hallado</span>
+              <strong class="kpi-value" id="inv-res-valor">—</strong>
+            </div>
+            <div id="inv-advertencia" class="alert alert-warning hidden"></div>
+
+            <details class="collapsible-inner" open>
+              <summary class="collapsible-summary-sm">
+                <span>Fórmula y procedimiento</span>
+                <span class="chevron" aria-hidden="true"></span>
+              </summary>
+              <code class="formula-tag" id="inv-formula"></code>
+              <pre class="step-pre" id="inv-procedimiento"></pre>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PESTAÑA 4: COMPARADOR DE PROYECTOS ==================== -->
+    <section id="tab-comparador" class="tab-panel">
+      <div class="card">
+        <div class="card-header-flex">
+          <div>
+            <h2>Comparación de Proyectos de Inversión</h2>
+            <p class="panel-lead">
+              Compara 2 o más alternativas: usa VAN si tienen igual duración y VAE anualizado si difieren.
+            </p>
+          </div>
+          <div class="comp-header-btns">
+            <button type="button" id="btn-agregar-proyecto" class="btn btn-secondary">
+              + Agregar proyecto
+            </button>
+            <button type="button" id="btn-ejemplo-comparacion" class="btn btn-outline">
+              Cargar ejemplo comparativo
+            </button>
+            <button type="button" id="btn-comparar" class="btn btn-primary">
+              Comparar ahora
+            </button>
+          </div>
+        </div>
+
+        <div id="errores-comparador" class="alert alert-error hidden" role="alert"></div>
+
+        <div id="contenedor-proyectos-comp" class="proyectos-comp-grid"></div>
+      </div>
+
+      <div id="comp-resultados" class="hidden">
+        <div id="comp-banner" class="decision-banner">
+          <div class="decision-badge" id="comp-badge"></div>
+          <div>
+            <h3 id="comp-titulo">Recomendación Comparativa</h3>
+            <p id="comp-recomendacion"></p>
+          </div>
+        </div>
+
+        <div class="card chart-card">
+          <div class="chart-header">
+            <h3>Comparación Visual: VAN vs. VAE Anualizado</h3>
+            <p class="chart-desc">Permite contrastar la creación de valor total (VAN) y equivalente anual (VAE).</p>
+          </div>
+          <div class="canvas-wrapper">
+            <canvas id="canvas-comparacion" width="800" height="330"></canvas>
+          </div>
+        </div>
+
+        <details class="card collapsible-card" open>
+          <summary class="collapsible-summary">
+            <div>
+              <h3>Tabla Comparativa de Indicadores</h3>
+              <span class="summary-hint">Resumen completo de métricas y decisión por proyecto</span>
+            </div>
+            <span class="chevron" aria-hidden="true"></span>
+          </summary>
+          <div class="collapsible-body">
+            <div class="table-scroll">
+              <table class="data-table" id="tabla-comparacion">
+                <thead>
+                  <tr>
+                    <th>Proyecto</th>
+                    <th>Inversión (I₀)</th>
+                    <th>Periodos</th>
+                    <th>VAN</th>
+                    <th>VFN</th>
+                    <th>TIR</th>
+                    <th>IR</th>
+                    <th>B/C</th>
+                    <th>PRI</th>
+                    <th>PRD</th>
+                    <th>VAE anualizado</th>
+                    <th>Decisión</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-comparacion"></tbody>
+              </table>
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <div class="container">
+      <p>Calculadora VAN y VFN - Grupo 9 · Proyecto Universitario (HTML, CSS y JavaScript puro, 100% offline).</p>
+    </div>
+  </footer>
+
+  <script src="calculos.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
