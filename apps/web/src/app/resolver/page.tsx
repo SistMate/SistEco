@@ -71,7 +71,6 @@ export default function ResolverPage() {
     if (inicial) {
       try {
         const ejercicio = EjercicioSchema.parse(JSON.parse(inicial));
-        sessionStorage.removeItem("ejercicio-inicial");
         setEjercicioBase(ejercicio);
         setMonto(ejercicio.monto);
         setValorTasa(ejercicio.tasa.valor);
@@ -202,6 +201,7 @@ export default function ResolverPage() {
       const resultado = await resolverEjercicio(ejercicio);
       sessionStorage.setItem("ejercicio-amortizacion", JSON.stringify(ejercicio));
       sessionStorage.setItem("resultado-amortizacion", JSON.stringify(resultado));
+      sessionStorage.removeItem("ejercicio-inicial");
       router.push("/resultado");
     } catch (excepcion) {
       setError(excepcion instanceof Error ? excepcion.message : "Ocurrió un error inesperado.");
@@ -349,9 +349,6 @@ export default function ResolverPage() {
             <option value="interesesTotales">Interés total</option>
             <option value="primerComposicion">Composición de la primera cuota</option>
             <option value="totalPagado">Total pagado</option>
-            <option value="n">Número de cuotas</option>
-            <option value="tasa">Tasa periódica</option>
-            <option value="monto">Monto financiado</option>
           </select>
           <div className={styles.gracia}>
             <div>

@@ -11,7 +11,7 @@ export const EntradaInterpretacionSchema = z.union([
   }).strict(),
   z.object({
     imagen: z.string()
-      .max(7_000_000, "La imagen supera el tamaño máximo permitido.")
+      .max(2_000_000, "La imagen supera el tamaño máximo permitido.")
       .regex(imagenBase64, "La imagen debe ser JPEG, PNG o WebP en formato base64."),
     aclaracion: respuestaAclaracion.optional(),
   }).strict(),

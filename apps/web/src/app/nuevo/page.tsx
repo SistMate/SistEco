@@ -5,8 +5,9 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { ErrorApi, interpretar as interpretarEnApi } from "../../servicios/clienteApi";
 import { guardarInterpretacion } from "../../estado/ejercicioActual";
-import { BotonCamara } from "../../modulos/captura/BotonCamara";
+import { CamaraEjercicio } from "../../modulos/captura/CamaraEjercicio";
 import { CajaTextoEjercicio } from "../../modulos/captura/CajaTextoEjercicio";
+import { comprimirFoto } from "../../modulos/captura/comprimirFoto";
 import styles from "./nuevo.module.css";
 
 type Pestana = "foto" | "texto";
@@ -14,13 +15,7 @@ type FuenteInterpretacion = { texto: string } | { imagen: string };
 
 const MAX_ACLARACIONES = 3;
 
-/**
- * Paso 1 de 3 · Ingresar.
- * /nuevo              -> abre la pestaña Foto
- * /nuevo?modo=texto   -> abre la pestaña Texto
- * La web NO calcula ni llama a la API directamente: la interpretación debe pasar
- * por servicios/clienteApi.ts (regla del README).
- */
+
 function NuevoEjercicio() {
   const parametros = useSearchParams();
   const [pestana, setPestana] = useState<Pestana>(parametros.get("modo") === "texto" ? "texto" : "foto");
@@ -33,6 +28,19 @@ function NuevoEjercicio() {
   const [respuestasAclaracion, setRespuestasAclaracion] = useState<string[]>([]);
   const [rondasAclaracion, setRondasAclaracion] = useState(0);
   const router = useRouter();
+
+  async function procesar(archivo: File) {
+    setError("");
+    setCargando(true);
+    try {
+      const imagen = await comprimirFoto(archivo);
+      await interpretar({ imagen });
+    } catch {
+      setError("No pudimos abrir la imagen. Prueba con otra foto.");
+    } finally {
+      setCargando(false);
+    }
+  }
 
   async function interpretar(entrada: FuenteInterpretacion) {
     setFuenteInterpretacion(entrada);
@@ -86,6 +94,15 @@ function NuevoEjercicio() {
     } catch (excepcion) {
       if (excepcion instanceof ErrorApi && excepcion.codigo === "FOTO_ILEGIBLE") {
         router.push("/nuevo/no-se-lee-bien");
+        return;
+      }
+      if (
+        excepcion instanceof ErrorApi
+        && excepcion.codigo === "EJERCICIO_INVALIDO"
+        && "imagen" in fuente
+      ) {
+        setError("No pudimos interpretar la imagen. Prueba otra foto o escribe el enunciado.");
+        setPestana("texto");
         return;
       }
       if (excepcion instanceof ErrorApi && excepcion.codigo === "IA_NO_DISPONIBLE") setPestana("texto");
@@ -148,7 +165,10 @@ function NuevoEjercicio() {
       )}
 
       {pestana === "foto" ? (
-        <BotonCamara cargando={cargando} onFotoLista={(imagen) => interpretar({ imagen })} />
+        <CamaraEjercicio
+          onFotoLista={({ archivo }) => void procesar(archivo)}
+          disabled={cargando}
+        />
       ) : (
         <CajaTextoEjercicio
           valor={texto}

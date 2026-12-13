@@ -135,7 +135,12 @@ export default function SolucionPage() {
           </div>
 
           {pestana === "pasos" && <PasoAPaso pasos={actual.pasos} />}
-          {pestana === "tabla" && <TablaAmortizacion filas={actual.tabla} />}
+          {pestana === "tabla" && (
+            <>
+              <TablaAmortizacion filas={actual.tabla} />
+              <p className={styles.notaRedondeo}>Los totales pueden diferir en ±0,01 por redondeo.</p>
+            </>
+          )}
           {pestana === "grafico" && <GraficoSaldo puntos={actual.grafico} />}
         </section>
       </div>

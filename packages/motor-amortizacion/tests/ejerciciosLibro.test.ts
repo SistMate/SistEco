@@ -102,6 +102,15 @@ describe("HU-07 · Gracia", () => {
     const r = unico({ ...gracia, sistema: "SAC" });
     expect(num(r.metricas.interesTotal)).toBeCloseTo(60.75, 1);
   });
+
+  it("Ej. 6 precargado: gracia 13,50, PRICE 157,97 y SAC 60,75", () => {
+    const price = unico(gracia);
+    const sac = unico({ ...gracia, sistema: "SAC" });
+
+    expect(num(price.tabla[0].interes)).toBeCloseTo(13.5, 2);
+    expect(num(price.tabla[1].cuota)).toBeCloseTo(157.97, 2);
+    expect(num(sac.metricas.interesTotal)).toBeCloseTo(60.75, 2);
+  });
 });
 
 describe("HU-07 · Conversión de tasas", () => {
