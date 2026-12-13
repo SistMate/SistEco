@@ -8,8 +8,8 @@ import styles from "./ejemplos.module.css";
 
 const ejemplos = [
   { titulo: "Ej. 1 · PRICE", texto: "P = 15 000 en 10 cuotas semestrales", datos: { monto: 15000, tasa: { valor: 15, tipo: "Efectiva", periodo: "Anual" }, pagos: { cuotas: 10, frecuencia: "Semestral" }, sistema: "PRICE", gracia: 0, supuestos: [] } },
-  { titulo: "Ej. 3 · SAC", texto: "P = 15 000 a 6 meses", datos: { monto: 15000, tasa: { valor: 15, tipo: "Efectiva", periodo: "Mensual" }, pagos: { cuotas: 6, frecuencia: "Mensual" }, sistema: "SAC", gracia: 0, supuestos: [] } },
-  { titulo: "Ej. 6 · GRACIA", texto: "P = 900 a 7 meses con 1 período de gracia", datos: { monto: 900, tasa: { valor: 15, tipo: "Efectiva", periodo: "Mensual" }, pagos: { cuotas: 7, frecuencia: "Mensual" }, sistema: "PRICE", gracia: 1, supuestos: ["Se pagan intereses durante el período de gracia."] } },
+  { titulo: "Ej. 3 · SAC", texto: "P = 15 000 a 6 meses con 19 % nominal capitalizable mensualmente", datos: { monto: 15000, tasa: { valor: 19, tipo: "Nominal", periodo: "Anual" }, pagos: { cuotas: 6, frecuencia: "Mensual" }, sistema: "SAC", gracia: 0, supuestos: [] } },
+  { titulo: "Ej. 6 · GRACIA", texto: "P = 900 a 7 meses, 1,5 % mensual, con 1 período de gracia", datos: { monto: 900, tasa: { valor: 1.5, tipo: "Efectiva", periodo: "Mensual" }, pagos: { cuotas: 7, frecuencia: "Mensual" }, sistema: "PRICE", gracia: 1, supuestos: ["Se pagan intereses durante el período de gracia."] } },
   { titulo: "Ej. 8 · AMBOS", texto: "Comparar PRICE y SAC para un préstamo de 12 000", datos: { monto: 12000, tasa: { valor: 18, tipo: "Nominal", periodo: "Anual" }, pagos: { cuotas: 12, frecuencia: "Mensual" }, sistema: "Ambos", gracia: 0, supuestos: [] } },
 ];
 

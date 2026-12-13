@@ -1,5 +1,5 @@
 ﻿.pagina {
-  min-height: 100vh;
+  min-height: 100vh; min-height: 100dvh;
   padding: 36px 5vw;
   background: var(--fondo);
 }
@@ -30,7 +30,7 @@
   border-radius: 50%;
   background: #F4F2F1;
   color: var(--texto);
-  font-size: 20px;
+  font-size: 1.25rem;
   text-decoration: none;
   transition: background-color .18s ease, transform .18s ease;
 }
@@ -47,14 +47,14 @@
 
 .encabezado h1 {
   margin: 0;
-  font-size: 26px;
+  font-size: 1.625rem;
   line-height: 1.25;
 }
 
 .encabezado p {
   margin: 4px 0 0;
   color: var(--texto-secundario);
-  font-size: 13px;
+  font-size: 0.875rem;
 }
 
 .tarjeta {
@@ -75,7 +75,7 @@
 
 .titulo h2 {
   margin: 0;
-  font-size: 17px;
+  font-size: 1.0625rem;
   line-height: 1.4;
 }
 
@@ -85,7 +85,7 @@
   border-radius: 999px;
   background: var(--crema);
   color: var(--texto-secundario);
-  font-size: 10px;
+  font-size: 0.7188rem;
   font-weight: 800;
   letter-spacing: .06em;
 }
@@ -93,7 +93,7 @@
 .tarjeta > p {
   margin: 0 0 12px;
   color: var(--texto-secundario);
-  font-size: 13px;
+  font-size: 0.875rem;
   line-height: 1.65;
 }
 
@@ -118,7 +118,7 @@
   background: #FFFCFA;
   color: var(--texto-secundario);
   font-family: Georgia, "Times New Roman", serif;
-  font-size: 14px;
+  font-size: 0.9375rem;
   line-height: 1.55;
 }
 
@@ -126,7 +126,7 @@
   margin: 12px 0 0;
   padding-top: 11px;
   border-top: 1px solid #F1EAE5;
-  font-size: 12px;
+  font-size: 0.8125rem;
 }
 
 @media (max-width: 700px) {
@@ -146,7 +146,7 @@
   }
 
   .panel {
-    min-height: 100vh;
+    min-height: 100vh; min-height: 100dvh;
     padding: 20px 16px 28px;
     border-radius: 0;
     box-shadow: none;
@@ -164,11 +164,11 @@
   }
 
   .encabezado h1 {
-    font-size: 22px;
+    font-size: 1.375rem;
   }
 
   .encabezado p {
-    font-size: 11px;
+    font-size: 0.7812rem;
   }
 
   .tarjeta {
@@ -183,29 +183,29 @@
   }
 
   .titulo h2 {
-    font-size: 15px;
+    font-size: 0.9375rem;
   }
 
   .titulo span {
     padding: 5px 8px;
-    font-size: 9px;
+    font-size: 0.6875rem;
   }
 
   .tarjeta > p {
-    font-size: 12px;
+    font-size: 0.8125rem;
   }
 
   .formula {
     padding: 11px 12px;
-    font-size: 15px;
+    font-size: 0.9375rem;
   }
 
   .repetida {
-    font-size: 13px;
+    font-size: 0.875rem;
   }
 
   .tarjeta > p.ejemplo {
-    font-size: 11px;
+    font-size: 0.7812rem;
   }
 }
 
@@ -213,4 +213,23 @@
   .encabezado a {
     transition: none;
   }
+}
+
+/* Laptop: las tarjetas de teoría se reparten en dos columnas a todo el ancho. */
+@media (min-width: 1024px) {
+  .pagina { padding: 28px var(--margen) 56px; }
+  .panel {
+    width: min(1360px, 100%);
+    min-height: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    align-items: start;
+    background: transparent;
+    box-shadow: none;
+    border-radius: 0;
+  }
+  .panel > .encabezado { grid-column: 1 / -1; margin-bottom: 4px; }
+  .tarjeta { margin: 0; }
 }
