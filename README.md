@@ -1,4 +1,0 @@
-
-# SistEco
-# SistEco
-# SistEco
