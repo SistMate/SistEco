@@ -7,12 +7,11 @@ import {
   ResultadoSchema,
   ResultadoSistema,
 } from "@amortizacion/contratos";
+import { GraficoSaldo } from "../../modulos/resultado/GraficoSaldo";
+import { TablaAmortizacion } from "../../modulos/resultado/TablaAmortizacion";
+import { pasosDocx } from "../../modulos/resultado/pasosDocx";
 import { formatoDinero } from "../../utilidades/formatoNumeros";
 import styles from "./resultado.module.css";
-
-function formatearMontos(texto: string): string {
-  return texto.replace(/\$\s*-?[\d,]+(?:\.\d+)?/g, (monto) => formatoDinero(monto));
-}
 
 function exportarCsv(resultado: ResultadoSistema) {
   const filas = [
@@ -112,55 +111,27 @@ export default function ResultadoPage() {
         )}
 
         <section className={styles.pasos}>
-          {resultadoActual.pasos.map((paso) => (
+          {pasosDocx(resultadoActual, resultado.ejercicio).map((paso) => (
             <article className={styles.paso} key={paso.id}>
               <h2>{paso.titulo}</h2>
               <p>{paso.formula}</p>
-              {paso.datos.map((dato) => <p className={styles.dato} key={dato}>{formatearMontos(dato)}</p>)}
-              <div className={styles.formula}>{formatearMontos(paso.reemplazo)}</div>
+              {paso.datos.map((dato) => <p className={styles.dato} key={dato}>{dato}</p>)}
+              <div className={styles.formula}>{paso.reemplazo}</div>
               <span className={styles.resultadoLabel}>Resultado</span>
-              <b className={styles.resultado}>{formatearMontos(paso.resultado)}</b>
+              <b className={styles.resultado}>{paso.resultado}</b>
             </article>
           ))}
         </section>
 
         <section className={styles.tablaSeccion}>
           <h2>Tabla de amortización</h2>
-          <div className={styles.tablaWrap}>
-            <table>
-              <thead><tr><th>Período</th><th>Saldo inicial</th><th>Interés</th><th>Amortización</th><th>Cuota</th><th>Saldo final</th></tr></thead>
-              <tbody>{resultadoActual.tabla.map((fila) => (
-                <tr key={fila.periodo}>
-                  <td>{fila.periodo}</td>
-                  <td>{formatoDinero(fila.saldoInicial)}</td>
-                  <td>{formatoDinero(fila.interes)}</td>
-                  <td>{formatoDinero(fila.amortizacion)}</td>
-                  <td>{formatoDinero(fila.cuota)}</td>
-                  <td>{formatoDinero(fila.saldoFinal)}</td>
-                </tr>
-              ))}</tbody>
-            </table>
-          </div>
+          <TablaAmortizacion filas={resultadoActual.tabla} metricas={resultadoActual.metricas} sistema={resultadoActual.sistema} frecuencia={resultado.ejercicio.pagos.frecuencia} gracia={resultado.ejercicio.gracia} />
           <p className={styles.notaRedondeo}>Los totales pueden diferir en ±0,01 por redondeo.</p>
         </section>
 
         <section className={styles.graficoSeccion}>
-          <h2>Composición de pagos por período</h2>
-          <div className={styles.grafico}>
-            {resultadoActual.grafico.map((punto) => {
-              const total = punto.interes + punto.capital;
-              const interesAltura = total > 0 ? (punto.interes / total) * 100 : 0;
-              const capitalAltura = total > 0 ? (punto.capital / total) * 100 : 0;
-              return (
-                <div className={styles.graficoColumna} key={punto.periodo} title={`Período ${punto.periodo}: interés ${formatoDinero(punto.interes.toFixed(2))}, capital ${formatoDinero(punto.capital.toFixed(2))}`}>
-                  <div className={styles.barraInteres} style={{ height: `${interesAltura}%` }} />
-                  <div className={styles.barraCapital} style={{ height: `${capitalAltura}%` }} />
-                  <span>{punto.periodo}</span>
-                </div>
-              );
-            })}
-          </div>
-          <div className={styles.leyenda}><span><i className={styles.puntoInteres} />Interés</span><span><i className={styles.puntoCapital} />Capital</span></div>
+          <h2>Gráfico</h2>
+          <GraficoSaldo puntos={resultadoActual.grafico} sistema={resultadoActual.sistema} monto={resultadoActual.metricas.monto} gracia={resultado.ejercicio.gracia} />
         </section>
 
         <footer className={styles.acciones}>
