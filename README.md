@@ -28,8 +28,6 @@ Aplicación web para resolver ejercicios de **amortización de deudas** de Siste
 16. [Diseño visual](#diseño-visual)
 17. [Seguridad y privacidad](#seguridad-y-privacidad)
 18. [Solución de problemas](#solución-de-problemas)
-19. [Equipo y forma de trabajo](#equipo-y-forma-de-trabajo)
-20. [Limitaciones conocidas y próximos pasos](#limitaciones-conocidas-y-próximos-pasos)
 
 ## Funcionalidades
 
