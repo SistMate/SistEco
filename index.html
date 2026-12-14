@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Analizador de Gradiente Geométrico</title>
+  <link rel="stylesheet" href="estilos.css">
+    <link rel="stylesheet" href="inicio.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0e7c86"/><rect x="6" y="19" width="4" height="7" fill="#fff"/><rect x="12" y="15" width="4" height="11" fill="#fff"/><rect x="18" y="10" width="4" height="16" fill="#fff"/><rect x="24" y="5" width="4" height="21" fill="#f2b84b"/></svg>
+    <div>
+      <div class="brand-name">Analizador de Gradiente Geométrico</div>
+      <div class="brand-sub">Ingeniería económica · Valor del dinero en el tiempo</div>
+    </div>
+  </div>
+  <div class="actions" role="toolbar" aria-label="Acciones">
+    <button type="button" class="btn ghost" id="btnProc" disabled>Ver procedimiento</button>
+    <button type="button" class="btn ghost" id="btnPrint" disabled>Imprimir</button>
+    <details class="menu" id="menuDl">
+      <summary class="btn ghost" aria-disabled="true" id="sumDl">Descargar ▾</summary>
+      <div class="menu-list">
+        <button type="button" id="dlHtml">Informe completo (.html)</button>
+        <button type="button" id="dlCsv">Tabla de flujos (.csv)</button>
+        <p class="menu-note">Para PDF: Imprimir y elegir «Guardar como PDF».</p>
+      </div>
+    </details>
+    <button type="button" class="btn danger" id="btnClear">Limpiar</button>
+  </div>
+</header>
+
+<main class="layout">
+
+  <aside class="panel" aria-label="Datos">
+    <form id="frm" novalidate autocomplete="off">
+
+      <details class="box" id="boxInforme">
+        <summary>Datos del informe</summary>
+        <label for="empresa">Empresa o cliente</label>
+        <input type="text" id="empresa" placeholder="Nombre de la empresa">
+        <label for="proyecto">Proyecto o ejercicio</label>
+        <input type="text" id="proyecto" placeholder="Ej.: Equipo de laboratorio">
+        <label for="analista">Elaborado por</label>
+        <input type="text" id="analista" placeholder="Nombre del analista">
+        <div class="row2">
+          <div><label for="fecha">Fecha</label><input type="date" id="fecha"></div>
+          <div><label for="moneda">Moneda</label><input type="text" id="moneda" value="$" maxlength="6"></div>
+        </div>
+      </details>
+
+      <div class="box open">
+        <h2>Datos del ejercicio</h2>
+
+        <label for="ejemplo">Cargar un ejemplo resuelto</label>
+        <select id="ejemplo">
+          <option value="">Elegir…</option>
+          <option value="ej17">Ej. 17 pág. 27 (anualidad equivalente)</option>
+          <option value="ej18">Ej. 18 pág. 27 (valor presente)</option>
+          <option value="ej19">Ej. 19 (valor futuro)</option>
+          <option value="pag42">Pág. 42 (hallar el primer pago)</option>
+          <option value="dec">Gradiente decreciente (pizarra)</option>
+          <option value="maq">Máquina: pagos iguales y gradiente</option>
+          <option value="p45">Inversión de 45 000 + gradiente</option>
+        </select>
+
+        <fieldset>
+          <legend>Tipo de gradiente</legend>
+          <div class="seg two">
+            <div><input type="radio" name="dir" id="d1" value="cre" checked><label for="d1">Creciente (G.G.C.)</label></div>
+            <div><input type="radio" name="dir" id="d2" value="dec"><label for="d2">Decreciente (G.G.D.)</label></div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Dato que conoces</legend>
+          <div class="seg">
+            <div><input type="radio" name="mode" id="m1" value="A" checked><label for="m1">Primer pago A₁</label></div>
+            <div><input type="radio" name="mode" id="m2" value="P"><label for="m2">Valor presente P</label></div>
+            <div><input type="radio" name="mode" id="m3" value="F"><label for="m3">Valor futuro F</label></div>
+          </div>
+        </fieldset>
+
+        <label for="amt" id="amtLbl">Primer pago A₁</label>
+        <input type="text" id="amt" inputmode="decimal" placeholder="Ej.: 1 900">
+
+        <div class="row2">
+          <div><label for="g">Gradiente g</label><div class="pc"><input type="text" id="g" inputmode="decimal" placeholder="11"><span>%</span></div></div>
+          <div><label for="i">Tasa de interés i</label><div class="pc"><input type="text" id="i" inputmode="decimal" placeholder="12"><span>%</span></div></div>
+        </div>
+        <div class="row2">
+          <div><label for="n">Número de pagos n</label><input type="text" id="n" inputmode="numeric" placeholder="8"></div>
+          <div><label for="unidad">Período</label>
+            <select id="unidad"><option value="año">Año</option><option value="mes">Mes</option><option value="trimestre">Trimestre</option><option value="semestre">Semestre</option></select>
+          </div>
+        </div>
+
+        <fieldset>
+          <legend>El primer pago ocurre</legend>
+          <div class="seg two">
+            <div><input type="radio" name="tim" id="t1" value="fin" checked><label for="t1">Al final del período 1</label></div>
+            <div><input type="radio" name="tim" id="t2" value="hoy"><label for="t2">Hoy (período 0)</label></div>
+          </div>
+        </fieldset>
+      </div>
+
+      <details class="box" id="boxOpc">
+        <summary>Opciones adicionales</summary>
+        <label for="k">Pagos iguales antes del gradiente (períodos)</label>
+        <input type="text" id="k" inputmode="numeric" placeholder="0">
+        <small>Si los primeros k pagos son iguales y luego empieza el gradiente. El primer pago con gradiente será A(1±g).</small>
+        <div class="row2">
+          <div><label for="i0">Pago inicial (período 0)</label><input type="text" id="i0" inputmode="decimal" placeholder="0"></div>
+          <div><label for="sv">Valor de salvamento</label><input type="text" id="sv" inputmode="decimal" placeholder="0"></div>
+        </div>
+        <small>Se toman como costos: el pago inicial suma y el salvamento resta.</small>
+      </details>
+
+      <div id="msg" class="msg" role="alert" hidden></div>
+      <button type="submit" class="btn primary block" id="btnCalc">Calcular</button>
+      <p class="hint">Escribe los porcentajes sin el signo %. Puedes usar coma o punto decimal. g e i deben estar en el mismo período.</p>
+    </form>
+
+    <details class="box" id="boxConv">
+      <summary>Conversor de tasas</summary>
+      <label for="ta">Tasa efectiva anual (TEA)</label>
+      <div class="row2">
+        <div class="pc"><input type="text" id="ta" inputmode="decimal" value="12"><span>%</span></div>
+        <select id="tp" aria-label="Período destino"><option value="12">mensual</option><option value="6">bimestral</option><option value="4">trimestral</option><option value="2">semestral</option></select>
+      </div>
+      <div class="out" id="ta_out"></div>
+      <button type="button" class="btn small" id="ta_use">Usar como i</button>
+      <label for="tn">Tasa nominal anual</label>
+      <div class="row2">
+        <div class="pc"><input type="text" id="tn" inputmode="decimal" value="24"><span>%</span></div>
+        <select id="tm" aria-label="Capitalización"><option value="12">mensual</option><option value="6">bimestral</option><option value="4">trimestral</option><option value="2">semestral</option><option value="1">anual</option></select>
+      </div>
+      <div class="out" id="tn_out"></div>
+      <button type="button" class="btn small" id="tn_use">Usar tasa por período como i</button>
+    </details>
+  </aside>
+
+  <section class="stage" aria-live="polite">
+
+    <div id="empty" class="empty">
+      <svg viewBox="0 0 120 80" aria-hidden="true"><line x1="8" y1="60" x2="112" y2="60" stroke="#9aa7b4" stroke-width="2"/><g fill="#0e7c86"><rect x="18" y="46" width="10" height="14"/><rect x="36" y="40" width="10" height="20"/><rect x="54" y="32" width="10" height="28"/><rect x="72" y="22" width="10" height="38"/></g><rect x="90" y="8" width="10" height="52" fill="#f2b84b"/></svg>
+      <h1>Resuelve series con gradiente geométrico</h1>
+      <p>Completa los datos del ejercicio y presiona <strong>Calcular</strong>. Obtendrás los resultados, el diagrama de flujo, las gráficas y el procedimiento paso a paso, listos para imprimir o descargar.</p>
+      <p class="muted">También puedes cargar un ejemplo resuelto desde el panel de datos.</p>
+    </div>
+
+    <div id="results" hidden>
+      <div class="kpis" id="kpis"></div>
+
+      <div class="tabs" role="tablist" aria-label="Secciones del resultado">
+        <button type="button" role="tab" id="tb-resumen" aria-selected="true" aria-controls="tab-resumen" data-tab="resumen">Resumen</button>
+        <button type="button" role="tab" id="tb-proc" aria-selected="false" aria-controls="tab-proc" data-tab="proc">Procedimiento</button>
+        <button type="button" role="tab" id="tb-graf" aria-selected="false" aria-controls="tab-graf" data-tab="graf">Gráficas</button>
+        <button type="button" role="tab" id="tb-tabla" aria-selected="false" aria-controls="tab-tabla" data-tab="tabla">Tabla de flujos</button>
+      </div>
+
+      <div class="tabpanel" id="tab-resumen" role="tabpanel" aria-labelledby="tb-resumen"></div>
+      <div class="tabpanel" id="tab-proc" role="tabpanel" aria-labelledby="tb-proc" hidden></div>
+      <div class="tabpanel" id="tab-graf" role="tabpanel" aria-labelledby="tb-graf" hidden></div>
+      <div class="tabpanel" id="tab-tabla" role="tabpanel" aria-labelledby="tb-tabla" hidden></div>
+    </div>
+  </section>
+</main>
+
+<div id="printArea" aria-hidden="true"></div>
+
+<dialog id="dlgClear">
+  <form method="dialog">
+    <h3>Limpiar y empezar otro ejercicio</h3>
+    <p>Se borrarán los datos del ejercicio, los resultados, las gráficas y el procedimiento guardado temporalmente.</p>
+    <label class="chk"><input type="checkbox" id="chkAll"> Borrar también los datos del informe (empresa, proyecto, analista)</label>
+    <div class="dlg-actions">
+      <button type="submit" value="cancel" class="btn ghost dark">Cancelar</button>
+      <button type="submit" value="ok" class="btn danger solid" id="btnClearOk">Limpiar todo</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" class="toast" role="status" hidden></div>
+
+<script src="app.js"></script>
+<script src="inicio.js"></script>
+</body>
+</html>
