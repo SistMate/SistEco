@@ -209,15 +209,6 @@ if (-not (Test-Path apps\web\.env.local)) { Copy-Item apps\web\.env.example apps
 pnpm dev
 ```
 
-### macOS y Linux
-
-```bash
-pnpm install
-pnpm build
-test -f apps/web/.env.local || cp apps/web/.env.example apps/web/.env.local
-pnpm dev
-```
-
 Abre **http://localhost:3000**. Para detener la aplicación, pulsa `Ctrl + C` en la terminal.
 
 > `pnpm build` es necesario la primera vez y después de cada `git pull` que cambie `contratos` o `motor-amortizacion`: esos paquetes se consumen desde su carpeta `dist/`.
@@ -280,98 +271,7 @@ Se despliega **un solo proyecto**. Como la API de Hono se monta dentro de Next.j
 5. Si configuras el **Build Command** a mano, usa `cd ../.. && pnpm exec turbo build --filter=web`. Turbo construye los paquetes del workspace y cachea `dist/` y `.next/`.
 6. Despliega y comprueba la página principal. Abre **Ejemplos**, carga el Ej. 1 y resuélvelo: la cuota debe dar 2 159,22.
 
-Cada pull request genera una URL de prueba en Vercel, y los cambios que llegan a `main` se publican en producción.
 
-## Diseño visual
 
-### Colores
 
-| Rol | Hex | Dónde se usa |
-|---|---|---|
-| Fondo | `#F6F0EA` | Fondo de las pantallas |
-| Tarjetas | `#FFFFFF` | Tarjetas y paneles |
-| Texto principal | `#541C25` | Títulos y texto general |
-| Texto secundario | `#7A4B45` | Etiquetas y texto de apoyo |
-| Primario | `#FDAC97` | Botones y la cuota |
-| Crema | `#FEE2CC` | Accesos, pestañas y tabla |
-| Rosa claro | `#FFF2F3` | Recuadros de resultado |
-| Salmón | `#F5BCA9` | Avisos |
-| Arena | `#F6E9D9` | Separadores |
 
-Además hay colores de apoyo para bordes (`#F0D9C8`, `#E2B9A3`), interés (`#8C3A2B`), error (`#A1332A`) y visor de cámara (`#3A1418`).
-
-Se declaran como variables CSS en `apps/web/src/app/globals.css`, y los componentes deben usar siempre `var(--nombre)` en vez de escribir colores sueltos:
-
-```css
-:root {
-  --fondo: #F6F0EA;
-  --tarjeta: #FFFFFF;
-  --texto: #541C25;
-  --texto-secundario: #7A4B45;
-  --primario: #FDAC97;
-  --crema: #FEE2CC;
-  --rosa-claro: #FFF2F3;
-  --salmon: #F5BCA9;
-  --arena: #F6E9D9;
-}
-```
-
-### Tipografía
-
-- Fuente: **Plus Jakarta Sans**, incluida en el proyecto (`apps/web/src/app/fonts`, licencia OFL), así que no depende de internet.
-- Los números van alineados en columnas con `font-variant-numeric: tabular-nums`, sobre todo en la tabla de amortización.
-- Tamaños de referencia: título de 29 px, cifra destacada de 34 px, botones de 16 px y etiquetas de 11 px.
-
-## Seguridad y privacidad
-
-- La clave de Gemini vive solo en variables de entorno del servidor; nunca llega al navegador ni al repositorio.
-- Las fotos se comprimen en el navegador, se usan únicamente para leer el enunciado y no se guardan.
-- Todo dato que llega a la API se valida con Zod antes de procesarse, y las respuestas de la IA también.
-- En el plan gratuito de Gemini, Google puede usar lo que se envía para mejorar sus productos: **no subas datos personales**.
-
-## Solución de problemas
-
-| Síntoma | Qué hacer |
-|---|---|
-| `Failed to resolve entry for package @amortizacion/contratos` | Ejecuta `pnpm build` y vuelve a intentar. |
-| `Could not find task test` | `turbo.json` debe tener la tarea `test` con `"dependsOn": ["^build"]`. |
-| El puerto 3000 está ocupado | Cierra el `pnpm dev` anterior o libera el puerto antes de iniciar. |
-| «IA no disponible» o «A.D.D. no está configurado» | Revisa `GEMINI_API_KEY` en `apps/web/.env.local` y reinicia `pnpm dev`. |
-| Cambié `.env.local` y no pasa nada | Next.js lee las variables al arrancar: detén y vuelve a ejecutar `pnpm dev`. |
-| La foto no se lee | Usa buena luz, encuadra todo el enunciado o escríbelo como texto. |
-
-## Equipo y forma de trabajo
-
-| Historia de usuario | Responsable |
-|---|---|
-| HU-01 Conversión de tasas y períodos | Max |
-| HU-02 Cálculo PRICE, SAC, «Ambos» y gracia | Brayan |
-| HU-03 Contratos compartidos | Max |
-| HU-04 Ingreso por foto o texto y «Esto entendí» | Iris y Mayte |
-| HU-05 Inicio, formulario guiado y ejemplos | Brayan |
-| HU-06 Vista de solución, teoría y exportación | Iris y Mayte |
-| HU-07 Pruebas automatizadas del motor | Iris y Mayte |
-
-Cathe redacta y revisa los 10 ejercicios, y comprueba que la calculadora dé los mismos resultados.
-
-Reglas de trabajo:
-
-1. `main` se actualiza solo mediante **pull request**, revisado por otra persona.
-2. Una rama por tarea, con el nombre de la historia: `HU-04-06-07-...`, `fix/camara-en-vivo`.
-3. Commits claros: `feat: agregar sistema SAC con gracia`, `fix: redondeo de la tabla`, `test: ejercicio 6 del libro`, `docs: actualizar README`.
-4. Antes de subir, ejecuta `pnpm build` y `pnpm test`.
-5. Todo cambio en el formato de los datos empieza en `packages/contratos`.
-
-## Limitaciones conocidas y próximos pasos
-
-**Aún no implementado**
-- Sistema americano y fondo de amortización, gradientes y pagos extraordinarios.
-- Saldo insoluto y derechos del acreedor y del deudor.
-- Hallar el número de cuotas, la tasa o el monto cuando son la incógnita (hoy se calculan a partir de los datos y se destaca el valor pedido).
-- Gracia con intereses capitalizados (hoy la gracia solo paga intereses) y tasa nominal con una capitalización distinta del período de pago.
-
-**Para mejorar**
-- Existen dos recorridos y dos pantallas de resultado (`/revisar` → `/solucion` y `/resolver` → `/resultado`); conviene dejar uno solo.
-- La interfaz usa CSS Modules. Tailwind, shadcn/ui, react-hook-form, TanStack Query, KaTeX y Recharts forman parte del plan inicial, pero todavía no están instalados.
-- Falta la ruta de estado del servicio (`/api/v1/salud`), el límite de peticiones por minuto para cuidar la cuota de la IA y el respaldo con Groq.
-- El paquete `configuracion` está reservado, pero todavía no tiene los `tsconfig`, `eslint` ni `prettier` compartidos.
