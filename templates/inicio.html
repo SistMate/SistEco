@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% macro campo(id, etiqueta, ayuda="") %}
+<div>
+  <label for="{{ id }}">{{ etiqueta }}</label>
+  <input id="{{ id }}" name="{{ id }}" type="text" inputmode="decimal" value="{{ valores[id] }}"{% if error and error.campo == id %} aria-invalid="true" aria-describedby="error"{% endif %}>
+  {% if ayuda %}<div class="ayuda">{{ ayuda }}</div>{% endif %}
+</div>
+{% endmacro %}
+{% macro lista(id, etiqueta, opciones) %}
+<div id="{{ 'campo-cap' if id == 'capitalizaciones_anio' else 'campo-pagos' }}"{% if (id == 'capitalizaciones_anio' and valores.tipo_tasa != 'nominal') or (id == 'pagos_anio' and valores.tipo_tasa == 'periodica') %} hidden{% endif %}>
+  <label for="{{ id }}">{{ etiqueta }}</label>
+  <select id="{{ id }}" name="{{ id }}">
+    {% for valor, texto in opciones %}<option value="{{ valor }}"{% if valores[id] == valor|string %} selected{% endif %}>{{ texto }}</option>{% endfor %}
+  </select>
+</div>
+{% endmacro %}
+
+{% block contenido %}
+<section class="portada">
+  <div>
+    <h1>Conoce tu cuota antes de pedir el préstamo</h1>
+    <p class="suave" style="max-width:52ch;margin:0 0 22px">Elige el sistema, completa los datos y mira cuánto pagarás cada período y cuánto de eso son intereses.</p>
+    <form class="tarjeta" method="get" action="{{ url_for('inicio') }}" novalidate>
+      <div class="segmento" role="radiogroup" aria-label="Sistema de amortización">
+        <label><input type="radio" name="sistema" value="PRICE"{% if valores.sistema != 'SAC' %} checked{% endif %}><span>PRICE · cuota fija</span></label>
+        <label><input type="radio" name="sistema" value="SAC"{% if valores.sistema == 'SAC' %} checked{% endif %}><span>SAC · amortización constante</span></label>
+      </div>
+      <div class="campos">
+        {{ campo("monto", "Monto del bien o préstamo") }}
+        {{ campo("inicial_pct", "Cuota inicial (%)", "Solo se financia el saldo.") }}
+        {{ campo("tasa_pct", "Tasa de interés (%)") }}
+        <div>
+          <label for="tipo_tasa">Tipo de tasa</label>
+          <select id="tipo_tasa" name="tipo_tasa">
+            {% for valor, texto in tipos %}<option value="{{ valor }}"{% if valores.tipo_tasa == valor %} selected{% endif %}>{{ texto }}</option>{% endfor %}
+          </select>
+        </div>
+        {{ lista("capitalizaciones_anio", "Capitalizaciones por año", frecuencias) }}
+        {{ lista("pagos_anio", "Frecuencia de pago", frecuencias) }}
+        {{ campo("cuotas", "Número total de cuotas", "Incluye los períodos de gracia.") }}
+        {{ campo("gracia", "Períodos de gracia", "En la gracia solo se pagan intereses.") }}
+      </div>
+      {% if error %}<p class="error" id="error" role="alert">{{ error }}</p>{% endif %}
+      <div class="acciones">
+        <button class="boton" type="submit">Calcular mi cuota</button>
+        <a class="boton sec" href="{{ url_for('inicio') }}">Limpiar</a>
+      </div>
+    </form>
+  </div>
+  <aside class="ilustracion"><img src="{{ url_for('static', filename='ilustracion.svg') }}" alt="" width="520" height="540"></aside>
+</section>
+
+{% if resultado %}
+{% set r = resultado %}
+<section class="tarjeta resumen" aria-live="polite">
+  <div>
+    <h2>{{ resumen.titulo }}</h2>
+    <div class="cuota">{{ resumen.cuota|monto }}</div>
+    <p class="suave" style="margin:8px 0 0">{{ r.filas|length }} cuotas · tasa {{ r.tasa_periodo|pct }} por período</p>
+  </div>
+  <div class="derecha">
+    <div class="leyenda"><span>Capital {{ resumen.pct_capital_txt }} %</span><span class="int">Interés {{ resumen.pct_interes_txt }} %</span></div>
+    <div class="barra" role="img" aria-label="Capital {{ resumen.pct_capital_txt }} por ciento, interés {{ resumen.pct_interes_txt }} por ciento"><div class="cap" style="width:{{ resumen.pct_capital }}%"></div><div class="inte"></div></div>
+    <div class="cifras">
+      <div><span>Monto financiado</span><b>{{ r.financiado|monto }}</b></div>
+      <div><span>Interés total</span><b>{{ r.total_interes|monto }}</b></div>
+      <div><span>Total a pagar</span><b>{{ r.total_pagado|monto }}</b></div>
+    </div>
+  </div>
+</section>
+
+<section class="tarjeta">
+  <h2>Procedimiento</h2>
+  <ol class="pasos">{% for paso in r.pasos %}<li>{{ paso }}</li>{% endfor %}</ol>
+</section>
+
+<section class="tarjeta">
+  <h2>Tabla de amortización</h2>
+  <div class="desplazable tabla-pc">
+    <table class="tabla">
+      <thead><tr><th scope="col">Cuota</th><th scope="col">Pago</th><th scope="col">Interés</th><th scope="col">Amortización</th><th scope="col">Saldo</th></tr></thead>
+      <tbody>
+        {% for f in r.filas %}
+        <tr{% if f.en_gracia %} class="gracia"{% endif %}><th scope="row">{{ f.periodo }}{% if f.en_gracia %} (gracia){% endif %}</th><td>{{ f.cuota|monto }}</td><td>{{ f.interes|monto }}</td><td>{{ f.amortizacion|monto }}</td><td>{{ f.saldo|monto }}</td></tr>
+        {% endfor %}
+      </tbody>
+      <tfoot><tr><td>Total</td><td>{{ r.total_pagado|monto }}</td><td>{{ r.total_interes|monto }}</td><td>{{ r.financiado|monto }}</td><td></td></tr></tfoot>
+    </table>
+  </div>
+  <div class="lista-movil">
+    {% for f in r.filas %}
+    <div class="fila-movil{% if f.en_gracia %} gracia{% endif %}">
+      <div><b>Cuota {{ f.periodo }}{% if f.en_gracia %} (gracia){% endif %}</b><small>Pago {{ f.cuota|monto }}</small><small>Interés {{ f.interes|monto }}</small></div>
+      <div class="der"><b>{{ f.amortizacion|monto }}</b><small>Saldo {{ f.saldo|monto }}</small></div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}<script src="{{ url_for('static', filename='formulario.js') }}"></script>{% endblock %}
