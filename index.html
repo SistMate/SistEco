@@ -3,128 +3,187 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="description" content="Calculadora de Series Uniformes (anualidades) con procedimiento paso a paso y gráficas. Ingeniería Económica, Grupo 23." />
+<meta name="description" content="Calculadora de Series Uniformes (anualidades) con procedimiento paso a paso y gráficas. Sistemas Económicos, Grupo 23." />
 <title>Series Uniformes · Calculadora paso a paso · Grupo 23</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
 <style>
 :root{
   color-scheme:light;
-  --bg:#f4f6fa; --surface:#ffffff; --surface-2:#f0f3f8; --border:#dde2ea;
-  --text:#191c22; --text-2:#5b6472; --brand:#1d4ed8; --brand-ink:#ffffff;
-  --s1:#257de0; --s2:#f47230; --s3:#00b894; --grid:#e4e8ef;
+  --bg:#f2f4ec; --surface:#ffffff; --surface-2:#edf0e4; --border:#dde2d1;
+  --text:#10201a; --text-2:#5a6a60; --brand:#0e3b2e; --brand-ink:#c8f560;
+  --hero:#0e3b2e; --lime:#c8f560;
+  --s1:#257de0; --s2:#f47230; --s3:#00b894; --grid:#e3e7d9;
   --ok:#0a7a2f; --ok-bg:#e7f6ec; --warn:#8a5a00; --warn-bg:#fff4d6; --err:#b42318; --err-bg:#fdecea;
+  --display:"Space Grotesk","Inter",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  --shadow:0 1px 2px rgba(16,32,26,.04),0 8px 24px -12px rgba(16,32,26,.12);
 }
 :root[data-theme="dark"]{
   color-scheme:dark;
-  --bg:#0f1218; --surface:#191c22; --surface-2:#222630; --border:#313744;
-  --text:#eef0f4; --text-2:#9ca3b0; --brand:#5b8def; --brand-ink:#0b1020;
-  --s1:#338ced; --s2:#e76624; --s3:#00a888; --grid:#2a2f3a;
+  --bg:#09130f; --surface:#101d17; --surface-2:#17271f; --border:#25382d;
+  --text:#ecf3ea; --text-2:#9bb0a2; --brand:#c8f560; --brand-ink:#0e2a1f;
+  --hero:#0c2b21;
+  --s1:#338ced; --s2:#e76624; --s3:#00a888; --grid:#22332a;
   --ok:#4ad07a; --ok-bg:#12301d; --warn:#f0c14b; --warn-bg:#3a2e0c; --err:#ff8a80; --err-bg:#3b1512;
+  --shadow:none;
 }
 *{box-sizing:border-box}
-body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
-header{background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:20}
-.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
-.head{display:flex;align-items:center;gap:12px;padding:12px 0;flex-wrap:wrap}
-.logo{width:40px;height:40px;border-radius:10px;background:var(--brand);color:var(--brand-ink);display:grid;place-items:center;font-weight:800;font-size:18px;font-family:Georgia,serif;font-style:italic}
-.head h1{font-size:18px;margin:0;line-height:1.2}
-.head p{margin:0;font-size:12px;color:var(--text-2)}
-.head .sp{flex:1}
-.tabs{display:flex;gap:4px;overflow-x:auto;padding-bottom:0}
-.tabs button{border:0;background:none;color:var(--text-2);font:inherit;font-weight:600;font-size:14px;padding:10px 14px;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
-.tabs button[aria-selected="true"]{color:var(--brand);border-bottom-color:var(--brand)}
-main{padding:20px 0 60px}
-.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:16px}
-.card h2{font-size:17px;margin:0 0 4px}
-.card h3{font-size:15px;margin:18px 0 8px}
+body{margin:0;font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
+.wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+
+/* ---------- cabecera ---------- */
+.hero{background:var(--hero);color:#fff}
+.hero .wrap{position:relative;z-index:1}
+.topbar{display:flex;align-items:center;gap:12px;padding:14px 0}
+.logo{width:38px;height:38px;border-radius:12px;background:var(--lime);color:#0e3b2e;display:grid;place-items:center;font-weight:700;font-size:21px;line-height:1;font-family:var(--display)}
+.topbar b{display:block;font-family:var(--display);font-size:18px;letter-spacing:-.01em;line-height:1.2}
+.topbar small{font-size:12px;color:rgba(255,255,255,.7)}
+.topbar .sp{flex:1}
+
+.tabsbar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 0;align-items:center}
+.tabs button{border:1px solid transparent;background:none;color:var(--text-2);font:inherit;font-weight:600;font-size:14px;padding:8px 16px;border-radius:99px;cursor:pointer;white-space:nowrap}
+.tabs button:hover{background:var(--surface-2);color:var(--text)}
+.tabs button[aria-selected="true"]{background:var(--brand);color:var(--brand-ink)}
+.tabs .sp{flex:1}
+#theme{border:1px solid var(--border)!important;color:var(--text)!important;background:var(--surface)!important}
+
+/* ---------- contenido ---------- */
+main{padding:24px 0 60px}
+.split{display:grid;grid-template-columns:400px minmax(0,1fr);gap:20px;align-items:start}
+.split>#form-card{position:sticky;top:74px}
+#out:empty::before,#eq-out:empty::before{content:"Completa los datos y pulsa Calcular para ver el resultado, el procedimiento y las gráficas.";display:block;border:1.5px dashed var(--border);border-radius:22px;padding:60px 24px;text-align:center;color:var(--text-2);font-size:14px}
+.card{min-width:0;background:var(--surface);border:1px solid var(--border);border-radius:22px;padding:22px;margin-bottom:18px;box-shadow:var(--shadow)}
+.card h2{font-family:var(--display);font-size:20px;letter-spacing:-.02em;margin:0 0 4px}
+.card h3{font-family:var(--display);font-size:16px;margin:22px 0 8px}
 .sub{color:var(--text-2);font-size:13px;margin:0 0 14px}
-.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
-label{display:block;font-size:12px;font-weight:600;color:var(--text-2);margin-bottom:4px}
-input,select{width:100%;font:inherit;padding:9px 10px;border-radius:9px;border:1px solid var(--border);background:var(--surface);color:var(--text)}
-input:focus,select:focus,button:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
-.hint{font-size:11px;color:var(--text-2);margin-top:3px}
-.btn{font:inherit;font-weight:700;border:0;border-radius:10px;padding:10px 18px;background:var(--brand);color:var(--brand-ink);cursor:pointer}
-.btn.ghost{background:var(--surface-2);color:var(--text);border:1px solid var(--border)}
-.btn.sm{padding:6px 12px;font-size:13px}
-.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
-.modes{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));margin-bottom:14px}
-.modes button{font:inherit;text-align:left;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:11px;padding:10px 12px;cursor:pointer}
-.modes button b{display:block;font-size:15px}
-.modes button span{font-size:12px;color:var(--text-2)}
-.modes button[aria-pressed="true"]{border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand);background:var(--surface-2)}
-.msg{border-radius:10px;padding:10px 12px;font-size:14px;margin-top:12px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+label{display:block;font-size:12px;font-weight:600;color:var(--text-2);margin-bottom:5px}
+input,select{width:100%;font:inherit;padding:11px 12px;border-radius:12px;border:1px solid var(--border);background:var(--surface-2);color:var(--text)}
+input{font-family:var(--mono);font-size:15px}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.field{display:flex;align-items:center;border:1px solid var(--border);border-radius:12px;background:var(--surface-2)}
+.field:focus-within{outline:2px solid var(--brand);outline-offset:2px}
+.field input{border:0;background:transparent;min-width:0;flex:1}
+.field input:focus{outline:none}
+.field span{font-family:var(--mono);font-size:14px;color:var(--text-2);padding:0 12px}
+.field span:first-child{padding-right:0}
+.note{background:var(--surface-2);border-radius:16px;padding:14px 16px;font-size:13px;margin-bottom:16px}
+.note b{display:block;font-family:var(--display);font-size:14px;margin-bottom:6px}
+.note ol{margin:0;padding-left:18px}
+.note li{margin-bottom:3px}
+.cardhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.exres{display:flex;align-items:baseline;gap:8px;background:var(--surface-2);border-radius:12px;padding:8px 12px;margin-bottom:12px}
+.exres small{font-size:11px;color:var(--text-2);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.exres b{font-family:var(--mono);font-size:15px;margin-left:auto}
+td:first-child{font-family:inherit;font-size:13px}
+.hint{font-size:11px;color:var(--text-2);margin-top:4px}
+.btn{font:inherit;font-weight:700;border:0;border-radius:99px;padding:12px 22px;background:var(--brand);color:var(--brand-ink);cursor:pointer;transition:transform .12s}
+.btn:hover{transform:translateY(-1px)}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--border)}
+.btn.sm{padding:7px 14px;font-size:13px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center}
+.modes{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));margin-bottom:16px}
+.modes button{font:inherit;text-align:left;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:16px;padding:11px 12px;cursor:pointer}
+.modes button b{display:block;font-family:var(--display);font-size:16px}
+.modes button span{font-size:11px;color:var(--text-2);line-height:1.3;display:block}
+.modes button:hover{border-color:var(--text-2)}
+.modes button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+.modes button[aria-pressed="true"] span{color:inherit;opacity:.8}
+.msg{border-radius:14px;padding:11px 14px;font-size:14px;margin-top:12px}
 .msg.err{background:var(--err-bg);color:var(--err)}
 .msg.ok{background:var(--ok-bg);color:var(--ok)}
 .msg.warn{background:var(--warn-bg);color:var(--warn)}
-.kpis{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
-.kpi{background:var(--surface-2);border-radius:12px;padding:12px 14px}
-.kpi small{display:block;color:var(--text-2);font-size:12px;font-weight:600}
-.kpi strong{font-size:22px;font-variant-numeric:tabular-nums}
-.kpi.main{background:var(--brand);color:var(--brand-ink)}
-.kpi.main small{color:inherit;opacity:.85}
-.step{display:grid;grid-template-columns:30px 1fr;gap:10px;padding:10px 0;border-top:1px solid var(--border)}
+.kpis{display:grid;gap:12px;grid-template-columns:repeat(3,1fr)}
+.kpi{background:var(--surface-2);border-radius:18px;padding:16px 18px}
+.kpi small{display:block;color:var(--text-2);font-size:12px;font-weight:600;margin-bottom:4px}
+.kpi strong{font-family:var(--mono);font-size:20px;font-weight:700;letter-spacing:-.02em}
+.kpi.main{grid-column:1/-1;background:var(--hero);color:#fff;padding:22px 24px}
+.kpi.main small{color:rgba(255,255,255,.75)}
+.kpi.main strong{font-size:clamp(30px,5vw,44px);color:var(--lime)}
+.step{display:grid;grid-template-columns:34px 1fr;gap:12px;padding:12px 0;border-top:1px solid var(--border)}
 .step:first-child{border-top:0}
 .step>div{min-width:0}
-.step .n{width:26px;height:26px;border-radius:50%;background:var(--surface-2);display:grid;place-items:center;font-size:13px;font-weight:700}
-.step h4{margin:2px 0 6px;font-size:14px}
-.math{font-family:"Cambria Math",Cambria,"Times New Roman",serif;font-size:17px;overflow-x:auto;padding:4px 0;white-space:nowrap}
+.step .n{width:28px;height:28px;border-radius:50%;background:var(--brand);color:var(--brand-ink);display:grid;place-items:center;font-size:13px;font-weight:700;font-family:var(--display)}
+.step h4{margin:3px 0 6px;font-size:14px}
+.math{font-family:"Cambria Math",Cambria,"Times New Roman",serif;font-size:18px;overflow-x:auto;padding:4px 0;white-space:nowrap}
 .math i{font-style:italic}
 .fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px}
 .fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 4px 1px}
 .fr>span:last-child{padding:1px 4px 0}
 .br{font-size:1.5em;font-weight:300;vertical-align:middle}
-.res{display:inline-block;border:2px solid var(--brand);border-radius:8px;padding:2px 10px;font-weight:700}
-table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
-th,td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--border);white-space:nowrap}
-th{color:var(--text-2);font-size:12px;position:sticky;top:0;background:var(--surface)}
+.res{display:inline-block;background:var(--lime);color:#0e3b2e;border-radius:10px;padding:2px 12px;font-weight:700}
+table{border-collapse:collapse;width:100%;font-size:13px}
+td{font-family:var(--mono);font-size:12.5px}
+th,td{padding:9px 12px;text-align:right;border-bottom:1px solid var(--border);white-space:nowrap}
+th{color:var(--text-2);font-size:11px;text-transform:uppercase;letter-spacing:.05em;position:sticky;top:0;background:var(--surface-2)}
 th:first-child,td:first-child{text-align:left}
-td.l,th.l{text-align:left;white-space:normal}
-.scroll{overflow:auto;max-height:420px;border:1px solid var(--border);border-radius:10px}
+td.l,th.l{text-align:left;white-space:normal;font-family:inherit;font-size:13px}
+tbody tr:hover td{background:var(--surface-2)}
+.scroll{overflow:auto;max-height:420px;border:1px solid var(--border);border-radius:16px}
 .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--text-2);margin:4px 0 6px}
-.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px}
 svg{display:block;width:100%;height:auto}
-svg text{fill:var(--text-2);font-size:12px;font-family:system-ui,sans-serif}
+svg text{fill:var(--text-2);font-size:12px;font-family:"Inter",system-ui,sans-serif}
 svg text.strong{fill:var(--text);font-weight:700}
 .hit{fill:transparent}.hit:hover{fill:var(--text);fill-opacity:.07}
-#tip{position:fixed;pointer-events:none;z-index:50;background:var(--text);color:var(--surface);font-size:12px;padding:7px 10px;border-radius:8px;display:none;max-width:260px;font-variant-numeric:tabular-nums}
+#tip{position:fixed;pointer-events:none;z-index:50;background:var(--text);color:var(--surface);font-size:12px;padding:8px 11px;border-radius:10px;display:none;max-width:260px;font-variant-numeric:tabular-nums}
 #tip b{display:block;margin-bottom:2px}
-.ex{border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:10px}
-.ex h4{margin:0 0 4px;font-size:14px}
-.ex p{margin:0 0 8px;font-size:13px;color:var(--text-2)}
-.tag{display:inline-block;font-size:11px;font-weight:700;border-radius:99px;padding:2px 9px;background:var(--surface-2);color:var(--text-2);margin-right:6px}
+#ex-list{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.ex{border:1px solid var(--border);border-radius:18px;padding:16px;display:flex;flex-direction:column;background:var(--surface)}
+.ex:hover{border-color:var(--text-2)}
+.ex h4{margin:0 0 8px;font-size:14px}
+.ex p{margin:0 0 10px;font-size:13px;color:var(--text-2)}
+.ex .btn{align-self:flex-start;margin-top:auto}
+.tag{display:inline-block;font-size:11px;font-weight:700;border-radius:99px;padding:3px 10px;background:var(--surface-2);color:var(--text-2);margin-right:6px}
 .tag.ok{background:var(--ok-bg);color:var(--ok)}
 .tag.warn{background:var(--warn-bg);color:var(--warn)}
 .hidden{display:none!important}
 ul.clean{margin:6px 0;padding-left:20px;font-size:14px}
 ul.clean li{margin-bottom:6px}
+.team{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.member{display:flex;gap:14px;align-items:center;border:1px solid var(--border);border-radius:20px;padding:18px;background:var(--surface-2)}
+.avatar{width:56px;height:56px;border-radius:18px;background:var(--hero);color:var(--lime);display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:20px;flex:none}
+.member b{display:block;font-family:var(--display);font-size:16px;line-height:1.25}
+.member span{font-size:13px;color:var(--text-2);word-break:break-all}
 footer{color:var(--text-2);font-size:12px;text-align:center;padding:20px 0}
-@media print{header,.modes,.row,.tabs,#form-card{display:none!important}.scroll{max-height:none}}
+@media (max-width:960px){.split{grid-template-columns:minmax(0,1fr)}.split>#form-card{position:static}}
+@media (max-width:560px){.kpis{grid-template-columns:1fr 1fr}.card{padding:16px;border-radius:18px}.wrap{padding:0 14px}}
+@media print{.hero,.tabsbar,.modes,.row,#form-card,.noprint{display:none!important}.scroll{max-height:none}.split{display:block}}
 </style>
 </head>
 <body>
-<header>
+<header class="hero">
   <div class="wrap">
-    <div class="head">
-      <div class="logo">A</div>
+    <div class="topbar">
+      <div class="logo">Σ</div>
       <div>
-        <h1>Series Uniformes</h1>
-        <p>Ingeniería Económica · Grupo 23 · Calculadora con procedimiento y gráficas</p>
+        <b>Calculadora de Series Uniformes</b>
+        <small>Sistemas Económicos · Grupo 23</small>
       </div>
-      <span class="sp"></span>
-      <button class="btn ghost sm" id="theme" type="button" aria-label="Cambiar tema claro u oscuro">Tema</button>
     </div>
+  </div>
+</header>
+<div class="tabsbar">
+  <div class="wrap">
     <nav class="tabs" role="tablist">
       <button role="tab" data-tab="calc" aria-selected="true">Calculadora</button>
       <button role="tab" data-tab="equiv" aria-selected="false">Equivalencia de flujos</button>
-      <button role="tab" data-tab="ejer" aria-selected="false">Ejercicios resueltos</button>
+      <button role="tab" data-tab="ejer" aria-selected="false">Ejercicios del tema</button>
       <button role="tab" data-tab="teoria" aria-selected="false">Teoría y fórmulas</button>
+      <button role="tab" data-tab="equipo" aria-selected="false">Equipo</button>
+      <span class="sp"></span>
+      <button id="theme" type="button">Modo oscuro</button>
     </nav>
   </div>
-</header>
+</div>
 
 <main class="wrap">
 
 <!-- ================= CALCULADORA ================= -->
 <section id="tab-calc">
+ <div class="split">
   <div class="card" id="form-card">
     <h2>¿Qué quieres calcular?</h2>
     <p class="sub">Serie uniforme vencida: <i>n</i> pagos iguales <i>A</i> al final de cada periodo, con tasa <i>i</i> por periodo.</p>
@@ -140,6 +199,7 @@ footer{color:var(--text-2);font-size:12px;text-align:center;padding:20px 0}
     </form>
   </div>
   <div id="out"></div>
+ </div>
 </section>
 
 <!-- ================= EQUIVALENCIA ================= -->
@@ -147,15 +207,19 @@ footer{color:var(--text-2);font-size:12px;text-align:center;padding:20px 0}
   <div class="card">
     <h2>Equivalencia entre dos series de flujos</h2>
     <p class="sub">Encuentra la incógnita <i>X</i> (o <i>C</i>) que hace equivalentes dos flujos de efectivo: se igualan sus valores presentes a la tasa <i>i</i>.</p>
+    <div class="note"><b>¿Cómo funciona?</b><ol>
+      <li>Escribe los montos conocidos de cada periodo, empezando por el periodo 0.</li>
+      <li>Marca con 1 los periodos donde aparece la incógnita y con 0 donde no.</li>
+      <li>La calculadora lleva ambas series al presente, las iguala y despeja X.</li></ol></div>
     <form id="eq-form" novalidate>
       <div class="grid">
-        <div><label for="eq-i">Tasa de interés por periodo (%)</label><input id="eq-i" inputmode="decimal" value="15"></div>
+        <div><label for="eq-i">Tasa de interés por periodo (%)</label><input id="eq-i" inputmode="decimal" value="18"></div>
         <div><label for="eq-u">Unidad del periodo</label><select id="eq-u"><option>Años</option><option>Meses</option><option>Trimestres</option><option>Semestres</option></select></div>
       </div>
       <div style="margin-top:12px"><label for="eq-k">Flujos conocidos, desde el periodo 0 (separados por espacio)</label>
-        <input id="eq-k" value="200 150 100 100 150 200"><div class="hint">Ejemplo: 200 150 100 100 150 200 significa $200 en t=0, $150 en t=1, …</div></div>
+        <input id="eq-k" value="0 300 300 300 300 300 500 500 500 0"><div class="hint">Ejemplo: 0 300 300 significa nada en t=0 y $300 en t=1 y t=2.</div></div>
       <div style="margin-top:12px"><label for="eq-c">Cuántas veces aparece la incógnita X en cada periodo, desde el periodo 0</label>
-        <input id="eq-c" value="0 1 0 1 0 1"><div class="hint">Ejemplo: 0 1 0 1 0 1 significa que X ocurre en t=1, t=3 y t=5.</div></div>
+        <input id="eq-c" value="0 0 1 1 1 1 1 1 1 1"><div class="hint">Ejemplo: 0 0 1 1 significa que la incógnita ocurre en t=2 y t=3.</div></div>
       <div class="row"><button class="btn" type="submit">Calcular X</button></div>
       <div id="eq-msg"></div>
     </form>
@@ -166,13 +230,8 @@ footer{color:var(--text-2);font-size:12px;text-align:center;padding:20px 0}
 <!-- ================= EJERCICIOS ================= -->
 <section id="tab-ejer" class="hidden">
   <div class="card">
-    <h2>Comprobación de los ejercicios del material</h2>
-    <p class="sub">Cada ejercicio se recalcula con la calculadora y se compara con el resultado del libro o de la pizarra.</p>
-    <div class="scroll" style="max-height:none"><table id="verif"></table></div>
-  </div>
-  <div class="card">
-    <h2>Enunciados</h2>
-    <p class="sub">Pulsa «Resolver» para cargar los datos y ver el procedimiento completo con sus gráficas.</p>
+    <h2>Ejercicios del tema</h2>
+    <p class="sub">Pulsa «Resolver» para ver el procedimiento completo con sus gráficas.</p>
     <div id="ex-list"></div>
   </div>
 </section>
@@ -196,20 +255,21 @@ footer{color:var(--text-2);font-size:12px;text-align:center;padding:20px 0}
     <h2>Deducción del factor de valor presente</h2>
     <div id="deduc"></div>
   </div>
+</section>
+
+<!-- ================= EQUIPO ================= -->
+<section id="tab-equipo" class="hidden">
   <div class="card">
-    <h2>Revisión del material: fe de erratas</h2>
-    <p class="sub">Todos los resultados numéricos de los ejercicios resueltos 13 a 18 y de la pizarra son correctos. Se encontraron estos errores de escritura o impresión:</p>
-    <ul class="clean">
-      <li><b>Ejercicio 18:</b> en la ecuación se imprime «$ 270 568,66», pero el valor correcto es <b>$ 207 568,66</b> (24 000 × 8,64869), como aparece en la conclusión.</li>
-      <li><b>Deducción del factor de recuperación de capital (pág. 23):</b> la ecuación obtenida al multiplicar por 1/(1+i) está rotulada «(1)» y debe ser <b>(2)</b>.</li>
-      <li><b>Pág. 24, tercera línea:</b> dice P = A·[1/i]·[1 − 1/(i·(1+i)ⁿ)]; sobra la <i>i</i> del denominador. Lo correcto es <b>P = A·[1/i]·[1 − 1/(1+i)ⁿ]</b>.</li>
-      <li><b>Signos «−» perdidos en la impresión:</b> en los ejercicios 13, 14 y 15 y en la fórmula (F/A) se lee «(1+0,07)⁵ 1»; debe leerse <b>(1+0,07)⁵ − 1</b>, y en el 15 el exponente es <b>−5</b>.</li>
-      <li><b>Nombre del factor (A/F):</b> el texto lo llama «fondo decreciente»; el nombre habitual es <b>factor de fondo de amortización</b>.</li>
-    </ul>
+    <h2>Grupo 23 · Series Uniformes</h2>
+    <p class="sub">Estudiantes responsables del módulo. Sistemas Económicos.</p>
+    <div class="team">
+      <div class="member"><div class="avatar">FZ</div><div><b>Freddy Amin Zapata Morato</b><span>202105321@est.umss.edu</span></div></div>
+      <div class="member"><div class="avatar">KZ</div><div><b>Kenin Diego Zarate Mamani</b><span>202009981@est.umss.edu</span></div></div>
+    </div>
   </div>
 </section>
 
-<footer>Grupo 23 · Series Uniformes · Ingeniería Económica. Basado en el texto del Mgr. Ing. Emir Vargas Peredo.</footer>
+<footer>Grupo 23 · Freddy Amin Zapata Morato y Kenin Diego Zarate Mamani · Sistemas Económicos</footer>
 </main>
 <div id="tip" role="status"></div>
 
@@ -290,13 +350,13 @@ const MODES = {
   I:  { t: 'i', d: 'Tasa de interés', f: ['base', 'V', 'A', 'n', 'u'] },
 };
 const FIELD = {
-  A: m => ['Pago uniforme A ($)', '', 'Monto igual al final de cada periodo'],
-  F: m => ['Valor futuro F ($)', '', 'Meta a alcanzar en t = n'],
-  P: m => ['Valor presente P ($)', '', 'Préstamo o valor al contado en t = 0'],
-  i: m => ['Tasa de interés i por periodo (%)', '', 'En la misma unidad que n'],
+  A: m => ['Pago uniforme A', '', 'Monto igual al final de cada periodo'],
+  F: m => ['Valor futuro F', '', 'Meta a alcanzar en t = n'],
+  P: m => ['Valor presente P', '', 'Préstamo o valor al contado en t = 0'],
+  i: m => ['Tasa de interés i por periodo', '', 'En la misma unidad que n'],
   n: m => ['Número de periodos n', '', 'Cantidad de pagos'],
-  P0: m => [(m === 'F' || m === 'AF') ? 'Depósito inicial en t = 0 ($), opcional' : 'Pago inicial en t = 0 ($), opcional', '0', 'Deja 0 si no hay'],
-  V: m => ['Valor conocido ($)', '', 'El valor de F o de P'],
+  P0: m => [(m === 'F' || m === 'AF') ? 'Depósito inicial en t = 0 (opcional)' : 'Pago inicial en t = 0 (opcional)', '0', 'Deja 0 si no hay'],
+  V: m => ['Valor conocido', '', 'El valor de F o de P'],
 };
 let mode = 'F';
 const $ = s => document.querySelector(s);
@@ -310,7 +370,8 @@ function renderFields(vals = {}) {
     if (k === 'u') return `<div><label for="in-u">Unidad del periodo</label><select id="in-u">${UNITS.map(u => `<option${u === (vals.u || 'Años') ? ' selected' : ''}>${u}</option>`).join('')}</select></div>`;
     if (k === 'base') return `<div><label for="in-base">Se conoce</label><select id="in-base"><option value="F"${vals.base === 'P' ? '' : ' selected'}>El valor futuro F</option><option value="P"${vals.base === 'P' ? ' selected' : ''}>El valor presente P</option></select></div>`;
     const [lab, def, hint] = FIELD[k](mode);
-    return `<div><label for="in-${k}">${lab}</label><input id="in-${k}" inputmode="decimal" autocomplete="off" value="${esc(vals[k] ?? def)}"><div class="hint">${hint}</div></div>`;
+    const pre = k === 'i' || k === 'n' ? '' : '<span>$</span>', suf = k === 'i' ? '<span>%</span>' : '';
+    return `<div><label for="in-${k}">${lab}</label><div class="field">${pre}<input id="in-${k}" inputmode="decimal" autocomplete="off" value="${esc(vals[k] ?? def)}">${suf}</div><div class="hint">${hint}</div></div>`;
   }).join('');
 }
 function readFields() {
@@ -562,7 +623,7 @@ function renderResult(r, extra = '') {
   const body = r.rows.map(x => isFund ? `<tr><td>${x.k}</td><td>${fmt(x.pago)}</td><td>${fmt(x.interes)}</td><td>${fmt(x.saldo)}</td></tr>` : `<tr><td>${x.k}</td><td>${fmt(x.pago)}</td><td>${fmt(x.interes)}</td><td>${fmt(x.capital)}</td><td>${fmt(x.saldo)}</td></tr>`).join('');
   $('#out').innerHTML = `
   <div class="card">${extra}
-    <h2>Resultado</h2>
+    <div class="cardhead"><h2>Resultado</h2><button class="btn ghost sm noprint" type="button" onclick="window.print()">Imprimir o guardar PDF</button></div>
     <div class="kpis" style="margin-top:10px">
       <div class="kpi main"><small>${r.rlabel}</small><strong>${main}</strong></div>
       <div class="kpi"><small>${isFund ? 'Total depositado' : 'Total pagado'}</small><strong>${money(r.totalPagos)}</strong></div>
@@ -598,61 +659,99 @@ function solveEquiv(iPct, known, coef) {
   if (Math.abs(pc) < 1e-12) throw new Error('La incógnita X debe aparecer en al menos un periodo.');
   return { i, pk, pc, X: pk / pc };
 }
+/* agrupa pagos iguales consecutivos en un solo bloque de serie uniforme */
+function bloques(arr) {
+  const b = [];
+  for (let t = 0; t < arr.length; t++) {
+    const v = arr[t]; if (!v) continue;
+    const last = b[b.length - 1];
+    if (last && last.v === v && last.to === t - 1 && last.from >= 1) last.to = t;
+    else b.push({ v, from: t, to: t });
+  }
+  return b;
+}
+const largo = bl => bl.to - bl.from + 1;
+const factorBloque = (bl, i) => largo(bl) === 1 ? Math.pow(1 + i, -bl.from) : PA(i, largo(bl)) * Math.pow(1 + i, -(bl.from - 1));
+function valoresFactores(bl, i) {
+  const L = largo(bl), v = [];
+  if (L > 1) v.push(PA(i, L));
+  if (L === 1 && bl.from > 0) v.push(Math.pow(1 + i, -bl.from));
+  if (L > 1 && bl.from > 1) v.push(Math.pow(1 + i, -(bl.from - 1)));
+  return v;
+}
+const numFactores = (bl, i) => valoresFactores(bl, i).map(x => '(' + f5(x) + ')').join('');
+const tramo = bl => largo(bl) === 1 ? (bl.from === 0 ? 'Periodo 0 (hoy)' : 'Periodo ' + bl.from) : 'Periodos ' + bl.from + ' a ' + bl.to;
+/* texto del bloque con sus factores: 500 (P/A; 18 %; 3)(P/F; 18 %; 5) */
+function texBloque(bl, i, sym) {
+  const L = largo(bl), pct = trim(i * 100, 4) + ' %';
+  const pf = k => ' (<i>P/F</i>; ' + pct + '; ' + k + ')';
+  if (L === 1) return sym + (bl.from === 0 ? '' : pf(bl.from));
+  return sym + ' (<i>P/A</i>; ' + pct + '; ' + L + ')' + (bl.from > 1 ? pf(bl.from - 1) : '');
+}
+
 function runEquiv() {
   $('#eq-msg').innerHTML = '';
   try {
     const known = parseList($('#eq-k').value), coef = parseList($('#eq-c').value), u = $('#eq-u').value;
-    const r = solveEquiv(parseNum($('#eq-i').value), known, coef), b = `(1 + ${trim(r.i, 6)})`;
-    const term = (v, t, sym) => t === 0 ? sym(v) : fr(sym(v), `${b}<sup>${t}</sup>`);
-    const lhs = known.map((v, t) => v ? term(v, t, x => fmt(x, 2)) : '').filter(Boolean).join(' + ');
-    const rhs = coef.map((v, t) => v ? term(v, t, x => (x === 1 ? '' : trim(x) + ' ') + '<i>X</i>') : '').filter(Boolean).join(' + ');
-    const facs = coef.map((v, t) => v ? (v === 1 ? '' : trim(v) + '·') + (t === 0 ? '1' : `${b}<sup>−${t}</sup>`) : '').filter(Boolean).join(' + ');
+    const r = solveEquiv(parseNum($('#eq-i').value), known, coef);
+    const bk = bloques(known), bc = bloques(coef);
+    const simX = v => (v === 1 ? '' : trim(v) + ' ') + '<i>X</i>';
+    const sumaK = bk.map(bl => texBloque(bl, r.i, fmt(bl.v, 2))).join(' + ') || '0';
+    const sumaC = bc.map(bl => texBloque(bl, r.i, simX(bl.v))).join(' + ');
+    const detK = bk.map(bl => {
+      const fac = factorBloque(bl, r.i);
+      return mth(texBloque(bl, r.i, fmt(bl.v, 2)) + ' = ' + fmt(bl.v, 2) + ' ' + numFactores(bl, r.i) + ' = ' + money(bl.v * fac));
+    }).join('');
+    const detC = bc.map(bl => {
+      const fac = factorBloque(bl, r.i);
+      return mth(texBloque(bl, r.i, simX(bl.v)) + ' = ' + (bl.v === 1 ? '' : trim(bl.v) + ' ') + numFactores(bl, r.i) + ' <i>X</i> = ' + f5(bl.v * fac) + ' <i>X</i>');
+    }).join('');
     const n = Math.max(known.length, coef.length) - 1, per = Array.from({ length: n + 1 }, (_, t) => t);
     const steps = [
-      ['Planteamiento: se igualan los valores presentes (t = 0) de ambas series', mth(`${lhs || '0'} = ${rhs}`)],
-      ['Valor presente de los flujos conocidos', mth(`<i>VP</i><sub>conocidos</sub> = ${money(r.pk)}`)],
-      ['Factor que multiplica a la incógnita', mth(`<i>VP</i><sub>X</sub> = <i>X</i> · (${facs}) = ${f5(r.pc)} <i>X</i>`)],
-      ['Resultado', mth(`<i>X</i> = ${fr(fmt(r.pk, 2), f5(r.pc))} = <span class="res">${money(r.X)}</span>`)],
+      ['Se agrupan los pagos iguales consecutivos y se lleva cada bloque al presente', mth(sumaK + ' = ' + sumaC)],
+      ['Valor presente de los flujos conocidos', detK + mth('<i>VP</i><sub>conocidos</sub> = <span class="res">' + money(r.pk) + '</span>')],
+      ['Valor presente de la serie con la incógnita', detC + mth('<i>VP</i><sub>X</sub> = ' + f5(r.pc) + ' <i>X</i>')],
+      ['Se igualan ambos valores presentes y se despeja', mth(f5(r.pc) + ' <i>X</i> = ' + fmt(r.pk, 2) + ' &nbsp;⇒&nbsp; <i>X</i> = ' + fr(fmt(r.pk, 2), f5(r.pc)) + ' = <span class="res">' + money(r.X) + '</span>')],
     ];
-    $('#eq-out').innerHTML = `<div class="card"><h2>Resultado</h2><div class="kpis" style="margin-top:10px">
-        <div class="kpi main"><small>Incógnita X</small><strong>${money(r.X)}</strong></div>
-        <div class="kpi"><small>Valor presente de cada serie</small><strong>${money(r.pk)}</strong></div></div></div>
-      <div class="card"><h2>Procedimiento paso a paso</h2><div style="margin-top:8px">${stepsHTML(steps)}</div></div>
-      <div class="card"><h2>Gráfica de las dos series</h2><p class="sub">Ambas series valen lo mismo en t = 0 a la tasa indicada.</p>
-        ${barChart([{ name: 'Flujos conocidos', color: 'var(--s1)', values: per.map(t => known[t] || 0) }, { name: 'Serie con X', color: 'var(--s2)', values: per.map(t => (coef[t] || 0) * r.X) }], per, u, 'Flujos conocidos y flujos con la incógnita por periodo', false)}
-        <div class="scroll" style="margin-top:10px"><table><thead><tr><th>Periodo</th><th>Flujo conocido</th><th>VP del flujo conocido</th><th>Flujo con X</th><th>VP del flujo con X</th></tr></thead><tbody>
-        ${per.map(t => `<tr><td>${t}</td><td>${fmt(known[t] || 0)}</td><td>${fmt((known[t] || 0) / Math.pow(1 + r.i, t))}</td><td>${fmt((coef[t] || 0) * r.X)}</td><td>${fmt((coef[t] || 0) * r.X / Math.pow(1 + r.i, t))}</td></tr>`).join('')}
-        <tr><td><b>Total</b></td><td></td><td><b>${fmt(r.pk)}</b></td><td></td><td><b>${fmt(r.pc * r.X)}</b></td></tr></tbody></table></div></div>`;
+    const fila = (bl, serie, sym, mostrar) => {
+      return '<tr><td class="l">' + serie + '</td><td class="l">' + tramo(bl) + '</td><td>' + sym + '</td><td class="l">' + texBloque(bl, r.i, '').trim() + '</td><td>' + valoresFactores(bl, r.i).map(x => f5(x)).join(' × ') + '</td><td>' + mostrar + '</td></tr>';
+    };
+    $('#eq-out').innerHTML = '<div class="card"><h2>Resultado</h2><div class="kpis" style="margin-top:10px">' +
+        '<div class="kpi main"><small>Incógnita X</small><strong>' + money(r.X) + '</strong></div>' +
+        '<div class="kpi"><small>Valor presente de cada serie</small><strong>' + money(r.pk) + '</strong></div></div></div>' +
+      '<div class="card"><div class="cardhead"><h2>Procedimiento paso a paso</h2><button class="btn ghost sm noprint" type="button" onclick="window.print()">Imprimir o guardar PDF</button></div><div style="margin-top:8px">' + stepsHTML(steps) + '</div></div>' +
+      '<div class="card"><h2>Gráfica de las dos series</h2><p class="sub">Ambas series valen lo mismo en t = 0 a la tasa indicada.</p>' +
+        barChart([{ name: 'Flujos conocidos', color: 'var(--s1)', values: per.map(t => known[t] || 0) }, { name: 'Serie con X', color: 'var(--s2)', values: per.map(t => (coef[t] || 0) * r.X) }], per, u, 'Flujos conocidos y flujos con la incógnita por periodo', false) + '</div>' +
+      '<div class="card"><h2>Bloques de serie uniforme</h2><p class="sub">Cada grupo de pagos iguales consecutivos se lleva al presente con su propio factor.</p>' +
+        '<div class="scroll"><table><thead><tr><th class="l">Serie</th><th class="l">Tramo</th><th>Monto</th><th class="l">Factores</th><th>Valor del factor</th><th>Valor presente</th></tr></thead><tbody>' +
+        bk.map(bl => fila(bl, 'Conocida', fmt(bl.v, 2), fmt(bl.v * factorBloque(bl, r.i), 2))).join('') +
+        bc.map(bl => fila(bl, 'Incógnita', (bl.v === 1 ? '' : trim(bl.v) + ' ') + 'X', fmt(bl.v * factorBloque(bl, r.i) * r.X, 2))).join('') +
+        '<tr><td class="l"><b>Total conocida</b></td><td colspan="4"></td><td><b>' + fmt(r.pk) + '</b></td></tr>' +
+        '<tr><td class="l"><b>Total incógnita</b></td><td colspan="4"></td><td><b>' + fmt(r.pc * r.X) + '</b></td></tr>' +
+        '</tbody></table></div></div>';
     return r;
-  } catch (e) { $('#eq-out').innerHTML = ''; $('#eq-msg').innerHTML = `<div class="msg err" role="alert">${esc(e.message)}</div>`; return null; }
+  } catch (e) { $('#eq-out').innerHTML = ''; $('#eq-msg').innerHTML = '<div class="msg err" role="alert">' + esc(e.message) + '</div>'; return null; }
 }
 
 /* ============================================================
    7. EJERCICIOS DEL MATERIAL
    ============================================================ */
 const EXS = [
-  { id: 'R13', src: 'Libro · resuelto 13', q: 'Meta de $ 5 000 en 5 años. Su padre le da $ 500 ahora y usted hace 5 depósitos al final de cada año en un banco que paga 7 %. ¿De cuánto debe ser cada depósito?', mode: 'AF', v: { F: 5000, i: 7, n: 5, P0: 500 }, book: 747.51 },
-  { id: 'R14', src: 'Libro · resuelto 14', q: 'Contribución anual de $ 3 000 al final de cada año durante 10 años, al 9 % anual. ¿Cuánto tendrá al término de los 10 años?', mode: 'F', v: { A: 3000, i: 9, n: 10 }, book: 45578.79 },
-  { id: 'R15', src: 'Libro · resuelto 15', q: 'Préstamo de $ 100 000 al 8 % anual, a reponer con pagos iguales durante 5 años. Calcule el pago anual.', mode: 'AP', v: { P: 100000, i: 8, n: 5 }, book: 25045.65 },
-  { id: 'R16', src: 'Libro · resuelto 16', q: 'Valor actual de 20 pagos anuales de $ 100 000 a una tasa del 8 %.', mode: 'P', v: { A: 100000, i: 8, n: 20 }, book: 981814.74 },
-  { id: 'R17', src: 'Libro · resuelto 17', q: 'Anualidad de 4 años con pagos de $ 2 000 al final de cada año, al 6 %. ¿Qué pago único P ahora es equivalente?', mode: 'P', v: { A: 2000, i: 6, n: 4 }, book: 6930.21 },
-  { id: 'R18', src: 'Libro · resuelto 18', q: 'Lotería de Nueva York: 21 pagos anuales de $ 24 000 después de impuestos. Con una tasa bancaria del 10 % anual, ¿cuánto puede pedir prestado con esa garantía?', mode: 'P', v: { A: 24000, i: 10, n: 21 }, book: 207568.66, note: 'El libro imprime «270 568,66» en la ecuación; es una errata, el valor correcto es 207 568,66. No alcanza para los $ 250 000.' },
-  { id: 'P5a', src: 'Pizarra · pág. 32, ej. 5 a)', q: 'Pago inicial de $ 2 000 más 60 pagos mensuales de $ 350, al 1 % mensual. ¿Cuál es el valor al contado?', mode: 'P', v: { A: 350, i: 1, n: 60, P0: 2000, u: 'Meses' }, book: 17734.26 },
-  { id: 'P5b', src: 'Pizarra · pág. 32, ej. 5 b)', q: 'Valor futuro de 7 pagos mensuales de $ 350 al 1 % mensual.', mode: 'F', v: { A: 350, i: 1, n: 7, u: 'Meses' }, book: 2524.74 },
-  { id: 'P5c', src: 'Pizarra · pág. 32, ej. 5 c)', q: 'Ya se pagaron 24 cuotas. Valor en el mes 24 de las 36 restantes (n = 60 − 25 + 1) de $ 350, al 1,4 % mensual.', mode: 'P', v: { A: 350, i: 1.4, n: 36, u: 'Meses' }, book: 9844.38 },
-  { id: 'C9', src: 'Para clase · 9', q: 'Dos transacciones equivalentes al 15 % anual. Serie 1: $ 200, 150, 100, 100, 150, 200 en los años 0 a 5. Serie 2: X en los años 1, 3 y 5. Encuentre X.', mode: 'EQ', v: { i: 15, k: '200 150 100 100 150 200', c: '0 1 0 1 0 1' } },
-  { id: 'C10', src: 'Para clase · 10', q: 'Entradas: $ 300 en los años 1 a 5 y $ 500 en los años 6 a 8. Salidas: C en los años 2 a 9. ¿Qué valor de C las hace equivalentes al 18 %?', mode: 'EQ', v: { i: 18, k: '0 300 300 300 300 300 500 500 500 0', c: '0 0 1 1 1 1 1 1 1 1' } },
-  { id: 'C11', src: 'Para clase · 11', q: 'Lavadora a crédito: 12 pagos mensuales iguales de $ 110 comenzando dentro de un mes, con interés del 1 % mensual. ¿Cuál es el valor al contado?', mode: 'P', v: { A: 110, i: 1, n: 12, u: 'Meses' } },
-  { id: 'C12', src: 'Para clase · 12', q: 'Ahorro de $ 1 000 cada fin de año en un banco que paga 6 % anual. ¿Cuánto tendrá al finalizar el décimo año, luego de diez depósitos?', mode: 'F', v: { A: 1000, i: 6, n: 10 } },
+  { id: 'B1', src: 'Ejercicio resuelto 1', q: 'Meta de $ 5 000 en 5 años. Su padre le da $ 500 ahora y usted hace cinco depósitos adicionales al final de cada año en un banco que paga 7 %. ¿Cuál debe ser la magnitud de sus depósitos anuales?', mode: 'AF', v: { F: 5000, i: 7, n: 5, P0: 500 }, book: 747.51 },
+  { id: 'B2', src: 'Ejercicio resuelto 2', q: 'Contribución anual de $ 3 000 a su cuenta de ahorros al final de cada año durante 10 años, al 9 % anual. ¿Cuánto tendrá al término de los 10 años?', mode: 'F', v: { A: 3000, i: 9, n: 10 }, book: 45578.79 },
+  { id: 'B3', src: 'Ejercicio resuelto 3', q: 'Una empresa de biotecnología obtuvo un préstamo de $ 100 000 al 8 % anual, a reponer con pagos parciales iguales durante los próximos 5 años. Calcule el pago parcial anual.', mode: 'AP', v: { P: 100000, i: 8, n: 5 }, book: 25045.65 },
+  { id: 'B4', src: 'Ejercicio resuelto 4', q: 'Calcule el valor actual de 20 pagos anuales de $ 100 000 a una tasa de interés del 8 %.', mode: 'P', v: { A: 100000, i: 8, n: 20 }, book: 981814.74 },
+  { id: 'B5', src: 'Ejercicio resuelto 5', q: 'Anualidad de cuatro años con pagos de $ 2 000 al final de cada año, o un pago único P ahora. Con una cuenta que produce 6 %, ¿cuál debe ser P para que sea equivalente a la anualidad?', mode: 'P', v: { A: 2000, i: 6, n: 4 }, book: 6930.21 },
+  { id: 'B6', src: 'Ejercicio resuelto 6', q: 'Lotería de Nueva York: 21 pagos anuales de unos $ 24 000 después de impuestos. Con una tasa bancaria del 10 % anual, ¿cuánto puede pedir prestado contra sus ganancias futuras?', mode: 'P', v: { A: 24000, i: 10, n: 21 }, book: 207568.66 },
+  { id: 'C1', src: 'Para resolver · 1', q: 'Entradas: $ 300 en los años 1 a 5 y $ 500 en los años 6 a 8. Salidas: C en los años 2 a 9. ¿Qué valor de C hace que la serie de entrada sea equivalente a la de salida, con una tasa del 18 %?', mode: 'EQ', v: { i: 18, k: '0 300 300 300 300 300 500 500 500 0', c: '0 0 1 1 1 1 1 1 1 1' } },
+  { id: 'C2', src: 'Para resolver · 2', q: 'Una ama de casa compra a crédito una lavadora y acuerda pagarla en 12 pagos iguales mensuales de $ 110 comenzando dentro de un mes. Si el proveedor cobra 1 % mensual, ¿cuál es el valor al contado de la lavadora?', mode: 'P', v: { A: 110, i: 1, n: 12, u: 'Meses' } },
+  { id: 'C3', src: 'Para resolver · 3', q: 'Una persona ahorra $ 1 000 cada año en un banco que paga 6 % capitalizado anualmente. ¿Cuánto tendrá ahorrado al finalizar el décimo año, luego de hacer diez depósitos de fin de año?', mode: 'F', v: { A: 1000, i: 6, n: 10 } },
+  { id: 'C4', src: 'Para resolver · 4', q: 'Luis compra un coche usado pagando $ 1 500 de enganche y $ 190 mensuales durante 5 años. ¿Cuál fue el precio al contado del automóvil, si la tasa de interés sobre el préstamo es de 1,5 % mensual?', mode: 'P', v: { A: 190, i: 1.5, n: 60, P0: 1500, u: 'Meses' } },
 ];
 const exResult = e => e.mode === 'EQ' ? solveEquiv(e.v.i, parseList(e.v.k), parseList(e.v.c)).X : solve(e.mode, e.v).result;
 function renderExamples() {
-  $('#verif').innerHTML = `<thead><tr><th>Ejercicio</th><th>Incógnita</th><th>Calculadora</th><th>Material</th><th>Estado</th></tr></thead><tbody>` + EXS.map(e => {
-    const r = exResult(e), ok = e.book !== undefined && Math.abs(r - e.book) < 0.006;
-    const inc = e.mode === 'EQ' ? (e.id === 'C10' ? 'C' : 'X') : MODES[e.mode].t.split(' ')[0];
-    return `<tr><td>${e.src}</td><td>${inc}</td><td>${money(r)}</td><td>${e.book !== undefined ? money(e.book) : 'sin resolver'}</td><td>${e.book === undefined ? '<span class="tag">Resuelto por el grupo</span>' : ok ? '<span class="tag ok">✓ Coincide</span>' : '<span class="tag warn">Revisar</span>'}</td></tr>`;
-  }).join('') + '</tbody>';
-  $('#ex-list').innerHTML = EXS.map(e => `<div class="ex"><h4><span class="tag">${e.src}</span></h4><p>${e.q}</p>${e.note ? `<p><span class="tag warn">Errata</span>${e.note}</p>` : ''}<button class="btn sm" type="button" data-ex="${e.id}">Resolver</button></div>`).join('');
+  const inc = e => e.mode === 'EQ' ? (e.id === 'C1' ? 'C' : 'X') : MODES[e.mode].t.split(' ')[0];
+  $('#ex-list').innerHTML = EXS.map(e => `<div class="ex"><h4><span class="tag">${e.src}</span></h4><p>${e.q}</p><div class="exres"><small>Resultado</small><b>${inc(e)} = ${money(exResult(e))}</b></div>${e.note ? `<p><span class="tag warn">Errata</span>${e.note}</p>` : ''}<button class="btn sm" type="button" data-ex="${e.id}">Resolver</button></div>`).join('');
 }
 function loadExample(id) {
   const e = EXS.find(x => x.id === id);
@@ -661,8 +760,7 @@ function loadExample(id) {
   } else {
     mode = e.mode; renderModes(); renderFields(Object.fromEntries(Object.entries(e.v).map(([k, x]) => [k, typeof x === 'number' ? String(x).replace('.', ',') : x]))); showTab('calc');
     const head = `<p class="sub" style="margin-bottom:12px"><span class="tag">${e.src}</span>${e.q}</p>`;
-    const r = runCalc(head);
-    if (r && e.book !== undefined) $('#out .kpis').insertAdjacentHTML('afterend', Math.abs(r.result - e.book) < 0.006 ? `<div class="msg ok">✓ Coincide con el resultado del material: ${money(e.book)}.</div>` : `<div class="msg warn">El material indica ${money(e.book)}.</div>`);
+    runCalc(head);
   }
   window.scrollTo({ top: 0 });
 }
@@ -694,10 +792,10 @@ function renderTheory() {
    9. EVENTOS
    ============================================================ */
 function showTab(t) {
-  document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t));
-  ['calc', 'equiv', 'ejer', 'teoria'].forEach(k => $('#tab-' + k).classList.toggle('hidden', k !== t));
+  document.querySelectorAll('.tabs button[data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t));
+  ['calc', 'equiv', 'ejer', 'teoria', 'equipo'].forEach(k => $('#tab-' + k).classList.toggle('hidden', k !== t));
 }
-document.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) showTab(b.dataset.tab); });
+document.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('button[data-tab]'); if (b) showTab(b.dataset.tab); });
 $('#modes').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; mode = b.dataset.mode; renderModes(); renderFields(); $('#out').innerHTML = ''; $('#calc-msg').innerHTML = ''; });
 $('#form').addEventListener('submit', e => { e.preventDefault(); runCalc(); });
 $('#clear').addEventListener('click', () => { renderFields(); $('#out').innerHTML = ''; $('#calc-msg').innerHTML = ''; });
@@ -714,11 +812,14 @@ document.addEventListener('mousemove', e => {
 $('#theme').addEventListener('click', () => {
   const root = document.documentElement;
   root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+  temaTxt();
 });
+function temaTxt() { $('#theme').textContent = document.documentElement.dataset.theme === 'dark' ? 'Modo claro' : 'Modo oscuro'; }
 if (matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.dataset.theme = 'dark';
+temaTxt();
 
 renderModes(); renderFields(); renderExamples(); renderTheory();
-loadExample('R14'); showTab('calc');
+loadExample('B2'); showTab('calc');
 </script>
 </body>
 </html>
