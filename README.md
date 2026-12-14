@@ -76,20 +76,6 @@ flowchart LR
 
 Los cálculos y las soluciones siempre los produce el motor, nunca la IA.
 
-## Pantallas
-
-| Ruta | Para qué sirve |
-|---|---|
-| `/` | Portada e inicio: acceso a foto, texto, formulario y ejemplos |
-| `/nuevo` | Nuevo ejercicio: pestañas Foto y Texto, y preguntas de aclaración |
-| `/nuevo/no-se-lee-bien` | Aviso cuando la foto no se pudo leer, con las alternativas |
-| `/revisar` | «Esto entendí»: datos interpretados, supuestos y confianza, editables |
-| `/resolver` | Formulario con préstamo, tasa, pagos, sistema y gracia. También interpreta una foto o un texto con A.D.D. y rellena los campos para revisarlos |
-| `/solucion` | Solución del ejercicio que pasó por la revisión |
-| `/resultado` | Solución del ejercicio resuelto desde el formulario |
-| `/ejemplos` | Ejercicios del libro y generador de práctica con A.D.D. |
-| `/teoria` | Fórmulas de PRICE, SAC y gracia |
-
 ## Tecnologías
 
 | Parte | Tecnología |
@@ -141,18 +127,6 @@ AmortizaciondeDeudas/
 - **Todo cambio en el formato de los datos empieza en `packages/contratos`.**
 - La IA **solo interpreta** enunciados o genera ejercicios; sus respuestas siempre pasan por Zod.
 
-## Contratos compartidos
-
-El paquete `packages/contratos` es la fuente única de validación y tipos. Sus esquemas se importan desde `@amortizacion/contratos` en la API, el motor y la web.
-
-- `EjercicioSchema`: préstamo, tasa (valor, tipo y período), pagos (cuotas y frecuencia), sistema, gracia y supuestos de la interpretación. Acepta además precio, cuota inicial y bono, y la incógnita que pide el ejercicio.
-- `ResultadoSchema`: métricas, pasos, filas de la tabla y puntos del gráfico. Con el sistema **Ambos** incluye resultados separados y explícitos para PRICE y SAC.
-- `EntradaInterpretacionSchema` y `RespuestaInterpretacionSchema`: texto o imagen (más la respuesta de aclaración) y su respuesta, que es `completa` (con el ejercicio) o `aclaracion` (con la pregunta).
-- `RespuestaPracticaSchema`: exactamente tres ejercicios de práctica con su enunciado.
-- `ErrorResponseSchema`: código, mensaje y, cuando corresponde, detalles por campo.
-
-La web vuelve a validar con estos esquemas tanto lo que envía como lo que recibe.
-
 ## API
 
 Todas las rutas viven bajo `/api/v1`, reciben y devuelven JSON, y comparten dominio con la web.
@@ -162,23 +136,6 @@ Todas las rutas viven bajo `/api/v1`, reciben y devuelven JSON, y comparten domi
 | `POST` | `/api/v1/interpretar` | Convierte un texto (hasta 12 000 caracteres) o una imagen en un `Ejercicio`, o devuelve una pregunta de aclaración | Sí |
 | `POST` | `/api/v1/practica` | Genera tres ejercicios de práctica | Sí |
 | `POST` | `/api/v1/resolver` | Resuelve un `Ejercicio` ya confirmado y devuelve el `Resultado` | No |
-
-Los errores siempre tienen esta forma:
-
-```json
-{ "error": { "codigo": "EJERCICIO_INVALIDO", "mensaje": "Revisa los datos del ejercicio.", "detalles": [{ "campo": "pagos.cuotas", "mensaje": "..." }] } }
-```
-
-| Código | Cuándo ocurre |
-|---|---|
-| `ENTRADA_INVALIDA` | La solicitud no es JSON válido o supera el tamaño permitido |
-| `EJERCICIO_INVALIDO` | Falta un dato o está fuera de rango (por ejemplo, gracia mayor o igual que las cuotas) |
-| `CALCULO_FALLIDO` | El motor no pudo resolver el ejercicio |
-| `FOTO_ILEGIBLE` | No se pudo leer la imagen |
-| `NO_ES_AMORTIZACION` | El enunciado no es de amortización de deudas |
-| `IA_NO_DISPONIBLE` | Falta la clave de Gemini o se agotó su cuota |
-| `INTERPRETACION_FALLIDA`, `PRACTICA_FALLIDA` | A.D.D. no devolvió un resultado válido |
-| `ERROR_INTERNO` | Cualquier otro fallo del servidor |
 
 ## Requisitos
 
