@@ -1,0 +1,14 @@
+{
+  "name": "proyecto-interes-simple-umss",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Calculadora web de Interés Simple (Unidad 2 - M. Sc. Emir Vargas, UMSS)",
+  "scripts": {
+    "install:all": "npm --prefix backend install && npm --prefix frontend install",
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "build": "npm --prefix frontend run build",
+    "start": "npm --prefix backend start",
+    "test": "npm --prefix backend test"
+  }
+}
