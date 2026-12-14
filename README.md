@@ -35,20 +35,20 @@ tests/                  test_ejercicios_libro.py usamos los enunciados del libro
 
 ## Tecnologías
 
-Python 3.10+: lenguaje de la lógica de cálculo.
-Flask 3: crea el servidor web y las rutas (calculadora y teoría).
-Jinja2: plantillas HTML (viene incluido con Flask).
-HTML y CSS propios: el diseño en negro y rojo con menú lateral. No usamos Tailwind ni librerías de estilos.
-JavaScript mínimo: un solo archivo, formulario.js, que muestra u oculta los campos de tasa según el tipo elegido.
-SVG: la gráfica del saldo (la dibuja el servidor, sin librerías de gráficos) y la ilustración principal.
-pytest: 53 pruebas automáticas, entre ellas los ejercicios del libro.
-pip y requirements.txt: gestión de dependencias.
+- **Python 3.10+**: lenguaje de la lógica de cálculo.
+- **Flask 3**: crea el servidor web y las rutas (calculadora y teoría).
+- **Jinja2**: plantillas HTML (viene incluido con Flask).
+- **HTML y CSS propios**: diseño en negro y rojo con menú lateral, sin Tailwind ni librerías de estilos.
+- **JavaScript mínimo**: un solo archivo, `formulario.js`, que muestra u oculta los campos de tasa según el tipo elegido.
+- **SVG**: la gráfica del saldo (la dibuja el servidor, sin librerías de gráficos) y la ilustración principal.
+- **pytest**: 53 pruebas automáticas, entre ellas los ejercicios del libro.
+- **pip y `requirements.txt`**: gestión de dependencias.
 
 ## Integrantes
-Lopez Mamani Israel Mark
-Mamani Quispe Guimer Delfin
-Huarachi Garcia Wilmar
-Vargas Vallejos Derick Lisander
-Zelaya Mauro Sebastian
-Huanca Colque Edwin
 
+- Lopez Mamani Israel Mark
+- Mamani Quispe Guimer Delfin
+- Huarachi Garcia Wilmar
+- Vargas Vallejos Derick Lisander
+- Zelaya Mauro Sebastian
+- Huanca Colque Edwin
