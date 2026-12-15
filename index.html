@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TIR Solver — Análisis Financiero</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-icon">T</div>
+        <span>TIR Solver</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button type="button" class="nav-item active" data-view="inicio">
+          <span>🏠</span> Inicio
+        </button>
+        <button type="button" class="nav-item" data-view="calculadora">
+          <span>🧮</span> Calculadora Financiera
+        </button>
+        <button type="button" class="nav-item" data-view="flujos">
+          <span>📊</span> Flujos de Caja
+        </button>
+        <button type="button" class="nav-item" data-view="graficos">
+          <span>📈</span> Gráficos
+        </button>
+        <button type="button" class="nav-item" data-view="asistente">
+          <span>✨</span> Asistente IA
+        </button>
+      </nav>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <span class="topbar-crumb">Inicio / Análisis TIR</span>
+        <div class="topbar-actions">
+          <button type="button" id="btnReset" class="btn-ghost" title="Nuevo ejercicio">↺ Limpiar</button>
+        </div>
+      </header>
+
+      <main class="content-wrap">
+        <section class="welcome-card">
+          <div class="welcome-badge">TIR</div>
+          <div>
+            <h1>¡Bienvenido a TIR Solver!</h1>
+            <p>Tu herramienta de análisis financiero para calcular TIR, evaluar VAN y comparar con la TMAR.</p>
+          </div>
+        </section>
+
+        <section class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-icon kpi-orange">📊</div>
+            <div>
+              <strong>VAN</strong>
+              <span id="kpiVan">Valor Actual Neto</span>
+            </div>
+          </div>
+
+          <div class="kpi-card kpi-highlight">
+            <div class="kpi-icon kpi-blue">%</div>
+            <div>
+              <strong>TIR</strong>
+              <span id="kpiTir">Tasa Interna de Retorno</span>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-icon kpi-purple">📈</div>
+            <div>
+              <strong>TMAR</strong>
+              <span id="kpiTmar">Tasa Mínima Atractiva</span>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-icon kpi-teal">💵</div>
+            <div>
+              <strong>Flujos de Caja</strong>
+              <span id="kpiFlows">Análisis de periodos</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="input-panel" id="secInput">
+          <h2>¿Qué ejercicio financiero deseas resolver?</h2>
+
+          <div class="presets-bar">
+            <span>Ejemplos rápidos:</span>
+            <button type="button" class="chip" data-preset="incisos">3 Incisos (A, B, C)</button>
+            <button type="button" class="chip" data-preset="simple">Proyecto Simple</button>
+            <button type="button" class="chip" data-preset="pozo">Pozo Petrolero</button>
+            <button type="button" class="chip" data-preset="mixto">Proyecto Mixto (3 TIR)</button>
+
+            <button type="button" class="chip" data-preset="clase_1">Clase 1: Gradiente $35k</button>
+            <button type="button" class="chip" data-preset="clase_2">Clase 2: Edificio $570k</button>
+            <button type="button" class="chip" data-preset="clase_3">Clase 3: Países (TMAR 16%)</button>
+            <button type="button" class="chip" data-preset="clase_4">Clase 4: Proyectos A–F</button>
+            <button type="button" class="chip" data-preset="clase_5">Clase 5: X, Y, Z Incremental</button>
+
+            <button type="button" class="chip" data-preset="p08_1">P08 Ej.1: Lotería</button>
+            <button type="button" class="chip" data-preset="p08_2">P08 Ej.2: Auto $28.5k</button>
+            <button type="button" class="chip" data-preset="p08_3">P08 Ej.3: Hipódromo (a, b)</button>
+            <button type="button" class="chip" data-preset="p08_4">P08 Ej.4: Pozo $17k/$55k</button>
+            <button type="button" class="chip" data-preset="p08_5">P08 Ej.5: Edificio $350k</button>
+            <button type="button" class="chip" data-preset="p08_6">P08 Ej.6: M y N (a, b)</button>
+          </div>
+
+          <div class="input-split">
+            <div class="input-left">
+              <label for="exerciseText">Escribir ejercicio</label>
+              <textarea
+                id="exerciseText"
+                rows="4"
+                placeholder="Escribe o pega el enunciado con uno o varios incisos (a, b, c)..."
+              ></textarea>
+            </div>
+
+            <div class="input-right">
+              <label>Cargar ejercicio</label>
+              <div class="upload-grid">
+                <label class="upload-tile" for="fileUpload">
+                  <span class="tile-icon">⬆️</span>
+                  <strong>Subir foto</strong>
+                  <small>Galería o archivo</small>
+                  <input type="file" id="fileUpload" accept="image/*" />
+                </label>
+
+                <button type="button" class="upload-tile" id="btnOpenCamera">
+                  <span class="tile-icon">📷</span>
+                  <strong>Tomar / Escanear foto</strong>
+                  <small>Cámara en vivo</small>
+                </button>
+                <input type="file" id="mobileCameraInput" accept="image/*" capture="environment" hidden />
+              </div>
+            </div>
+          </div>
+
+          <div id="cameraBox" class="camera-box hidden">
+            <video id="cameraVideo" autoplay playsinline></video>
+            <div class="camera-actions">
+              <button type="button" id="btnCapturePhoto" class="btn-primary">Capturar y Escanear</button>
+              <button type="button" id="btnCloseCamera" class="btn-ghost">Cancelar</button>
+            </div>
+            <canvas id="cameraSnapCanvas" hidden></canvas>
+          </div>
+
+          <div id="imagePreviewBox" class="preview-box hidden">
+            <div class="editor-toolbar">
+              <button type="button" id="btnRotateLeft" class="btn-sm">↺ Girar -90°</button>
+              <button type="button" id="btnRotateRight" class="btn-sm">↻ Girar +90°</button>
+              <button type="button" id="btnApplySelection" class="btn-sm hidden">✔ Aplicar selección</button>
+              <button type="button" id="btnResetPhoto" class="btn-sm">Restaurar</button>
+              <button type="button" id="btnRunOcrEdited" class="btn-primary">Escanear foto editada</button>
+            </div>
+            <canvas id="photoEditorCanvas" width="640" height="360"></canvas>
+            <span id="ocrStatus">Arrastra con el mouse sobre la foto para recortar al gusto, gírala si hace falta y pulsa "Escanear foto editada".</span>
+          </div>
+
+          <button type="button" id="btnAnalyze" class="btn-analyze">
+            ✨ Resolver ejercicio
+          </button>
+        </section>
+
+        <section class="accordion-list">
+          <details class="acc-item" open id="accDatos">
+            <summary>Datos identificados</summary>
+            <div class="acc-body">
+              <p class="helper-note">
+                Tabla extraída del ejercicio. Puedes editar cualquier celda o usar los botones de fila/columna antes de pulsar <strong>Resolver ejercicio</strong>.
+              </p>
+
+              <div class="params-row">
+                <label>
+                  TMAR (%):
+                  <input type="number" id="tmarInput" value="10" step="0.1" />
+                </label>
+                <div class="table-btns">
+                  <button type="button" id="btnAddRow" class="btn-sm">+ Añadir fila</button>
+                  <button type="button" id="btnDelRow" class="btn-sm">- Eliminar fila</button>
+                  <button type="button" id="btnAddCol" class="btn-sm">+ Añadir columna</button>
+                  <button type="button" id="btnDelCol" class="btn-sm">- Eliminar columna</button>
+                </div>
+              </div>
+
+              <div class="table-scroll">
+                <table id="inputFlowsTable">
+                  <thead id="flowsHead"></thead>
+                  <tbody id="flowsBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </details>
+
+          <details class="acc-item" open id="accResultados">
+            <summary>Resultados Principales (VAN, TIR)</summary>
+            <div class="acc-body">
+              <div class="results-banner">
+                <div class="res-pill res-tir">
+                  <span>TIR Calculada</span>
+                  <strong id="mainTirValue">—</strong>
+                </div>
+                <div class="res-pill res-van">
+                  <span>VAN a la TMAR</span>
+                  <strong id="mainVanValue">—</strong>
+                </div>
+                <div class="res-pill res-verdict" id="verdictPill">
+                  <span>Decisión</span>
+                  <strong id="mainVerdictText">—</strong>
+                </div>
+              </div>
+              <p id="interpretationText" class="interpretation"></p>
+            </div>
+          </details>
+
+          <details class="acc-item" open id="accPasos">
+            <summary>Procedimiento paso a paso</summary>
+            <div class="acc-body" id="stepsBody"></div>
+          </details>
+
+          <details class="acc-item" open id="accGraficos">
+            <summary>Visualización financiera</summary>
+            <div class="acc-body">
+              <div class="chart-toolbar">
+                <label for="chartProjectSelect">Visualizar columna:</label>
+                <select id="chartProjectSelect"></select>
+              </div>
+              <div class="charts-grid">
+                <div class="chart-card">
+                  <h3>Diagrama de Flujos de Efectivo</h3>
+                  <canvas id="barsCanvas" width="540" height="290"></canvas>
+                </div>
+                <div class="chart-card">
+                  <h3>Curva VAN(i) vs. i</h3>
+                  <canvas id="npvCanvas" width="540" height="290"></canvas>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <details class="acc-item" id="accAsistente">
+            <summary>Asistente IA</summary>
+            <div class="acc-body">
+              <div id="chatLog" class="chat-log">
+                <div class="msg-bot">Hola, pregúntame sobre cualquiera de los incisos (a, b, c), sus raíces o la comparación con la TMAR.</div>
+              </div>
+              <div class="chat-form">
+                <input type="text" id="chatInput" placeholder="Preguntar al Asistente IA..." />
+                <button type="button" id="btnSendChat" class="btn-primary">Enviar</button>
+              </div>
+            </div>
+          </details>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
