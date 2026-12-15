@@ -95,9 +95,8 @@
         <div class="mb-5">
           <label for="case" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">¿Qué tasa tienes?</label>
           <select id="case" onchange="renderForm()" class="inp strong">
-            <option value="nom">Tasa nominal capitalizable m veces al año → tasa efectiva</option>
-            <option value="con">Tasa nominal con capitalización continua → tasa efectiva</option>
-            <option value="efe">Tasa efectiva de un periodo → otra tasa efectiva</option>
+            <option value="nom">Tasa nominal → tasa efectiva</option>
+            <option value="efe">Tasa efectiva → otra tasa efectiva</option>
           </select>
           <p id="desc" class="mt-2 text-xs text-slate-600 dark:text-slate-400 leading-relaxed"></p>
         </div>
@@ -135,7 +134,6 @@
           <li><strong>Sin periodo de capitalización</strong> (12 % anual): es efectiva con ese periodo.</li>
           <li><strong>Con capitalización y sin decir «efectiva»</strong> (8 % anual compuesto mensualmente): es nominal.</li>
           <li><strong>Con la palabra «efectiva»</strong>: es efectiva; si no hay capitalización, coincide con el periodo expresado.</li>
-          <li><strong>Con la palabra «continuamente»</strong>: capitalización continua; se usa <i>i</i> = <i>e</i><sup><i>r</i></sup> − 1.</li>
         </ul>
       </div>
       <div class="card space-y-2.5">
@@ -143,21 +141,19 @@
         <div class="fbox"><div>Nominal → efectiva del periodo menor</div><span class="fm"><i>i</i> = <span class="frac"><span><i>r</i></span><span><i>m</i></span></span></span></div>
         <div class="fbox"><div>Nominal → efectiva anual</div><span class="fm"><i>i</i> = (1 + <span class="frac"><span><i>r</i></span><span><i>m</i></span></span>)<sup><i>m</i></sup> − 1</span></div>
         <div class="fbox"><div>Periodos no comparables</div><span class="fm">(1 + <span class="frac"><span><i>r</i><sub>1</sub></span><span><i>m</i><sub>1</sub></span></span>)<sup><i>m</i><sub>1</sub></sup> = (1 + <span class="frac"><span><i>r</i><sub>2</sub></span><span><i>m</i><sub>2</sub></span></span>)<sup><i>m</i><sub>2</sub></sup></span></div>
-        <div class="fbox"><div>Capitalización continua → efectiva anual</div><span class="fm"><i>i</i><sub>∞</sub> = <i>e</i><sup><i>r</i></sup> − 1</span></div>
         <div class="fbox"><div>Efectiva periódica → anual</div><span class="fm"><i>i</i><sub>anual</sub> = (1 + <i>i</i>)<sup><i>p</i></sup> − 1</span></div>
         <div class="fbox"><div>Efectiva anual → periódica</div><span class="fm"><i>i</i> = (1 + <i>i</i><sub>anual</sub>)<sup><span class="frac"><span>1</span><span><i>p</i></span></span></sup> − 1</span></div>
       </div>
       <div class="card text-xs sm:text-sm text-slate-600 dark:text-slate-300 space-y-2 leading-relaxed">
-        <h3 class="font-bold text-slate-900 dark:text-white text-base">Los 6 casos del libro</h3>
-        <ol class="list-decimal list-inside space-y-2">
-          <li><strong>Nominal → efectiva del periodo menor:</strong> se divide <i>r</i> entre <i>m</i>. Ej.: 18 % anual capitalizable mensualmente → 1,5 % mensual.</li>
-          <li><strong>Nominal → efectiva anual:</strong> <i>i</i> = (1 + <i>r</i>/<i>m</i>)<sup><i>m</i></sup> − 1. Ej.: 18 % capitalizable mensualmente → 19,56 % anual.</li>
-          <li><strong>Periodos no comparables:</strong> se igualan las dos expresiones (1 + <i>r</i><sub>1</sub>/<i>m</i><sub>1</sub>)<sup><i>m</i><sub>1</sub></sup> = (1 + <i>r</i><sub>2</sub>/<i>m</i><sub>2</sub>)<sup><i>m</i><sub>2</sub></sup>. Ej.: 18 % capitalizable mensualmente → 4,57 % trimestral.</li>
-          <li><strong>Capitalización continua:</strong> <i>i</i> = <i>e</i><sup><i>r</i></sup> − 1. Ej.: 24 % anual continuo → 27,12 % anual.</li>
-          <li><strong>Efectiva → nominal → efectiva:</strong> una efectiva de 2 % mensual equivale a 24 % nominal anual capitalizable mensualmente, que es 26,82 % efectivo anual.</li>
-          <li><strong>Efectiva anual → efectiva menor:</strong> 14 % anual equivale a 1,10 % mensual.</li>
-        </ol>
-        <p>La calculadora resuelve los seis llevando todo primero a la efectiva anual.</p>
+        <h3 class="font-bold text-slate-900 dark:text-white text-base">Los casos del libro</h3>
+        <ul class="space-y-2">
+          <li><strong>Caso 1. Nominal → efectiva del periodo menor:</strong> se divide <i>r</i> entre <i>m</i>. Ej.: 18 % anual capitalizable mensualmente → 1,5 % mensual.</li>
+          <li><strong>Caso 2. Nominal → efectiva anual:</strong> <i>i</i> = (1 + <i>r</i>/<i>m</i>)<sup><i>m</i></sup> − 1. Ej.: 18 % capitalizable mensualmente → 19,56 % anual.</li>
+          <li><strong>Caso 3. Periodos no comparables:</strong> se igualan las dos expresiones (1 + <i>r</i><sub>1</sub>/<i>m</i><sub>1</sub>)<sup><i>m</i><sub>1</sub></sup> = (1 + <i>r</i><sub>2</sub>/<i>m</i><sub>2</sub>)<sup><i>m</i><sub>2</sub></sup>. Ej.: 18 % capitalizable mensualmente → 4,57 % trimestral.</li>
+          <li><strong>Caso 5. Efectiva → nominal → efectiva:</strong> una efectiva de 2 % mensual equivale a 24 % nominal anual capitalizable mensualmente, que es 26,82 % efectivo anual.</li>
+          <li><strong>Caso 6. Efectiva anual → efectiva menor:</strong> 14 % anual equivale a 1,10 % mensual.</li>
+        </ul>
+        <p>La calculadora resuelve todos llevando primero la tasa a la efectiva anual.</p>
       </div>
       <div class="card text-xs sm:text-sm text-slate-600 dark:text-slate-300">
         <h3 class="font-bold text-slate-900 dark:text-white text-base mb-2">Tips Clave</h3>
@@ -183,7 +179,7 @@
   const pc = (x, d = 2) => num(x * 100, d) + ' %';
   const mo = x => '$ ' + num(x);
   const nt = x => Number(x).toLocaleString('es-BO', { maximumFractionDigits: 4 });
-  const EA = (t, r, p, m) => t === 'nom' ? Math.pow(1 + r / (m / p), m) - 1 : t === 'con' ? Math.exp(r * p) - 1 : Math.pow(1 + r, p) - 1;
+  const EA = (t, r, p, m) => t === 'nom' ? Math.pow(1 + r / (m / p), m) - 1 : Math.pow(1 + r, p) - 1;
   const dst = (ea, q) => Math.pow(1 + ea, 1 / q) - 1;
   const cap = s => s[0].toUpperCase() + s.slice(1);
   const opts = (l, s) => l.map(v => `<option value="${v}"${v == s ? ' selected' : ''}>${cap(FN[v])} (${v}/año)</option>`).join('');
@@ -204,7 +200,6 @@
 
   // ---- Formulario dinámico ----
   const DESC = {
-    con: 'Tasa nominal capitalizable continuamente (ej. «24 % anual capitalizable continuamente»). Se usa i = e^r − 1 y luego se convierte al periodo que pidas.',
     nom: 'Tasa nominal capitalizable m veces al año (ej. «18 % anual capitalizable mensualmente»). Se convierte a la efectiva del periodo que pidas.',
     efe: 'Tasa efectiva de un periodo (ej. «2 % mensual»). Se convierte a la efectiva equivalente de otro periodo.'
   };
@@ -214,8 +209,8 @@
   function select(id, label, html) { return `<div class="flex flex-col"><label for="f-${id}" class="lbl">${label}</label><select id="f-${id}" class="inp">${html}</select><span id="e-${id}" class="text-[11px] font-semibold text-rose-600 dark:text-rose-400 mt-1"></span></div>`; }
   function renderForm() {
     const c = $('case').value; $('desc').textContent = DESC[c];
-    const rl = { nom: 'Tasa Nominal r (%)', con: 'Tasa Nominal Continua r (%)', efe: 'Tasa Efectiva i (%)' }[c];
-    const pl = { nom: 'La tasa nominal está dada por', con: 'La tasa está dada por', efe: 'La tasa efectiva es' }[c];
+    const rl = { nom: 'Tasa Nominal r (%)', efe: 'Tasa Efectiva i (%)' }[c];
+    const pl = { nom: 'La tasa nominal está dada por', efe: 'La tasa efectiva es' }[c];
     let h = field('r', rl, 'Ej. 12', 'Ingresa el número en % (12 para 12 %)') + select('p', pl, opts([1, 2, 3, 4, 6, 12], 1));
     if (c === 'nom') h += select('m', 'Se capitaliza', opts([1, 2, 3, 4, 6, 12, 365], 12));
     h += select('q', 'Quiero la tasa efectiva', opts(PER, 1)) + field('c', 'Capital (opcional)', 'Ej. 1000', 'Para ver el crecimiento') + field('n', 'Plazo en años (opcional)', 'Ej. 5', '');
@@ -259,12 +254,11 @@
       if (m !== 365 && (m < p || m % p !== 0)) return err('p', 'La capitalización debe ser igual o más frecuente que el periodo de la tasa y encajar exacto (una tasa trimestral puede capitalizarse mensualmente, pero no bimestralmente).');
     }
     const i = r / 100, ea = EA(c, i, p, m), iq = dst(ea, q), nom = iq * q, fq = FN[q], lc = m / p;
-    const dat = { nom: `r = ${nt(r)} % ${FN[p]} · capitalizable ${FN[m]}mente`, con: `r = ${nt(r)} % ${FN[p]} · capitalización continua`, efe: `i = ${nt(r)} % ${FN[p]} efectiva` }[c];
+    const dat = { nom: `r = ${nt(r)} % ${FN[p]} · capitalizable ${FN[m]}mente`, efe: `i = ${nt(r)} % ${FN[p]} efectiva` }[c];
     const R = fr('<i>r</i>', '<i>m</i>/<i>p</i>');
     const s1 = {
       nom: stp('Paso 2: Tasa por periodo de capitalización', `<i>i</i><sub>cap</sub> = ${R} = ${fr(nt(r) + ' %', lc)} = <b>${pc(i / lc, 4)}</b>`) +
            stp('Paso 3: Efectiva anual', `<i>i</i><sub>anual</sub> = (1 + ${R})<sup><i>m</i></sup> − 1 = (1 + ${num(i / lc, 6)})<sup>${m}</sup> − 1 = <span class="res">${pc(ea, 6)}</span>`),
-      con: stp('Paso 2: Efectiva anual con capitalización continua', `<i>i</i><sub>anual</sub> = <i>e</i><sup><i>r·p</i></sup> − 1 = <i>e</i><sup>${num(i * p, 6)}</sup> − 1 = <span class="res">${pc(ea, 6)}</span>`),
       efe: stp('Paso 2: Efectiva anual', `<i>i</i><sub>anual</sub> = (1 + <i>i</i>)<sup><i>p</i></sup> − 1 = (1 + ${num(i, 6)})<sup>${p}</sup> − 1 = <span class="res">${pc(ea, 6)}</span>`)
     }[c];
     const bars = PER.map(x => ({ x, v: dst(ea, x) })), mx = Math.max(...bars.map(b => b.v));
@@ -290,17 +284,12 @@
     ['Caso 1', '18 % anual capitalizable mensualmente. Determine la tasa efectiva mensual.', 'nom', 18, 1, 12, 12, 1.50],
     ['Caso 2', '18 % anual capitalizable mensualmente. Determine la tasa efectiva anual equivalente.', 'nom', 18, 1, 12, 1, 19.56],
     ['Caso 3', '18 % anual capitalizable mensualmente. Determine la tasa efectiva trimestral equivalente.', 'nom', 18, 1, 12, 4, 4.57],
-    ['Caso 4a', '24 % anual capitalizable continuamente. Determine la tasa efectiva anual.', 'con', 24, 1, 0, 1, 27.12],
-    ['Caso 4b', '24 % anual capitalizable continuamente. Determine la tasa efectiva trimestral.', 'con', 24, 1, 0, 4, 6.18],
     ['Caso 5', 'Tasa efectiva mensual del 2 %. Determine la tasa efectiva anual equivalente.', 'efe', 2, 12, 0, 1, 26.82],
     ['Caso 6', 'Tasa efectiva anual del 14 %. Determine la tasa efectiva mensual equivalente.', 'efe', 14, 1, 0, 12, 1.10],
     ['Resuelto 1a', 'Tasa nominal del 12 % anual convertible trimestralmente. Determine la tasa efectiva anual.', 'nom', 12, 1, 4, 1, 12.55],
     ['Resuelto 1b', '12 % anual convertible trimestralmente. Determine la tasa efectiva trimestral.', 'nom', 12, 1, 4, 4, 3.00],
     ['Resuelto 1c', '12 % anual convertible trimestralmente. Determine la tasa efectiva semestral.', 'nom', 12, 1, 4, 2, 6.09],
     ['Resuelto 1d', '12 % anual convertible trimestralmente. Determine la tasa efectiva cuatrimestral.', 'nom', 12, 1, 4, 3, 4.02],
-    ['Resuelto 2a', '18 % anual convertible continuamente. Determine la tasa efectiva anual.', 'con', 18, 1, 0, 1, 19.72],
-    ['Resuelto 2b', '18 % anual convertible continuamente. Determine la tasa efectiva trimestral.', 'con', 18, 1, 0, 4, 4.60],
-    ['Resuelto 2c', '18 % anual convertible continuamente. Determine la tasa efectiva semestral.', 'con', 18, 1, 0, 2, 9.42],
     ['Resuelto 6a', 'Nominal del 6 % compuesto semestralmente. Determine la tasa efectiva anual.', 'nom', 6, 1, 2, 1, 6.09],
     ['Resuelto 6b', 'Nominal del 6 % compuesto trimestralmente. Determine la tasa efectiva mensual.', 'nom', 6, 1, 4, 12, 0.50],
     ['Propuesto 1a', 'Tasa nominal anual del 8 % compuesta semestralmente. Determine la tasa efectiva anual.', 'nom', 8, 1, 2, 1, 8.16],
@@ -319,10 +308,6 @@
     ['Clase 2a', '4 % anual convertible trimestralmente. Tasa efectiva trimestral.', 'nom', 4, 1, 4, 4, null],
     ['Clase 2b', '4 % anual convertible trimestralmente. Tasa efectiva anual.', 'nom', 4, 1, 4, 1, null],
     ['Clase 2c', '4 % anual convertible trimestralmente. Tasa efectiva mensual.', 'nom', 4, 1, 4, 12, null],
-    ['Clase 3a', '10 % anual compuesto continuamente. Tasa efectiva anual.', 'con', 10, 1, 0, 1, null],
-    ['Clase 3b', '10 % anual compuesto continuamente. Tasa efectiva bimestral.', 'con', 10, 1, 0, 6, null],
-    ['Clase 4a', '8 % anual convertible continuamente. Tasa efectiva anual.', 'con', 8, 1, 0, 1, null],
-    ['Clase 4b', '8 % anual convertible continuamente. Tasa efectiva semestral.', 'con', 8, 1, 0, 2, null],
     ['Clase 5', '4 % semestral. Determine la tasa efectiva anual.', 'efe', 4, 2, 0, 1, null],
     ['Clase 6', '2 % trimestral. Determine la tasa efectiva anual.', 'efe', 2, 4, 0, 1, null],
     ['Clase 7', '16 % anual. Determine la tasa efectiva mensual.', 'efe', 16, 1, 0, 12, null],
