@@ -3,8 +3,7 @@
 Proyecto de **Sistemas Económicos · Grupo 2** (UMSS).
 Aplicación web interactiva para aprender y calcular interés simple y compuesto, basada en la unidad *Valor del dinero en el tiempo*.
 
-🔗 **Demo en línea:** [https://sistmate.github.io/SistEco/](https://tempra123.github.io/Calculadora-de-interes-compuesto/)
-
+🔗 **Demo en línea:** https://tempra123.github.io/Calculadora-de-interes-compuesto/
 ## ¿Qué hace?
 
 No es una página para deslizar: es una experiencia de **pantalla única por escenas**. Se avanza con botones y el contenido cambia con animación, sin scroll.
