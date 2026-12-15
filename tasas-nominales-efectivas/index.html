@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="description" content="Calculadora paso a paso y guía teórica de Tasas Nominales y Efectivas para Ingeniería Económica." />
+  <title>Tasas Nominales y Efectivas Pro - Ingeniería Económica</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: { extend: {
+        fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'] },
+        colors: {
+          brand: { 50: '#eff6ff', 100: '#dbeafe', 500: '#2563eb', 600: '#1d4ed8', 700: '#1e3a8a', 900: '#0f172a' },
+          accent: { 50: '#ecfdf5', 100: '#d1fae5', 500: '#10b981', 600: '#059669', 700: '#047857' }
+        }
+      } }
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    @keyframes up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    .animate-in { animation: up .25s ease-out forwards; }
+    .card { background:#fff; border:1px solid #e2e8f0; border-radius:1rem; box-shadow:0 1px 2px rgba(0,0,0,.05); padding:1rem; }
+    @media (min-width:640px) { .card { padding:1.5rem; } }
+    .card.p4 { padding:1rem; }
+    .dark .card { background:#0f172a; border-color:#1e293b; }
+    .inp { width:100%; min-height:46px; padding:.625rem .875rem; border-radius:.75rem; background:#f8fafc; border:1px solid #cbd5e1; color:inherit; font:500 .875rem 'Inter',system-ui,sans-serif; outline:0; transition:border-color .15s; }
+    .inp:focus { border-color:#2563eb; }
+    .dark .inp { background:#1e293b; border-color:#334155; }
+    .inp.sm-inp { min-height:38px; padding-top:4px; padding-bottom:4px; }
+    .inp.strong { border-width:2px; font-weight:600; }
+    .inp.bad { border-color:#f43f5e !important; }
+    .lbl { display:block; font-size:.75rem; font-weight:700; color:#334155; margin-bottom:.375rem; }
+    .dark .lbl { color:#cbd5e1; }
+    .stp { padding:.75rem; border-radius:.75rem; background:#f8fafc; font-size:.875rem; color:#475569; }
+    .dark .stp { background:rgba(30,41,59,.7); color:#cbd5e1; }
+    .btnp { min-height:48px; padding:.75rem 1.5rem; border:0; border-radius:.75rem; background:#1d4ed8; color:#fff; font:700 .875rem 'Inter',system-ui,sans-serif; box-shadow:0 4px 6px rgba(0,0,0,.1); cursor:pointer; transition:background .15s; }
+    .btnp:hover { background:#1e3a8a; }
+    .btnp.sm { min-height:40px; padding:.5rem 1.5rem; }
+    .btns { min-height:48px; padding:.75rem 1.25rem; border:0; border-radius:.75rem; background:#f1f5f9; color:inherit; font:600 .875rem 'Inter',system-ui,sans-serif; cursor:pointer; }
+    .dark .btns { background:#1e293b; }
+    .badge { display:inline-block; padding:.125rem .625rem; border-radius:9999px; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; background:#eff6ff; color:#1e3a8a; }
+    .dark .badge { background:rgba(30,58,138,.5); color:#dbeafe; }
+    .hero { background:linear-gradient(135deg,#0f172a,#047857); color:#fff; border-radius:1rem; padding:1.25rem; box-shadow:0 4px 6px rgba(0,0,0,.1); }
+    .fbox { padding:.75rem; border-radius:.75rem; background:#f8fafc; border:1px solid #e2e8f0; }
+    .dark .fbox { background:#1e293b; border-color:#334155; }
+    .fbox > div { font-weight:700; color:#1e3a8a; margin-bottom:.4rem; font-size:.8rem; }
+    .dark .fbox > div { color:#93c5fd; }
+    .fm { font-family:Cambria,"Times New Roman",serif; font-size:1.1rem; line-height:2; }
+    .fm i { font-style:italic; }
+    .frac { display:inline-flex; flex-direction:column; vertical-align:middle; text-align:center; margin:0 .15em; line-height:1.25; }
+    .frac > span:first-child { border-bottom:1.5px solid currentColor; padding:0 .25em .05em; }
+    .frac > span:last-child { padding:.05em .25em 0; }
+    sup .frac { font-size:.85em; }
+    .res { background:#059669; color:#fff; padding:2px 8px; border-radius:8px; font-weight:700; }
+    tr.win { background:#ecfdf5; } .dark tr.win { background:rgba(4,120,87,.25); }
+    @media print { header, nav, .noprint { display:none !important; } .tabsec { display:block !important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+
+  <div id="toast" class="fixed top-4 right-4 left-4 sm:left-auto sm:w-96 z-50 pointer-events-none"></div>
+
+  <header class="sticky top-0 z-30 bg-brand-900 text-white shadow-md border-b border-slate-800">
+    <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-tight">Tasas Nominales y Efectivas Pro</h1>
+          <p class="text-[11px] sm:text-xs text-slate-300 font-medium">Ingeniería Económica · Grupo 22</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <nav class="hidden md:flex items-center bg-slate-800/80 p-1 rounded-xl mr-2" id="navd"></nav>
+        <button onclick="toggleDark()" class="h-10 px-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-semibold transition whitespace-nowrap" aria-label="Cambiar tema"><span id="ti">Modo oscuro</span></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 pt-5 pb-28 md:pb-12">
+
+    <!-- CALCULADORA -->
+    <section id="tab-calculadora" class="tabsec space-y-6 animate-in">
+      <div class="card">
+        <div class="pb-4 mb-5 border-b border-slate-100 dark:border-slate-800">
+          <span class="badge mb-1">Resolución Guiada</span>
+          <h2 class="text-lg sm:text-xl font-bold">Selecciona el Tipo de Problema</h2>
+        </div>
+        <div class="mb-5">
+          <label for="case" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">¿Qué tasa tienes?</label>
+          <select id="case" onchange="renderForm()" class="inp strong">
+            <option value="nom">Tasa nominal capitalizable m veces al año → tasa efectiva</option>
+            <option value="con">Tasa nominal con capitalización continua → tasa efectiva</option>
+            <option value="efe">Tasa efectiva de un periodo → otra tasa efectiva</option>
+          </select>
+          <p id="desc" class="mt-2 text-xs text-slate-600 dark:text-slate-400 leading-relaxed"></p>
+        </div>
+        <form onsubmit="calcular(event)" novalidate class="space-y-4">
+          <div id="fields" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+          <div class="pt-3 flex flex-col sm:flex-row gap-3">
+            <button type="submit" class="btnp flex-1">Calcular Paso a Paso</button>
+            <button type="button" onclick="renderForm()" class="btns">Limpiar</button>
+          </div>
+        </form>
+      </div>
+      <div id="out" class="hidden space-y-5 animate-in"></div>
+    </section>
+
+    <!-- EJERCICIOS -->
+    <section id="tab-ejercicios" class="tabsec hidden space-y-4 animate-in">
+      <div class="card">
+        <h2 class="text-lg sm:text-xl font-bold">Ejercicios del Tema</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Del libro de Ingeniería Económica (M. Sc. Emir Vargas), unidad de tasa nominal y efectiva. Pulsa «Resolver» para ver el procedimiento. El ✓ indica que coincide con la respuesta del libro; los «Para clase» no traen respuesta en el libro.</p>
+      </div>
+      <div id="exl" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+    </section>
+
+    <!-- TEORÍA -->
+    <section id="tab-teoria" class="tabsec hidden space-y-4 animate-in">
+      <div class="bg-gradient-to-r from-brand-900 to-brand-700 text-white rounded-2xl p-5 sm:p-6 shadow-md">
+        <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-white/15 mb-2">Fundamentos Teóricos</span>
+        <h2 class="text-xl sm:text-2xl font-extrabold">Tasas Nominales y Efectivas</h2>
+        <p class="mt-1.5 text-xs sm:text-sm text-blue-100 leading-relaxed">Guía rápida de referencia basada en el libro de la materia.</p>
+      </div>
+      <div class="card text-xs sm:text-sm text-slate-600 dark:text-slate-300 space-y-2 leading-relaxed">
+        <h3 class="font-bold text-slate-900 dark:text-white text-base">¿Qué son?</h3>
+        <p>La tasa <strong>nominal</strong> (r) es la tasa del periodo multiplicada por el número de periodos; ignora el interés sobre interés. La tasa <strong>efectiva</strong> (i) sí lo incluye. Se usan cuando el periodo de capitalización es menor que el de la tasa (por ejemplo, 1 % mensual).</p>
+        <ul class="list-disc list-inside space-y-1.5">
+          <li><strong>Sin periodo de capitalización</strong> (12 % anual): es efectiva con ese periodo.</li>
+          <li><strong>Con capitalización y sin decir «efectiva»</strong> (8 % anual compuesto mensualmente): es nominal.</li>
+          <li><strong>Con la palabra «efectiva»</strong>: es efectiva; si no hay capitalización, coincide con el periodo expresado.</li>
+          <li><strong>Con la palabra «continuamente»</strong>: capitalización continua; se usa <i>i</i> = <i>e</i><sup><i>r</i></sup> − 1.</li>
+        </ul>
+      </div>
+      <div class="card space-y-2.5">
+        <h3 class="font-bold text-base">Fórmulas de conversión</h3>
+        <div class="fbox"><div>Nominal → efectiva del periodo menor</div><span class="fm"><i>i</i> = <span class="frac"><span><i>r</i></span><span><i>m</i></span></span></span></div>
+        <div class="fbox"><div>Nominal → efectiva anual</div><span class="fm"><i>i</i> = (1 + <span class="frac"><span><i>r</i></span><span><i>m</i></span></span>)<sup><i>m</i></sup> − 1</span></div>
+        <div class="fbox"><div>Periodos no comparables</div><span class="fm">(1 + <span class="frac"><span><i>r</i><sub>1</sub></span><span><i>m</i><sub>1</sub></span></span>)<sup><i>m</i><sub>1</sub></sup> = (1 + <span class="frac"><span><i>r</i><sub>2</sub></span><span><i>m</i><sub>2</sub></span></span>)<sup><i>m</i><sub>2</sub></sup></span></div>
+        <div class="fbox"><div>Capitalización continua → efectiva anual</div><span class="fm"><i>i</i><sub>∞</sub> = <i>e</i><sup><i>r</i></sup> − 1</span></div>
+        <div class="fbox"><div>Efectiva periódica → anual</div><span class="fm"><i>i</i><sub>anual</sub> = (1 + <i>i</i>)<sup><i>p</i></sup> − 1</span></div>
+        <div class="fbox"><div>Efectiva anual → periódica</div><span class="fm"><i>i</i> = (1 + <i>i</i><sub>anual</sub>)<sup><span class="frac"><span>1</span><span><i>p</i></span></span></sup> − 1</span></div>
+      </div>
+      <div class="card text-xs sm:text-sm text-slate-600 dark:text-slate-300 space-y-2 leading-relaxed">
+        <h3 class="font-bold text-slate-900 dark:text-white text-base">Los 6 casos del libro</h3>
+        <ol class="list-decimal list-inside space-y-2">
+          <li><strong>Nominal → efectiva del periodo menor:</strong> se divide <i>r</i> entre <i>m</i>. Ej.: 18 % anual capitalizable mensualmente → 1,5 % mensual.</li>
+          <li><strong>Nominal → efectiva anual:</strong> <i>i</i> = (1 + <i>r</i>/<i>m</i>)<sup><i>m</i></sup> − 1. Ej.: 18 % capitalizable mensualmente → 19,56 % anual.</li>
+          <li><strong>Periodos no comparables:</strong> se igualan las dos expresiones (1 + <i>r</i><sub>1</sub>/<i>m</i><sub>1</sub>)<sup><i>m</i><sub>1</sub></sup> = (1 + <i>r</i><sub>2</sub>/<i>m</i><sub>2</sub>)<sup><i>m</i><sub>2</sub></sup>. Ej.: 18 % capitalizable mensualmente → 4,57 % trimestral.</li>
+          <li><strong>Capitalización continua:</strong> <i>i</i> = <i>e</i><sup><i>r</i></sup> − 1. Ej.: 24 % anual continuo → 27,12 % anual.</li>
+          <li><strong>Efectiva → nominal → efectiva:</strong> una efectiva de 2 % mensual equivale a 24 % nominal anual capitalizable mensualmente, que es 26,82 % efectivo anual.</li>
+          <li><strong>Efectiva anual → efectiva menor:</strong> 14 % anual equivale a 1,10 % mensual.</li>
+        </ol>
+        <p>La calculadora resuelve los seis llevando todo primero a la efectiva anual.</p>
+      </div>
+      <div class="card text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+        <h3 class="font-bold text-slate-900 dark:text-white text-base mb-2">Tips Clave</h3>
+        <ul class="list-disc list-inside space-y-2">
+          <li>Una tasa nominal multiplicada o dividida entre un número <strong>sigue siendo nominal</strong>.</li>
+          <li>La calculadora lleva todo primero a la <strong>efectiva anual</strong> y de ahí al periodo pedido: <span class="fm"><i>i</i><sub><i>q</i></sub> = (1 + <i>i</i><sub>anual</sub>)<sup><span class="frac"><span>1</span><span><i>q</i></span></span></sup> − 1</span>.</li>
+          <li>Con 18 % nominal, $1000 en un año dan $1195,62 capitalizando mensual y $1118,10 semestral: <strong>más capitalizaciones, más valor futuro</strong>.</li>
+        </ul>
+      </div>
+    </section>
+
+  </main>
+
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 shadow-lg" aria-label="Navegación móvil">
+    <div class="grid grid-cols-3 h-16" id="navm"></div>
+  </nav>
+
+<script>
+  const $ = i => document.getElementById(i);
+  const FN = { 1: 'anual', 2: 'semestral', 3: 'cuatrimestral', 4: 'trimestral', 6: 'bimestral', 12: 'mensual', 365: 'diaria' };
+  const PER = [1, 2, 3, 4, 6, 12, 365];
+  const num = (x, d = 2) => Number(x).toLocaleString('es-BO', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const pc = (x, d = 2) => num(x * 100, d) + ' %';
+  const mo = x => '$ ' + num(x);
+  const nt = x => Number(x).toLocaleString('es-BO', { maximumFractionDigits: 4 });
+  const EA = (t, r, p, m) => t === 'nom' ? Math.pow(1 + r / (m / p), m) - 1 : t === 'con' ? Math.exp(r * p) - 1 : Math.pow(1 + r, p) - 1;
+  const dst = (ea, q) => Math.pow(1 + ea, 1 / q) - 1;
+  const cap = s => s[0].toUpperCase() + s.slice(1);
+  const opts = (l, s) => l.map(v => `<option value="${v}"${v == s ? ' selected' : ''}>${cap(FN[v])} (${v}/año)</option>`).join('');
+
+  // ---- Tema y pestañas ----
+  const TABS = [['calculadora', 'Calculadora', '🧮'], ['ejercicios', 'Ejercicios', '📝'], ['teoria', 'Teoría', '📖']];
+  $('navd').innerHTML = TABS.map(t => `<button onclick="switchTab('${t[0]}')" data-n="${t[0]}" class="nd px-3.5 py-2 rounded-lg text-sm font-semibold transition">${t[1]}</button>`).join('');
+  $('navm').innerHTML = TABS.map(t => `<button onclick="switchTab('${t[0]}')" data-n="${t[0]}" class="nm flex flex-col items-center justify-center gap-1"><span class="text-lg">${t[2]}</span><span class="text-[11px]">${t[1]}</span></button>`).join('');
+  function switchTab(tab) {
+    TABS.forEach(t => $('tab-' + t[0]).classList.toggle('hidden', t[0] !== tab));
+    document.querySelectorAll('.nd').forEach(b => b.className = 'nd px-3.5 py-2 rounded-lg text-sm font-semibold transition ' + (b.dataset.n === tab ? 'bg-brand-500 text-white' : 'text-slate-300 hover:text-white'));
+    document.querySelectorAll('.nm').forEach(b => b.className = 'nm flex flex-col items-center justify-center gap-1 ' + (b.dataset.n === tab ? 'text-brand-600 dark:text-blue-400 font-bold' : 'text-slate-500 dark:text-slate-400 font-medium'));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function toggleDark() { $('ti').textContent = document.documentElement.classList.toggle('dark') ? 'Modo claro' : 'Modo oscuro'; }
+  if (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) { document.documentElement.classList.add('dark'); $('ti').textContent = 'Modo claro'; }
+  function toast(m) { const t = document.createElement('div'); t.className = 'pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-sm font-semibold bg-slate-800 text-white animate-in'; t.textContent = m; $('toast').appendChild(t); setTimeout(() => t.remove(), 2600); }
+
+  // ---- Formulario dinámico ----
+  const DESC = {
+    con: 'Tasa nominal capitalizable continuamente (ej. «24 % anual capitalizable continuamente»). Se usa i = e^r − 1 y luego se convierte al periodo que pidas.',
+    nom: 'Tasa nominal capitalizable m veces al año (ej. «18 % anual capitalizable mensualmente»). Se convierte a la efectiva del periodo que pidas.',
+    efe: 'Tasa efectiva de un periodo (ej. «2 % mensual»). Se convierte a la efectiva equivalente de otro periodo.'
+  };
+  function field(id, label, ph, hint) {
+    return `<div class="flex flex-col"><label for="f-${id}" class="lbl">${label}</label><input id="f-${id}" type="text" inputmode="decimal" placeholder="${ph}" class="inp tabular-nums" oninput="this.classList.remove('bad')">${hint ? `<span class="text-[11px] text-slate-400 mt-1">${hint}</span>` : ''}<span id="e-${id}" class="text-[11px] font-semibold text-rose-600 dark:text-rose-400 mt-1"></span></div>`;
+  }
+  function select(id, label, html) { return `<div class="flex flex-col"><label for="f-${id}" class="lbl">${label}</label><select id="f-${id}" class="inp">${html}</select><span id="e-${id}" class="text-[11px] font-semibold text-rose-600 dark:text-rose-400 mt-1"></span></div>`; }
+  function renderForm() {
+    const c = $('case').value; $('desc').textContent = DESC[c];
+    const rl = { nom: 'Tasa Nominal r (%)', con: 'Tasa Nominal Continua r (%)', efe: 'Tasa Efectiva i (%)' }[c];
+    const pl = { nom: 'La tasa nominal está dada por', con: 'La tasa está dada por', efe: 'La tasa efectiva es' }[c];
+    let h = field('r', rl, 'Ej. 12', 'Ingresa el número en % (12 para 12 %)') + select('p', pl, opts([1, 2, 3, 4, 6, 12], 1));
+    if (c === 'nom') h += select('m', 'Se capitaliza', opts([1, 2, 3, 4, 6, 12, 365], 12));
+    h += select('q', 'Quiero la tasa efectiva', opts(PER, 1)) + field('c', 'Capital (opcional)', 'Ej. 1000', 'Para ver el crecimiento') + field('n', 'Plazo en años (opcional)', 'Ej. 5', '');
+    $('fields').innerHTML = h; $('out').classList.add('hidden');
+  }
+  const err = (id, m) => { $('e-' + id).textContent = m; $('f-' + id).classList.add('bad'); return null; };
+  function rd(id, req) {
+    $('e-' + id).textContent = ''; const raw = $('f-' + id).value.trim().replace(',', '.');
+    if (raw === '') return req ? err(id, 'Este campo es obligatorio.') : undefined;
+    const v = Number(raw); return (!isFinite(v) || v <= 0) ? err(id, 'Ingresa un número mayor que cero.') : v;
+  }
+
+  // ---- Resultados ----
+  const fr = (a, b) => `<span class="frac"><span>${a}</span><span>${b}</span></span>`;
+  const stp = (t, f) => `<div class="stp"><strong>${t}</strong><div class="fm">${f}</div></div>`;
+  function line(C, ea, j, n) {
+    const N = 40, W = 560, H = 240, L = 64, B = 28, T = 12, R = 12, a = [], b = [];
+    for (let k = 0; k <= N; k++) { const t = n * k / N; a.push(C * Math.pow(1 + ea, t)); b.push(C * (1 + j * t)); }
+    const mx = Math.max(a[N], b[N]), mn = C, sx = t => L + (W - L - R) * t / n, sy = v => T + (H - T - B) * (1 - (v - mn) / ((mx - mn) || 1));
+    const d = z => z.map((v, k) => (k ? 'L' : 'M') + sx(n * k / N).toFixed(1) + ' ' + sy(v).toFixed(1)).join(' ');
+    return `<svg viewBox="0 0 ${W} ${H + 16}" class="w-full text-slate-500 dark:text-slate-400" style="font-size:11px"><line x1="${L}" y1="${H - B}" x2="${W - R}" y2="${H - B}" stroke="currentColor" opacity=".4"/><line x1="${L}" y1="${T}" x2="${L}" y2="${H - B}" stroke="currentColor" opacity=".4"/><path d="${d(b)}" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="6 4"/><path d="${d(a)}" fill="none" stroke="#2563eb" stroke-width="2.5"/><text x="${L - 6}" y="${H - B + 4}" text-anchor="end" fill="currentColor">${num(mn, 0)}</text><text x="${L - 6}" y="${T + 10}" text-anchor="end" fill="currentColor">${num(mx, 0)}</text><text x="${L}" y="${H - 8}" fill="currentColor">0</text><text x="${W - R}" y="${H - 8}" text-anchor="end" fill="currentColor">${n} años</text><text x="${L}" y="${H + 10}" fill="#2563eb">— Compuesto (efectiva)</text><text x="${L + 170}" y="${H + 10}" fill="#f59e0b">- - Simple (nominal)</text></svg>`;
+  }
+  function tabla(C, iq, np, fq) {
+    const N = Math.floor(np + 1e-9);
+    if (N < 1) return '';
+    const rows = []; let sal = C;
+    for (let k = 1; k <= N; k++) { const it = sal * iq; rows.push([k, sal, it, sal + it]); sal += it; }
+    const show = N <= 36 ? rows : rows.slice(0, 12).concat([null], rows.slice(-6));
+    const body = show.map(r => r ? `<tr class="border-t border-slate-100 dark:border-slate-800"><td class="py-1.5 pr-2">${r[0]}</td><td class="text-right">${num(r[1])}</td><td class="text-right">${num(r[2])}</td><td class="text-right font-semibold">${num(r[3])}</td></tr>` : `<tr><td colspan="4" class="py-1.5 text-center text-slate-400">…</td></tr>`).join('');
+    const nota = Math.abs(N - np) > 1e-9 ? '<p class="text-xs text-slate-500 dark:text-slate-400 mt-2">El plazo no es múltiplo exacto del periodo: la tabla llega hasta el último periodo completo.</p>' : '';
+    return `<div class="card"><h3 class="text-sm font-bold mb-1">Capitalización periodo a periodo</h3><p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Cada periodo (${fq}) se aplica la tasa efectiva sobre el saldo anterior.</p><div class="overflow-x-auto"><table class="w-full text-xs tabular-nums"><thead><tr class="text-left text-slate-500 dark:text-slate-400"><th class="pb-1.5">Periodo</th><th class="text-right">Saldo inicial</th><th class="text-right">Interés</th><th class="text-right">Saldo final</th></tr></thead><tbody>${body}</tbody></table></div>${nota}</div>`;
+  }
+  function calcular(e) {
+    if (e) e.preventDefault();
+    const c = $('case').value, r = rd('r', true), C = rd('c'), n = rd('n');
+    if (r === null || C === null || n === null) return;
+    const p = +$('f-p').value, q = +$('f-q').value, m = c === 'nom' ? +$('f-m').value : 0;
+    $('e-p').textContent = ''; $('f-p').classList.remove('bad');
+    if (c === 'nom') {
+      if (m === 365 && p !== 1) return err('p', 'La capitalización diaria solo se usa con tasas anuales.');
+      if (m !== 365 && (m < p || m % p !== 0)) return err('p', 'La capitalización debe ser igual o más frecuente que el periodo de la tasa y encajar exacto (una tasa trimestral puede capitalizarse mensualmente, pero no bimestralmente).');
+    }
+    const i = r / 100, ea = EA(c, i, p, m), iq = dst(ea, q), nom = iq * q, fq = FN[q], lc = m / p;
+    const dat = { nom: `r = ${nt(r)} % ${FN[p]} · capitalizable ${FN[m]}mente`, con: `r = ${nt(r)} % ${FN[p]} · capitalización continua`, efe: `i = ${nt(r)} % ${FN[p]} efectiva` }[c];
+    const R = fr('<i>r</i>', '<i>m</i>/<i>p</i>');
+    const s1 = {
+      nom: stp('Paso 2: Tasa por periodo de capitalización', `<i>i</i><sub>cap</sub> = ${R} = ${fr(nt(r) + ' %', lc)} = <b>${pc(i / lc, 4)}</b>`) +
+           stp('Paso 3: Efectiva anual', `<i>i</i><sub>anual</sub> = (1 + ${R})<sup><i>m</i></sup> − 1 = (1 + ${num(i / lc, 6)})<sup>${m}</sup> − 1 = <span class="res">${pc(ea, 6)}</span>`),
+      con: stp('Paso 2: Efectiva anual con capitalización continua', `<i>i</i><sub>anual</sub> = <i>e</i><sup><i>r·p</i></sup> − 1 = <i>e</i><sup>${num(i * p, 6)}</sup> − 1 = <span class="res">${pc(ea, 6)}</span>`),
+      efe: stp('Paso 2: Efectiva anual', `<i>i</i><sub>anual</sub> = (1 + <i>i</i>)<sup><i>p</i></sup> − 1 = (1 + ${num(i, 6)})<sup>${p}</sup> − 1 = <span class="res">${pc(ea, 6)}</span>`)
+    }[c];
+    const bars = PER.map(x => ({ x, v: dst(ea, x) })), mx = Math.max(...bars.map(b => b.v));
+    let h = `<div class="hero"><div class="text-xs font-bold uppercase tracking-wider text-emerald-200">Resultado Principal · Tasa Efectiva ${cap(fq)}</div>
+      <div class="text-3xl sm:text-4xl font-extrabold mt-1 tabular-nums">${pc(iq, 4)}</div>
+      <div class="mt-3 pt-3 border-t border-white/15 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+        <div><span class="text-emerald-100 block">Efectiva anual</span><span class="font-bold text-sm tabular-nums">${pc(ea, 4)}</span></div>
+        <div><span class="text-emerald-100 block">Nominal capitalizable ${fq}mente</span><span class="font-bold text-sm tabular-nums">${pc(nom, 4)}</span></div>
+        <div><span class="text-emerald-100 block">Periodos por año (q)</span><span class="font-bold text-sm tabular-nums">${q}</span></div></div>
+      <button onclick="window.print()" class="noprint mt-4 px-3.5 py-2 rounded-xl bg-white text-brand-900 font-bold text-xs shadow hover:bg-blue-50 transition">Imprimir o guardar PDF</button></div>
+    <div class="card space-y-3"><h3 class="text-sm font-bold">Desglose Paso a Paso</h3><div class="space-y-2">
+      ${stp('Paso 1: Datos', dat + ` · buscada: efectiva ${fq}`)}${s1}
+      ${stp('Paso ' + (c === 'nom' ? 4 : 3) + ': Equivalencia al periodo pedido', `<i>i</i><sub><i>q</i></sub> = (1 + <i>i</i><sub>anual</sub>)<sup>${fr(1, '<i>q</i>')}</sup> − 1 = (1 + ${num(ea, 6)})<sup>${fr(1, q)}</sup> − 1 = <span class="res">${pc(iq, 6)}</span>`)}</div></div>
+    <div class="card"><h3 class="text-sm font-bold mb-1">La misma tasa en otros periodos</h3><p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Efectiva equivalente a tu dato. En verde, la que pediste.</p>
+      ${bars.map(b => `<div class="flex items-center gap-2 text-xs my-1.5"><span class="w-24 text-slate-500 dark:text-slate-400">${cap(FN[b.x])}</span><div class="flex-1 h-4 rounded-md bg-slate-100 dark:bg-slate-800 overflow-hidden"><div class="h-full rounded-md ${b.x === q ? 'bg-accent-500' : 'bg-brand-500'}" style="width:${b.v / mx * 100}%"></div></div><span class="w-20 text-right tabular-nums">${pc(b.v, 3)}</span></div>`).join('')}</div>`;
+    if (C && n) { const F = C * Math.pow(1 + ea, n); h += `<div class="card"><h3 class="text-sm font-bold mb-1">Crecimiento del Capital</h3><p class="text-xs text-slate-500 dark:text-slate-400 mb-2">Capital ${mo(C)} a ${n} años: monto final <strong>${mo(F)}</strong> (interés ${mo(F - C)}).</p>${line(C, ea, i * p, n)}</div>`; h += tabla(C, iq, n * q, fq); }
+    $('out').innerHTML = h; $('out').classList.remove('hidden'); $('out').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  // ---- Ejercicios del libro ----
+  // [etiqueta, enunciado, tipo, r, periodo de r, m, periodo pedido, respuesta del libro (o null)]
+  const EX = [
+    ['Caso 1', '18 % anual capitalizable mensualmente. Determine la tasa efectiva mensual.', 'nom', 18, 1, 12, 12, 1.50],
+    ['Caso 2', '18 % anual capitalizable mensualmente. Determine la tasa efectiva anual equivalente.', 'nom', 18, 1, 12, 1, 19.56],
+    ['Caso 3', '18 % anual capitalizable mensualmente. Determine la tasa efectiva trimestral equivalente.', 'nom', 18, 1, 12, 4, 4.57],
+    ['Caso 4a', '24 % anual capitalizable continuamente. Determine la tasa efectiva anual.', 'con', 24, 1, 0, 1, 27.12],
+    ['Caso 4b', '24 % anual capitalizable continuamente. Determine la tasa efectiva trimestral.', 'con', 24, 1, 0, 4, 6.18],
+    ['Caso 5', 'Tasa efectiva mensual del 2 %. Determine la tasa efectiva anual equivalente.', 'efe', 2, 12, 0, 1, 26.82],
+    ['Caso 6', 'Tasa efectiva anual del 14 %. Determine la tasa efectiva mensual equivalente.', 'efe', 14, 1, 0, 12, 1.10],
+    ['Resuelto 1a', 'Tasa nominal del 12 % anual convertible trimestralmente. Determine la tasa efectiva anual.', 'nom', 12, 1, 4, 1, 12.55],
+    ['Resuelto 1b', '12 % anual convertible trimestralmente. Determine la tasa efectiva trimestral.', 'nom', 12, 1, 4, 4, 3.00],
+    ['Resuelto 1c', '12 % anual convertible trimestralmente. Determine la tasa efectiva semestral.', 'nom', 12, 1, 4, 2, 6.09],
+    ['Resuelto 1d', '12 % anual convertible trimestralmente. Determine la tasa efectiva cuatrimestral.', 'nom', 12, 1, 4, 3, 4.02],
+    ['Resuelto 2a', '18 % anual convertible continuamente. Determine la tasa efectiva anual.', 'con', 18, 1, 0, 1, 19.72],
+    ['Resuelto 2b', '18 % anual convertible continuamente. Determine la tasa efectiva trimestral.', 'con', 18, 1, 0, 4, 4.60],
+    ['Resuelto 2c', '18 % anual convertible continuamente. Determine la tasa efectiva semestral.', 'con', 18, 1, 0, 2, 9.42],
+    ['Resuelto 6a', 'Nominal del 6 % compuesto semestralmente. Determine la tasa efectiva anual.', 'nom', 6, 1, 2, 1, 6.09],
+    ['Resuelto 6b', 'Nominal del 6 % compuesto trimestralmente. Determine la tasa efectiva mensual.', 'nom', 6, 1, 4, 12, 0.50],
+    ['Propuesto 1a', 'Tasa nominal anual del 8 % compuesta semestralmente. Determine la tasa efectiva anual.', 'nom', 8, 1, 2, 1, 8.16],
+    ['Propuesto 1b', '8 % nominal anual compuesto trimestralmente. Determine la tasa efectiva anual.', 'nom', 8, 1, 4, 1, 8.24],
+    ['Propuesto 1c', '8 % nominal anual compuesto mensualmente. Determine la tasa efectiva anual.', 'nom', 8, 1, 12, 1, 8.30],
+    ['Propuesto 1d', '8 % nominal anual compuesto diariamente. Determine la tasa efectiva anual.', 'nom', 8, 1, 365, 1, 8.33],
+    ['Propuesto 2a-P1', 'Propuesta 1: 9 % anual compuesto trimestralmente. Efectiva semestral.', 'nom', 9, 1, 4, 2, 4.55],
+    ['Propuesto 2a-P2', 'Propuesta 2: 3 % trimestral compuesto trimestralmente. Efectiva semestral.', 'efe', 3, 4, 0, 2, 6.09],
+    ['Propuesto 2a-P3', 'Propuesta 3: 8,8 % anual compuesto mensualmente. Efectiva semestral.', 'nom', 8.8, 1, 12, 2, 4.48],
+    ['Propuesto 2b-P1', 'Propuesta 1: 9 % anual compuesto trimestralmente. Efectiva anual.', 'nom', 9, 1, 4, 1, 9.31],
+    ['Propuesto 2b-P2', 'Propuesta 2: 3 % trimestral compuesto trimestralmente. Efectiva anual.', 'efe', 3, 4, 0, 1, 12.55],
+    ['Propuesto 2b-P3', 'Propuesta 3: 8,8 % anual compuesto mensualmente. Efectiva anual.', 'nom', 8.8, 1, 12, 1, 9.16],
+    ['Clase 1a', '12 % anual convertible semestralmente. Tasa efectiva semestral.', 'nom', 12, 1, 2, 2, null],
+    ['Clase 1b', '12 % anual convertible semestralmente. Tasa efectiva anual.', 'nom', 12, 1, 2, 1, null],
+    ['Clase 1c', '12 % anual convertible semestralmente. Tasa efectiva trimestral.', 'nom', 12, 1, 2, 4, null],
+    ['Clase 2a', '4 % anual convertible trimestralmente. Tasa efectiva trimestral.', 'nom', 4, 1, 4, 4, null],
+    ['Clase 2b', '4 % anual convertible trimestralmente. Tasa efectiva anual.', 'nom', 4, 1, 4, 1, null],
+    ['Clase 2c', '4 % anual convertible trimestralmente. Tasa efectiva mensual.', 'nom', 4, 1, 4, 12, null],
+    ['Clase 3a', '10 % anual compuesto continuamente. Tasa efectiva anual.', 'con', 10, 1, 0, 1, null],
+    ['Clase 3b', '10 % anual compuesto continuamente. Tasa efectiva bimestral.', 'con', 10, 1, 0, 6, null],
+    ['Clase 4a', '8 % anual convertible continuamente. Tasa efectiva anual.', 'con', 8, 1, 0, 1, null],
+    ['Clase 4b', '8 % anual convertible continuamente. Tasa efectiva semestral.', 'con', 8, 1, 0, 2, null],
+    ['Clase 5', '4 % semestral. Determine la tasa efectiva anual.', 'efe', 4, 2, 0, 1, null],
+    ['Clase 6', '2 % trimestral. Determine la tasa efectiva anual.', 'efe', 2, 4, 0, 1, null],
+    ['Clase 7', '16 % anual. Determine la tasa efectiva mensual.', 'efe', 16, 1, 0, 12, null],
+    ['Clase 8', '5 % anual. Determine la tasa efectiva semestral.', 'efe', 5, 1, 0, 2, null],
+    ['Clase 9', 'Determine la tasa bimestral equivalente al 9,27 % semestral.', 'efe', 9.27, 2, 0, 6, null],
+    ['Clase 10', 'Determine la tasa mensual equivalente al 8 % anual compuesto semestralmente.', 'nom', 8, 1, 2, 12, null],
+    ['Clase 11', 'Determine la tasa mensual equivalente al 6 % anual compuesto mensualmente.', 'nom', 6, 1, 12, 12, null],
+    ['Clase 12', 'Determine la tasa semestral equivalente al 8 % anual compuesto trimestralmente.', 'nom', 8, 1, 4, 2, null]
+  ];
+  const GRUPO = e => /^(Caso|Resuelto)/.test(e[0]) ? 'Resueltos del libro' : /^Propuesto/.test(e[0]) ? 'Propuestos con respuesta' : 'Ejercicios para clase';
+  function initEx() {
+    let ult = '';
+    $('exl').innerHTML = EX.map((e, k) => {
+      const v = dst(EA(e[2], e[3] / 100, e[4], e[5]), e[6]) * 100, g = GRUPO(e);
+      const ok = e[7] !== null && Math.abs(v - e[7]) < 0.011;
+      const marca = e[7] === null ? '<span class="text-slate-400 text-[11px]">sin respuesta en el libro</span>' : `<span class="${ok ? 'text-accent-600 dark:text-accent-500 font-bold' : 'text-rose-600'}">${ok ? '✓ ' + num(e[7], 2) + ' %' : '✗'}</span>`;
+      const cab = g !== ult ? `<h3 class="sm:col-span-2 text-sm font-bold mt-2">${g}</h3>` : ''; ult = g;
+      return cab + `<div class="card p4 flex flex-col gap-2"><span class="badge self-start">${e[0]}</span><p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">${e[1]}</p>
+        <div class="flex items-center justify-between gap-2 rounded-xl bg-slate-50 dark:bg-slate-800 px-3 py-2 font-mono text-xs"><span class="text-slate-400">RESULTADO</span><strong class="text-sm">${num(v, 2)} %</strong>${marca}</div>
+        <button onclick="solve(${k})" class="btnp sm self-start">Resolver</button></div>`;
+    }).join('');
+  }
+  function solve(k) {
+    const e = EX[k]; switchTab('calculadora'); $('case').value = e[2]; renderForm();
+    $('f-r').value = e[3]; $('f-p').value = e[4]; if (e[2] === 'nom') $('f-m').value = e[5]; $('f-q').value = e[6];
+    calcular(); toast('Ejercicio cargado');
+  }
+
+  renderForm(); initEx(); switchTab('calculadora');
+</script>
+</body>
+</html>
