@@ -2,9 +2,11 @@
 
 Calculadora del grupo 20 para Sistemas Económicos, UMSS, semestre II/2026. Trabaja con pagos vencidos cuyo importe cambia en una cantidad fija por periodo.
 
+La calculadora está desplegada en [sis-eco-g20.hermesoft.com](https://sis-eco-g20.hermesoft.com/).
+
 ## Uso
 
-Abre [index.html](index.html) directamente en el navegador. No requiere instalación, conexión, servidor ni compilación para calcular.
+Para usarla sin conexión, abre [index.html](index.html) directamente en el navegador. No requiere instalación, servidor ni compilación.
 
 1. En **Calculadora**, abre **Ejercicios del tema** y elige un enunciado. Al iniciar se muestra el ejercicio 11 de la página 26.
 2. Para trabajar con otros datos, selecciona la incógnita y modifica los campos. Ingresa importes sin separador de miles. Se acepta coma o punto decimal.
