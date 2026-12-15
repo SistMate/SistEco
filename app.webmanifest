@@ -1,0 +1,12 @@
+{
+  "name": "SistEco · Gradiente aritmético",
+  "short_name": "SistEco",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#193889",
+  "background_color": "#f5f7fc",
+  "icons": [
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
