@@ -15,12 +15,12 @@ Página web que calcula el **Valor Actual Neto (VAN)** y el **Valor Futuro Neto 
 
 ## Estado
 
-**Localhost (no deployado).** Todo el código está en un solo archivo, `index.html`.
+Publicado en GitHub Pages. Todo el código está en un solo archivo, `index.html`.
 
 ## Cómo usarla
 
-1. Descarga `index.html` (botón **Raw** o **Download**).
-2. Ábrelo con doble clic en el navegador. No necesita instalar nada ni conexión a internet.
+1. Abre https://202304206-cloud.github.io/van-vfn-grupo17/
+2. También puedes descargar `index.html` y abrirlo con doble clic, sin conexión a internet.
 3. Elige la pestaña **VAN** o **VFN**.
 4. Escribe la **inversión inicial**, la **tasa** en porcentaje y los **flujos de caja** de cada periodo (usa **+ Agregar periodo** si necesitas más).
 5. Presiona **Calcular**. Con **Cargar ejemplo** se llenan datos de prueba.
