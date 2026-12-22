@@ -10,7 +10,6 @@ Página web que calcula el **Valor Actual Neto (VAN)** y el **Valor Futuro Neto 
 - Miguel Garcia Castellon
 - Adriana Ismena Reyes Avila
 - Estefani Rocha
-- Fabio Esteban Carrillo Veizaga
 - Alberto Quispe Ramirez
 
 ## Estado
