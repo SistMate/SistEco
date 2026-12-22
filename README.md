@@ -6,7 +6,7 @@ Groq. Groq organiza los datos; los cálculos de VAN y TIR se realizan en Python.
 
 ## Enlace del deployado
 
-<https://sistemas-economicos-tir.vercel.app/>
+<https://sistemas-economicos-tir-tmar.vercel.app/>
 
 ## Estructura del proyecto
 
